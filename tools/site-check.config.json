@@ -1,0 +1,15 @@
+{
+  "_about": "Thresholds for tools/site-check.mjs. Speed limits follow Google's 'good' Core Web Vitals (LCP <= 2.5 s).",
+  "ttfbMs": 800,
+  "lcpMs": 2500,
+  "loadMs": 3000,
+  "pageWeightBytes": 1500000,
+  "widths": [360, 768, 1024, 1366, 1920],
+  "confidentialPatterns": [
+    "\\$\\s?([redacted]|[redacted]|[redacted]|[redacted])\\b",
+    "([redacted]|[redacted]|[redacted]|[redacted])\\s?\\$",
+    "up to \\$10,000 ?/ ?month",
+    "\\$[redacted][^<]{0,40}\\$500",
+    "\\$5,000[^<]{0,20}\\$[redacted]"
+  ]
+}
