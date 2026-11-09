@@ -5,8 +5,12 @@ export default {
   title: (t) => t.nav.index,
   render(ctx) {
     const { t, config } = ctx;
-    const video = config.introVideoYoutubeId
-      ? `<iframe src="https://www.youtube-nocookie.com/embed/${config.introVideoYoutubeId}" title="${t.intro.videoLabel}" allowfullscreen loading="lazy"></iframe>`
+    const v = config.introVideo;
+    const video = v.youtubeId
+      ? `<iframe src="https://www.youtube-nocookie.com/embed/${v.youtubeId}" title="${t.intro.videoLabel}" allowfullscreen loading="lazy"></iframe>`
+      : v.linkedinUrn
+      ? `<iframe class="video-embed--linkedin" src="https://www.linkedin.com/embed/feed/update/${v.linkedinUrn}?compact=1" title="${t.intro.videoLabel}" allowfullscreen loading="lazy"></iframe>
+         <a class="video-frame__source" href="${v.linkedinUrl}" target="_blank" rel="noopener">${t.intro.videoSource}${icon('arrow')}</a>`
       : `<div class="video-placeholder">
            ${mascot(ctx, { width: 110 }) || `<img src="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}" alt="" width="90" height="90">`}
            <span class="play">${icon('play')}</span>
@@ -53,7 +57,7 @@ export default {
           ${t.intro.body.map((p) => `<p class="body-text">${p}</p>`).join('')}
           ${button(t.intro.cta, ctx.href('about'), 'link', { arrow: true })}
         </div>
-        <div class="video-frame">${video}</div>
+        <div class="video-frame${v.linkedinUrn && !v.youtubeId ? ' video-frame--linkedin' : ''}">${video}</div>
       </div>
     </section>
 
