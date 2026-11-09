@@ -43,8 +43,13 @@ export const config = {
     fa: 'brochure/partner-catalogue-fa.html',
   },
 
-  // Leave empty to show the placeholder card; set a YouTube ID to embed the intro video.
-  introVideoYoutubeId: '',
+  // Home-page intro video. Set ONE of these; leave both empty to show the placeholder card.
+  introVideo: {
+    youtubeId: '',
+    // LinkedIn post (official embed player): the post's urn:li:ugcPost / urn:li:share id
+    linkedinUrn: 'urn:li:ugcPost:7523257022298046464',
+    linkedinUrl: 'https://www.linkedin.com/posts/wegolden-forexib-introducingbroker-ugcPost-7523257022298046464-lee-/',
+  },
 
   // Lead form. Empty = demo mode (form shows success locally, nothing is sent).
   // HubSpot: https://api.hsforms.com/submissions/v3/integration/submit/<portalId>/<formGuid>
