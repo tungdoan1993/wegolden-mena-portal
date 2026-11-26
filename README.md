@@ -18,7 +18,7 @@ wegolden-portal/
 │   ├── config.js             # domain, links, contacts, mascot, brochures, form endpoint  ← edit here
 │   ├── i18n/                 # ALL copy — en.json, ar.json (RTL), fa.json (RTL), same keys
 │   ├── pages/                # one template per page, shared by all languages
-│   │   └── index · guides · promotions · partners · brochure · about · activities
+│   │   └── index · guides · blog · forex-bonus · promotions · partners · brochure · about · activities · partner-area
 │   └── templates/            # layout.js, components.js, partials/header.js, partials/footer.js
 ├── public/                   # copied as-is into dist/
 │   ├── assets/css/           # tokens.css (MENA brand) · base · layout · components · pages
@@ -40,6 +40,23 @@ wegolden-portal/
 | Add a page | file in `src/pages/`, add to `config.pages`, add `nav.<key>` + `pages.<key>` in each i18n file, add to NAV in header/footer |
 
 RTL: Arabic and Farsi set `dir="rtl"`; CSS uses logical properties, so there is no separate RTL stylesheet.
+
+## How to add a blog post
+Blog index: `/{en,ar,fa}/blog.html` (`src/pages/blog.js`). Cards are built from `blog.items` in each i18n file, newest date first.
+
+1. **Write the copy** in all three languages under the same key in `src/i18n/en.json`, `ar.json`, `fa.json`:
+   `pages["<slug>"]` → `title`, `lead`, and the article's own fields (see `pages["forex-bonus"]` as a model).
+   Keep it educational: no profit promises, no WeGolden-specific bonus or reward terms, and always end with `riskTitle` + `riskBody`.
+2. **Add the card** to `blog.items` in each i18n file (same values except the translated text):
+   `{ "slug": "<slug>", "title": "...", "excerpt": "...", "tag": "Education", "date": "YYYY-MM-DD", "minutes": 4 }`
+3. **Create the page** `src/pages/<slug>.js` — copy `src/pages/forex-bonus.js`, change the key, keep
+   `articleBar(ctx, '<slug>')` (Back to Blog + date) and the risk block at the bottom.
+4. **Register it**: add `'<slug>'` to `pages` in `src/config.js` (after `'forex-bonus'`).
+5. **Build and check**: `npm run build`, open `dist/{en,ar,fa}/blog.html` and `dist/{en,ar,fa}/<slug>.html`
+   (RTL for AR/FA, links, phone width), then `npm run check:local`.
+6. **Publish**: commit and push to `main` — GitHub Actions deploys in 1–2 minutes.
+
+Dates show as "26 November 2026" / "26 نوفمبر 2026" / "26 نوامبر 2026" (Gregorian, Latin digits) via `src/templates/blog.js`.
 
 ## Health check
 `npm run check` tests the live site: speed (first byte, LCP, load), JS errors, failed requests, broken images and links,
