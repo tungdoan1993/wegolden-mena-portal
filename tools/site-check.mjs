@@ -80,13 +80,26 @@ async function browserChecks(browser) {
       const errors = [];
       const failed = [];
       let bytes = 0;
-      p.on('console', (m) => m.type() === 'error' && !/favicon/i.test(m.text()) && errors.push(m.text()));
+      // Only the site's own page counts. Embedded third-party players (e.g. the LinkedIn video iframe)
+      // log their own errors and abort media requests when the page closes — not defects of this site.
+      const mainFrameOnly = (frame) => frame === p.mainFrame();
+      const origin = new URL(BASE).origin;
+      p.on('console', (m) => {
+        if (m.type() !== 'error' || /favicon/i.test(m.text())) return;
+        const src = m.location()?.url || '';
+        if (src && !src.startsWith(origin)) return;
+        errors.push(m.text());
+      });
       p.on('pageerror', (e) => errors.push(e.message));
-      p.on('requestfailed', (r) => !/google-analytics|doubleclick/.test(r.url()) && failed.push(`${r.url()} (${r.failure()?.errorText})`));
+      p.on('requestfailed', (r) => {
+        if (!mainFrameOnly(r.frame()) || /google-analytics|doubleclick/.test(r.url())) return;
+        if (r.failure()?.errorText === 'net::ERR_ABORTED' && !r.url().startsWith(origin)) return;
+        failed.push(`${r.url()} (${r.failure()?.errorText})`);
+      });
       p.on('response', async (r) => {
+        if (!mainFrameOnly(r.frame())) return;
         if (r.status() >= 400) failed.push(`${r.url()} → ${r.status()}`);
-        const len = Number(r.headers()['content-length'] || 0);
-        bytes += len;
+        bytes += Number(r.headers()['content-length'] || 0);
       });
       await p.addInitScript(() => {
         window.__lcp = 0;

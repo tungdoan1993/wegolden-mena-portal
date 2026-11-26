@@ -1,4 +1,5 @@
-import { pageHero, sectionHead, dataTable, noteList, button } from '../templates/components.js';
+import { pageHero, sectionHead, dataTable, noteList, button, icon } from '../templates/components.js';
+import { formatDate } from '../templates/blog.js';
 
 export default {
   title: (t) => t.pages.guides.title,
@@ -31,6 +32,28 @@ export default {
           ${noteList(g.leverageNotes)}
         </div>
         ${dataTable(g.leverageCols, g.leverageRows)}
+      </div>
+    </section>
+
+    <section class="section" id="from-blog">
+      <div class="container narrow">
+        ${(() => {
+          const b = ctx.t.pages.blog;
+          const post = ctx.t.blog.items.find((i) => i.slug === 'forex-bonus');
+          return `
+        <article class="card blog-teaser">
+          <span class="icon-badge">${icon('book')}</span>
+          <div>
+            <p class="eyebrow">${b.fromBlog}</p>
+            <h2><a href="${ctx.href(post.slug)}">${post.title}</a></h2>
+            <p>${post.excerpt}</p>
+            <div class="btn-row">
+              ${button(b.readMore, ctx.href(post.slug), 'primary', { arrow: true })}
+              ${button(b.allPosts, ctx.href('blog'), 'link', { arrow: true })}
+            </div>
+          </div>
+        </article>`;
+        })()}
       </div>
     </section>
 

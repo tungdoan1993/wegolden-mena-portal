@@ -35,7 +35,8 @@
     "openAccount": "Open account",
     "brochure": "Brochure",
     "partner-area": "Partner login",
-    "partnerArea": "Partner login"
+    "partnerArea": "Partner login",
+    "blog": "Blog"
   },
   "hero": {
     "eyebrow": "WeGolden · Middle East & North Africa",
@@ -619,6 +620,134 @@
       "help": "No access yet? Contact",
       "logout": "Sign out",
       "print": "Print / save PDF"
+    },
+    "blog": {
+      "title": "Blog",
+      "lead": "Plain-language guides on trading, bonuses and partnerships — for traders and for partners explaining them to clients.",
+      "eyebrow": "Education",
+      "readMore": "Read more",
+      "backToBlog": "Back to Blog",
+      "fromBlog": "From the blog",
+      "allPosts": "All articles",
+      "published": "Published",
+      "minRead": "min read"
+    },
+    "forex-bonus": {
+      "title": "What matters most when looking at a Forex bonus",
+      "lead": "Four checks that matter more than the headline percentage — for traders and for partners explaining a bonus to a client.",
+      "intro": "A large headline percentage can look attractive. Before you accept a bonus — or explain one to a client — check four things. This article is general education for WeGolden partners and traders. It does not describe a specific WeGolden offer. The terms that apply are always those published by the broker for that promotion.",
+      "check1Title": "1. Can you trade with the bonus?",
+      "check1Points": [
+        "Tradable bonus: the bonus is added as credit that usually counts toward margin, so you can open larger positions than with your deposit alone.",
+        "Non-tradable bonus: the bonus may appear on the account, but margin is still calculated only on your real funds, so your ability to open trades barely changes."
+      ],
+      "check1Close": "A bonus that cannot be used as trading margin is, in practice, much less useful than the headline figure suggests.",
+      "check2Title": "2. Can you withdraw the bonus?",
+      "check2Points": [
+        "In most programs you cannot withdraw the bonus itself.",
+        "You may only withdraw profit generated while the bonus is active — and only after you meet the stated conditions."
+      ],
+      "check2Close": "Always separate “credit on the account” from “money you can actually withdraw.”",
+      "check3Title": "3. Does a withdrawal cancel the bonus?",
+      "check3Lead": "Some programs cancel the entire bonus if you withdraw funds before completing the terms. Illustration only — not a WeGolden offer.",
+      "check3Cols": [
+        "Item",
+        "Example"
+      ],
+      "check3Rows": [
+        [
+          "Deposit",
+          "USD 1,000"
+        ],
+        [
+          "Bonus",
+          "USD 500"
+        ],
+        [
+          "If you withdraw",
+          "USD 100"
+        ],
+        [
+          "Possible result",
+          "The USD 500 bonus may be cancelled in full"
+        ]
+      ],
+      "check3Close": "Read what happens if you withdraw, even a small amount, before the conditions are met.",
+      "check4Title": "4. What is the volume condition?",
+      "check4Lead": "To withdraw profit linked to a bonus, you may need to trade a set volume. These figures are examples only; each program sets its own requirement.",
+      "volumeCols": [
+        "Example volume",
+        "Note"
+      ],
+      "volumeRows": [
+        [
+          "20 lots",
+          "Example only"
+        ],
+        [
+          "50 lots",
+          "Example only"
+        ],
+        [
+          "100 lots",
+          "Example only"
+        ]
+      ],
+      "check4Close": "This is the condition many traders skip. A large bonus with a very high lot target can be difficult to complete, and attempting to rush the volume increases risk.",
+      "exampleTitle": "A practical example",
+      "tradableTitle": "Tradable 100% bonus",
+      "tradableCols": [
+        "Item",
+        "Amount"
+      ],
+      "tradableRows": [
+        [
+          "Deposit",
+          "USD 1,000"
+        ],
+        [
+          "Bonus",
+          "100%"
+        ],
+        [
+          "Balance",
+          "USD 1,000"
+        ],
+        [
+          "Credit",
+          "USD 1,000"
+        ],
+        [
+          "Equity",
+          "USD 2,000"
+        ]
+      ],
+      "tradableNote": "You can often open positions almost as if the account were USD 2,000, subject to the broker’s margin rules and the bonus terms.",
+      "nonTradableTitle": "Non-tradable bonus",
+      "nonTradableCols": [
+        "Item",
+        "Amount"
+      ],
+      "nonTradableRows": [
+        [
+          "Deposit",
+          "USD 1,000"
+        ],
+        [
+          "Bonus",
+          "USD 1,000"
+        ],
+        [
+          "Margin calculated on",
+          "The real USD 1,000 only"
+        ]
+      ],
+      "nonTradableNote": "Your ability to open trades is almost unchanged.",
+      "adviceTitle": "Practical advice",
+      "adviceBody": "If the goal is serious trading, it is usually better to prefer cashback or rebate, or a tradable credit bonus, from a reputable broker — and to read the full terms first. Very large bonuses (for example 200%–500%) often come with very high volume requirements or tight restrictions on withdrawals.",
+      "advicePartners": "Partners can use this four-point checklist when discussing bonuses with referred traders, without presenting any example as a guaranteed result.",
+      "riskTitle": "Risk warning",
+      "riskBody": "Trading forex and CFDs on margin carries a high level of risk and may not be suitable for all investors. Leverage can work against you, and you may lose all of your invested capital. Past performance is not a reliable indicator of future results. Bonus terms are subject to the broker’s official terms and conditions and may change. Services are not offered in restricted jurisdictions."
     }
   },
   "promos": {
@@ -652,6 +781,18 @@
         "value": "$0",
         "title": "Free Swap",
         "body": "Hold positions overnight with no swap fees — from 1 month up to lifetime, depending on your deposit."
+      }
+    ]
+  },
+  "blog": {
+    "items": [
+      {
+        "slug": "forex-bonus",
+        "tag": "Education",
+        "date": "2026-11-26",
+        "minutes": 4,
+        "excerpt": "Four checks that matter more than the headline percentage: can you trade with it, withdraw it, does a withdrawal cancel it, and what volume is required.",
+        "title": "What matters most when looking at a Forex bonus"
       }
     ]
   }
