@@ -72,9 +72,10 @@ writeFileSync(join(DIST, '.nojekyll'), '');
 writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /*/partner-area.html\nSitemap: ${config.siteUrl}/sitemap.xml\n`);
 const urls = config.languages.flatMap((l) =>
   config.pages.filter((p) => p !== 'partner-area').map((p) => {
-    const alts = config.languages
-      .map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${config.siteUrl}/${a}/${p}.html"/>`)
-      .join('\n');
+    const alts = [
+      ...config.languages.map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${config.siteUrl}/${a}/${p}.html"/>`),
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${config.siteUrl}/${config.defaultLanguage}/${p}.html"/>`,
+    ].join('\n');
     return `  <url>\n    <loc>${config.siteUrl}/${l}/${p}.html</loc>\n${alts}\n  </url>`;
   }),
 );

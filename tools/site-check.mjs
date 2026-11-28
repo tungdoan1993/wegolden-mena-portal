@@ -9,10 +9,11 @@
  * Requires Playwright (preinstalled in Claude's cloud workspace; `npm i -D playwright` elsewhere).
  * Exit code: 0 = no FAIL, 1 = at least one FAIL (WARNs never fail the run).
  */
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { join, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 import { config } from '../src/config.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -31,8 +32,83 @@ const add = (level, area, where, msg) => results.push({ level, area, where, msg 
 const ms = (n) => `${Math.round(n)} ms`;
 const kb = (n) => `${Math.round(n / 1024)} KB`;
 
+const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+
+/** Fold Arabic/Persian digits and thousands separators so amount checks don't depend on script. */
+function amountTokens(text) {
+  const norm = text
+    .replace(/[۰-۹]/g, (d) => String(PERSIAN_DIGITS.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String(ARABIC_DIGITS.indexOf(d)))
+    .replace(/(\d)[,\u066C\u060C\u00A0\u202F](?=\d{3}(?!\d))/g, '$1');
+  return norm.match(/\d+/g) || [];
+}
+
+function hashAmount(salt, token) {
+  return createHash('sha256').update(`${salt}:${token}`).digest('hex');
+}
+
+function loadConfidential() {
+  const spec = T.confidential || {};
+  const salt = spec.salt || '';
+  const hashes = new Set(spec.hashes || []);
+  let patterns = [];
+  const privPath = join(ROOT, 'private/site-check.config.json');
+  if (!existsSync(privPath)) {
+    add('INFO', 'confidential', 'private/site-check.config.json', 'not present — phrase patterns skipped; salted-hash check still runs');
+  } else {
+    try {
+      const priv = JSON.parse(readFileSync(privPath, 'utf8'));
+      if (Array.isArray(priv.confidentialPatterns)) patterns = priv.confidentialPatterns.filter((p) => typeof p === 'string' && p);
+    } catch {
+      add('WARN', 'confidential', 'private/site-check.config.json', 'could not be read; phrase patterns skipped');
+    }
+  }
+  return { salt, hashes, patterns };
+}
+
+const confidential = loadConfidential();
+
+function containsConfidential(text) {
+  if (confidential.salt && confidential.hashes.size) {
+    for (const token of new Set(amountTokens(text))) {
+      if (confidential.hashes.has(hashAmount(confidential.salt, token))) return true;
+    }
+  }
+  for (const pat of confidential.patterns) {
+    try {
+      if (new RegExp(pat).test(text)) return true;
+    } catch {
+      /* ignore a bad private pattern */
+    }
+  }
+  return false;
+}
+
+function confidentialRepoScan() {
+  const skip = new Set(['node_modules', '.git', 'dist', 'private']);
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      if (skip.has(name)) continue;
+      const p = join(dir, name);
+      if (p.includes(`${sep}src${sep}encrypted${sep}`) || p.endsWith(`${sep}src${sep}encrypted`)) continue;
+      if (statSync(p).isDirectory()) {
+        walk(p);
+        continue;
+      }
+      if (!/\.(js|mjs|json|html|css|md|yml|yaml|txt|svg)$/.test(name)) continue;
+      if (name === 'site-check.config.json') continue;
+      let text;
+      try { text = readFileSync(p, 'utf8'); } catch { continue; }
+      if (containsConfidential(text)) add('FAIL', 'confidential', p.slice(ROOT.length + 1), 'file contains a confidential reward figure');
+    }
+  };
+  walk(ROOT);
+}
+
 // ---------- 1. Static checks on the repo ----------
 function staticChecks() {
+  confidentialRepoScan();
   const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? flat(v, `${p}${k}.`) : [`${p}${k}`]));
   const en = new Set(flat(JSON.parse(readFileSync(join(ROOT, 'src/i18n/en.json'), 'utf8'))));
   for (const lang of config.languages.filter((l) => l !== 'en')) {
@@ -149,13 +225,11 @@ async function browserChecks(browser) {
         if (hdr) add('FAIL', 'layout', `${where} @${w}px`, 'header item cut off');
       }
 
-      // Confidentiality: reward levels must not appear on public pages
+      // Confidentiality: reward levels must not appear on public pages.
+      // Partner Area embeds the encrypted payload, so it is not scanned as plaintext.
       if (page !== 'partner-area') {
         const html = await p.content();
-        for (const pat of T.confidentialPatterns) {
-          const hit = html.match(new RegExp(pat));
-          if (hit) add('FAIL', 'confidential', where, `public page shows "${hit[0]}"`);
-        }
+        if (containsConfidential(html)) add('FAIL', 'confidential', where, 'public page contains a confidential reward figure');
       }
       await ctx.close();
     }

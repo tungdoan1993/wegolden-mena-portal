@@ -13,7 +13,25 @@ export const config = {
     openAccount: 'https://my.wegolden.com', // TODO: add MENA tracking / IB ref param
     clientArea: 'https://my.wegolden.com',
     mainSite: 'https://wegolden.com',
-    telegram: '#', // TODO: WeGolden MENA Telegram channel
+    // Official social profiles, per language. Footer lists every entry in order.
+    // Header and the Updates page use the telegram entry for that language.
+    social: {
+      en: {
+        telegram: 'https://t.me/wegoldenmena',
+        facebook: 'https://www.facebook.com/WeGoldenMena',
+        linkedin: 'https://www.linkedin.com/company/wegolden/',
+      },
+      ar: {
+        telegram: 'https://t.me/wegoldenmena',
+        facebook: 'https://www.facebook.com/WeGoldenMena',
+        linkedin: 'https://www.linkedin.com/company/wegolden/',
+      },
+      fa: {
+        telegram: 'https://t.me/wegoldeniran',
+        instagram: 'https://www.instagram.com/wegolden.iran/',
+        linkedin: 'https://www.linkedin.com/company/wegolden/',
+      },
+    },
   },
 
   // Official promotion terms (wegolden.com). Promotion copy lives in i18n → promos / pages.promotions.

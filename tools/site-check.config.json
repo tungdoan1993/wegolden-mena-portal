@@ -1,15 +1,20 @@
 {
-  "_about": "Thresholds for tools/site-check.mjs. Speed limits follow Google's 'good' Core Web Vitals (LCP <= 2.5 s).",
+  "_about": "Thresholds for tools/site-check.mjs. Speed limits follow Google's 'good' Core Web Vitals (LCP <= 2.5 s). Distinctive confidential reward amounts are stored only as salted SHA-256 hashes of digits (salt:amount). Phrase patterns are read from private/site-check.config.json when that file exists — see tools/site-check.private.example.json. The checker still runs without it.",
   "ttfbMs": 800,
   "lcpMs": 2500,
   "loadMs": 3000,
   "pageWeightBytes": 1500000,
   "widths": [360, 768, 1024, 1366, 1920],
-  "confidentialPatterns": [
-    "\\$\\s?(6,250|7,500|8,750|8,100)\\b",
-    "(6,250|7,500|8,750|8,100)\\s?\\$",
-    "up to \\$10,000 ?/ ?month",
-    "\\$20,000[^<]{0,40}\\$500",
-    "\\$5,000[^<]{0,20}\\$19,999"
-  ]
+  "confidential": {
+    "salt": "74ef2d21b1681990d317c22b7078a289",
+    "hashes": [
+      "5f5767df23a81d4904b4c9064af8f305d601c7194042e22f20d43c5ec5e7a863",
+      "851b229be58cfcf7d95135f7b2c533890ad6bf743b3cbbd276ebbde9b6a21380",
+      "92edca29cbba2c03c35a4c9e8c1df1b85572daa9eaccd590738674294ad63734",
+      "ca987aa387f9ab13a754d0b523c572530d0dc0e0def2092f4f73abada82df0cf",
+      "d21723cea0a61f0a3eccfce02261ac9d77bb4be9a29706f5c2a86eae8e8cf661",
+      "e9a659b639f3e52d8144cd31b9239fa86795352c28991742ae9f6c62289e09b2",
+      "f66d6b0e28377395648075fb4cf83ebcaf25fb5545620c9119185fbe506e3937"
+    ]
+  }
 }
