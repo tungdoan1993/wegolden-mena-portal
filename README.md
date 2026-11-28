@@ -82,7 +82,7 @@ sources:                      # optional
 
 The body is Markdown: `#` headings (they render under the page title, starting at h2), lists, tables, links, images, **bold**, and *italic*. Write images as `![alt text](images/file.png)` — png, jpg, gif, or webp. The build copies `images/` to `/blog/<slug>/`, lazy-loads images in the body, and adds width and height when the file header has them. Raw HTML, including `<script>`, is escaped and not executed.
 
-Keep posts educational: no profit promises and no confidential partner reward figures. The build fails if the text matches those patterns, and it does not print the matched value.
+Keep posts educational: no profit promises and no confidential partner reward figures. The build uses the same salted-hash check as `npm run check` and fails without printing the figure.
 
 A `date` still in the future in Asia/Dubai is left out of the HTML, the blog index, and the sitemap. A post dated **2026-11-30** is not published on 28 or 29 November Dubai time. The deploy workflow also runs at 00:15 Asia/Dubai, so a post committed early goes live on its date. Future dates are skipped even with `--drafts`.
 
@@ -99,7 +99,7 @@ Dates on the card and the article bar use the site's Gregorian format ("20 Novem
 ## Health check
 `npm run check` tests the live site: speed (first byte, LCP, load), JS errors, failed requests, broken images and links,
 horizontal overflow at 360–1920 px, header fit, flipbooks, Partner Area lock, and confidential reward figures on public pages.
-Thresholds: `tools/site-check.config.json`. Exit code 1 = at least one FAIL. A scheduled Claude task runs it every 2 days.
+Thresholds: `tools/site-check.config.json`. Confidential reward phrases are not stored in the repo; copy `tools/site-check.private.example.json` to `private/site-check.config.json` (gitignored) to enable those checks. Without that file the checker still runs. Exit code 1 = at least one FAIL. A scheduled Claude task runs it every 2 days.
 
 ## Custom domain
 `dist/CNAME` is generated from `config.domain`. DNS (Cloudflare, zone wegolden.com):

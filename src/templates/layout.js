@@ -18,7 +18,7 @@ export function layout({ ctx, title, body, scripts = [], noindex = false }) {
   const ogTitle = ctx.ogTitle ?? pageTitle;
   const ogImage = ctx.ogImage ?? `${config.siteUrl}/assets/img/og-cover.png`;
   const altLanguages = ctx.altLanguages ?? config.languages;
-  const xDefault = ctx.xDefault ?? `${config.siteUrl}/`;
+  const xDefault = ctx.xDefault ?? `${config.siteUrl}/${config.defaultLanguage}/${page}.html`;
   const alternates = altLanguages
     .map((l) => `<link rel="alternate" hreflang="${l}" href="${config.siteUrl}/${l}/${page}.html">`)
     .join('\n  ');

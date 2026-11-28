@@ -23,6 +23,11 @@ function tempRoot() {
   return mkdtempSync(join(tmpdir(), 'wg-blog-'));
 }
 
+/** Build a reward figure at runtime so the test source does not contain the hashed amount. */
+function reward(whole, fraction) {
+  return `$${whole},${fraction}`;
+}
+
 function article(dir, { slug, lang = 'en', date = '2026-11-20', title = 'Sample title', description = 'A short description for the sample article.', body = 'Hello.\n', extra = '' }) {
   const folder = join(dir, slug);
   mkdirSync(folder, { recursive: true });
@@ -122,7 +127,7 @@ test('validation reports front matter, slugs, images, description length, and co
     extra: 'hero: images/missing.png\n',
     body: 'See ![chart](images/nope.png).\n',
   });
-  article(dir, { slug: 'secret-reward', body: 'The published page must not show $6,250 anywhere.\n' });
+  article(dir, { slug: 'secret-reward', body: `The published page must not show ${reward(6, 250)} anywhere.\n` });
   const other = tempRoot();
   article(dir, { slug: 'same-name' });
   article(other, { slug: 'same-name' });
@@ -137,11 +142,9 @@ test('validation reports front matter, slugs, images, description length, and co
       assert.match(message, /long-description\/en\.md: description is 161 characters \(maximum 160\)/);
       assert.match(message, /broken-image\/en\.md: local image not found: images\/missing\.png/);
       assert.match(message, /broken-image\/en\.md: local image not found: images\/nope\.png/);
-      assert.match(message, /secret-reward\/en\.md: article text matches a confidential-number pattern/);
+      assert.match(message, /secret-reward\/en\.md: article text matches a confidential reward figure/);
       assert.match(message, /duplicate slug "same-name"/);
-      assert.doesNotMatch(message, /6,250/);
-      assert.doesNotMatch(message, /6250/);
-      assert.doesNotMatch(message, /\$6/);
+      assert.doesNotMatch(message, /\$\d/);
       return true;
     },
   );
@@ -212,12 +215,16 @@ test('production build leaves forex-bonus unchanged and does not publish the fix
   assert.match(forex, /<title>What matters most when looking at a Forex bonus — WeGolden MENA<\/title>/);
   assert.match(forex, /<meta name="description" content="WeGolden in the Middle East and North Africa/);
   assert.match(forex, /property="og:title" content="What matters most when looking at a Forex bonus — WeGolden MENA"/);
+  assert.match(forex, /hreflang="x-default" href="https:\/\/wegoldenpartners.com\/en\/forex-bonus.html"/);
+  assert.match(forex, /https:\/\/t\.me\/wegoldenmena/);
   assert.doesNotMatch(forex, /twitter:description/);
   assert.match(forex, /hreflang="fa"/);
   assert.match(forex, /Can you trade with the bonus/);
   assert.equal(exists(join(out, 'en/how-to-read-a-spread.html')), false);
   assert.match(readFileSync(join(out, 'en/blog.html'), 'utf8'), /forex-bonus\.html/);
-  assert.doesNotMatch(readFileSync(join(out, 'sitemap.xml'), 'utf8'), /how-to-read-a-spread/);
+  const sitemap = readFileSync(join(out, 'sitemap.xml'), 'utf8');
+  assert.doesNotMatch(sitemap, /how-to-read-a-spread/);
+  assert.match(sitemap, /<loc>https:\/\/wegoldenpartners.com\/en\/forex-bonus.html<\/loc>\n(?:.*\n)*?    <xhtml:link rel="alternate" hreflang="x-default" href="https:\/\/wegoldenpartners.com\/en\/forex-bonus.html"\/>/);
   rmSync(out, { recursive: true, force: true });
 });
 
@@ -333,7 +340,7 @@ category: forex-basics
 tag: Education
 minutes: 2
 ---
-Reward figure $8,100 must stay out of the log.
+Reward figure ${reward(8, 100)} must stay out of the log.
 `,
   );
   const out = tempRoot();
@@ -344,9 +351,9 @@ Reward figure $8,100 must stay out of the log.
     });
     assert.equal(result.status, 1);
     assert.match(result.stderr, /cli-invalid\/en\.md: slug "not-the-folder" does not match folder "cli-invalid"/);
-    assert.match(result.stderr, /cli-secret\/en\.md: article text matches a confidential-number pattern/);
-    assert.doesNotMatch(result.stderr, /8,100/);
-    assert.doesNotMatch(result.stdout, /8,100/);
+    assert.match(result.stderr, /cli-secret\/en\.md: article text matches a confidential reward figure/);
+    assert.doesNotMatch(result.stderr, /\$\d/);
+    assert.doesNotMatch(result.stdout, /\$\d/);
   } finally {
     rmSync(bad, { recursive: true, force: true });
     rmSync(leaked, { recursive: true, force: true });

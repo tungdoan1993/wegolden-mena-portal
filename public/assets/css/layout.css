@@ -118,6 +118,7 @@
 .footer-brand .brand img { block-size: 56px; }
 .footer-link-ext { color: var(--yellow-300); }
 .site-footer h4 { color: var(--text); font-size: var(--fs-md); margin-block-end: var(--space-3); }
+.footer-social { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
 .footer-list li + li { margin-block-start: var(--space-2); }
 .footer-list a:hover { color: var(--yellow-300); }
 .footer-list--icons li { display: flex; gap: var(--space-2); align-items: flex-start; }

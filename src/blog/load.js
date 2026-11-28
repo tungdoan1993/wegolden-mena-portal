@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
-import { confidentialPatterns, findConfidentialMatch } from './confidential.js';
+import { containsConfidential } from './confidential.js';
 import { dubaiDate } from './dates.js';
 import { resolveImage } from './images.js';
 import { markdownImageSrcs, renderMarkdown } from './markdown.js';
@@ -47,12 +47,12 @@ function publicSrc(slug, file) {
   return `../blog/${slug}/${file}`;
 }
 
-function readDoc({ file, lang, folder, slugDir, imagesDir, reserved, patterns, root }) {
+function readDoc({ file, lang, folder, slugDir, imagesDir, reserved, root }) {
   const where = displayPath(root, file);
   const errors = [];
   const raw = readFileSync(file, 'utf8');
-  if (findConfidentialMatch(raw, patterns)) {
-    return { errors: [`${where}: article text matches a confidential-number pattern`] };
+  if (containsConfidential(raw)) {
+    return { errors: [`${where}: article text matches a confidential reward figure`] };
   }
 
   let parsed;
@@ -157,8 +157,8 @@ function readDoc({ file, lang, folder, slugDir, imagesDir, reserved, patterns, r
   if (errors.length) return { errors };
 
   const html = renderMarkdown(parsed.body, imageMap);
-  if (findConfidentialMatch(html, patterns)) {
-    return { errors: [`${where}: article text matches a confidential-number pattern`] };
+  if (containsConfidential(html)) {
+    return { errors: [`${where}: article text matches a confidential reward figure`] };
   }
 
   return {
@@ -189,7 +189,6 @@ function readDoc({ file, lang, folder, slugDir, imagesDir, reserved, patterns, r
  * Validation failures throw BlogBuildError and do not include the matched confidential text.
  */
 export function loadArticles({ roots, root, reservedSlugs, now = new Date() }) {
-  const patterns = confidentialPatterns();
   const reserved = new Set(reservedSlugs);
   const today = dubaiDate(now);
   const errors = [];
@@ -206,7 +205,7 @@ export function loadArticles({ roots, root, reservedSlugs, now = new Date() }) {
       for (const lang of LANGS) {
         const file = join(folder, `${lang}.md`);
         if (!existsSync(file)) continue;
-        const result = readDoc({ file, lang, folder, slugDir, imagesDir, reserved, patterns, root });
+        const result = readDoc({ file, lang, folder, slugDir, imagesDir, reserved, root });
         errors.push(...result.errors);
         if (result.doc) docs.push(result.doc);
       }

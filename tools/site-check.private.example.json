@@ -1,0 +1,6 @@
+{
+  "_about": "Copy this file to private/site-check.config.json (the private/ directory is gitignored) and replace the placeholder with the real phrase patterns. tools/site-check.mjs reads that private file when it exists. If the file is missing, the checker still runs and enforces the salted hashes in tools/site-check.config.json.",
+  "confidentialPatterns": [
+    "PLACEHOLDER_PATTERN"
+  ]
+}

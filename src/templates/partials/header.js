@@ -25,7 +25,8 @@ function languageSwitch(ctx) {
 }
 
 export function header(ctx) {
-  const { t, page, config } = ctx;
+  const { t, page, config, lang } = ctx;
+  const telegram = (config.links.social[lang] || config.links.social[config.defaultLanguage]).telegram;
   return `
   <div class="topbar">
     <div class="container topbar__inner">
@@ -38,7 +39,7 @@ export function header(ctx) {
     <div class="container utility__inner">
       <span class="utility__region">${t.utility.region}</span>
       <div class="utility__links">
-        <a href="${config.links.telegram}" target="_blank" rel="noopener">${icon('telegram')}${t.utility.telegram}</a>
+        <a href="${telegram}" target="_blank" rel="noopener">${icon('telegram')}${t.utility.telegram}</a>
         <a href="mailto:${config.contact.support}">${icon('mail')}${t.utility.email}</a>
         ${languageSwitch(ctx)}
       </div>

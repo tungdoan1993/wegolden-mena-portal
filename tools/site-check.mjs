@@ -9,11 +9,11 @@
  * Requires Playwright (preinstalled in Claude's cloud workspace; `npm i -D playwright` elsewhere).
  * Exit code: 0 = no FAIL, 1 = at least one FAIL (WARNs never fail the run).
  */
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { join, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { findConfidentialMatch } from '../src/blog/confidential.js';
+import { containsConfidential } from '../src/blog/confidential.js';
 import { config } from '../src/config.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,8 +32,45 @@ const add = (level, area, where, msg) => results.push({ level, area, where, msg 
 const ms = (n) => `${Math.round(n)} ms`;
 const kb = (n) => `${Math.round(n / 1024)} KB`;
 
+function notePrivateConfig() {
+  const privPath = join(ROOT, 'private/site-check.config.json');
+  if (!existsSync(privPath)) {
+    add('INFO', 'confidential', 'private/site-check.config.json', 'not present — phrase patterns skipped; salted-hash check still runs');
+  } else {
+    try {
+      JSON.parse(readFileSync(privPath, 'utf8'));
+    } catch {
+      add('WARN', 'confidential', 'private/site-check.config.json', 'could not be read; phrase patterns skipped');
+    }
+  }
+}
+
+notePrivateConfig();
+
+function confidentialRepoScan() {
+  const skip = new Set(['node_modules', '.git', 'dist', 'private']);
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      if (skip.has(name)) continue;
+      const p = join(dir, name);
+      if (p.includes(`${sep}src${sep}encrypted${sep}`) || p.endsWith(`${sep}src${sep}encrypted`)) continue;
+      if (statSync(p).isDirectory()) {
+        walk(p);
+        continue;
+      }
+      if (!/\.(js|mjs|json|html|css|md|yml|yaml|txt|svg)$/.test(name)) continue;
+      if (name === 'site-check.config.json') continue;
+      let text;
+      try { text = readFileSync(p, 'utf8'); } catch { continue; }
+      if (containsConfidential(text)) add('FAIL', 'confidential', p.slice(ROOT.length + 1), 'file contains a confidential reward figure');
+    }
+  };
+  walk(ROOT);
+}
+
 // ---------- 1. Static checks on the repo ----------
 function staticChecks() {
+  confidentialRepoScan();
   const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? flat(v, `${p}${k}.`) : [`${p}${k}`]));
   const en = new Set(flat(JSON.parse(readFileSync(join(ROOT, 'src/i18n/en.json'), 'utf8'))));
   for (const lang of config.languages.filter((l) => l !== 'en')) {
@@ -150,11 +187,11 @@ async function browserChecks(browser) {
         if (hdr) add('FAIL', 'layout', `${where} @${w}px`, 'header item cut off');
       }
 
-      // Confidentiality: reward levels must not appear on public pages
+      // Confidentiality: reward levels must not appear on public pages.
+      // Partner Area embeds the encrypted payload, so it is not scanned as plaintext.
       if (page !== 'partner-area') {
         const html = await p.content();
-        const hit = findConfidentialMatch(html, T.confidentialPatterns);
-        if (hit) add('FAIL', 'confidential', where, `public page shows "${hit}"`);
+        if (containsConfidential(html)) add('FAIL', 'confidential', where, 'public page contains a confidential reward figure');
       }
       await ctx.close();
     }

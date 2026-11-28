@@ -141,9 +141,10 @@ ${languages.map((l) => `<a style="color:#ffc400;margin:0 1rem" href="${l.code}/i
     config.pages
       .filter((page) => page !== 'partner-area')
       .map((page) => {
-        const alts = config.languages
-          .map((alt) => `    <xhtml:link rel="alternate" hreflang="${alt}" href="${config.siteUrl}/${alt}/${page}.html"/>`)
-          .join('\n');
+        const alts = [
+          ...config.languages.map((alt) => `    <xhtml:link rel="alternate" hreflang="${alt}" href="${config.siteUrl}/${alt}/${page}.html"/>`),
+          `    <xhtml:link rel="alternate" hreflang="x-default" href="${config.siteUrl}/${config.defaultLanguage}/${page}.html"/>`,
+        ].join('\n');
         return `  <url>\n    <loc>${config.siteUrl}/${lang}/${page}.html</loc>\n${alts}\n  </url>`;
       }),
   );
@@ -151,11 +152,11 @@ ${languages.map((l) => `<a style="color:#ffc400;margin:0 1rem" href="${l.code}/i
     const codes = config.languages.filter((lang) => article.byLang[lang]);
     const xLang = article.byLang.en ? 'en' : codes[0];
     return codes.map((lang) => {
-      const alts = codes
-        .map((alt) => `    <xhtml:link rel="alternate" hreflang="${alt}" href="${config.siteUrl}/${alt}/${article.slug}.html"/>`)
-        .join('\n');
-      const xDefault = `    <xhtml:link rel="alternate" hreflang="x-default" href="${config.siteUrl}/${xLang}/${article.slug}.html"/>`;
-      return `  <url>\n    <loc>${config.siteUrl}/${lang}/${article.slug}.html</loc>\n${alts}\n${xDefault}\n  </url>`;
+      const alts = [
+        ...codes.map((alt) => `    <xhtml:link rel="alternate" hreflang="${alt}" href="${config.siteUrl}/${alt}/${article.slug}.html"/>`),
+        `    <xhtml:link rel="alternate" hreflang="x-default" href="${config.siteUrl}/${xLang}/${article.slug}.html"/>`,
+      ].join('\n');
+      return `  <url>\n    <loc>${config.siteUrl}/${lang}/${article.slug}.html</loc>\n${alts}\n  </url>`;
     });
   });
   writeFileSync(
