@@ -23,7 +23,7 @@ export default {
             <h2>${a.tgTitle}</h2>
             <p>${a.tgBody}</p>
           </div>
-          ${button(a.tgCta, config.links.telegram, 'telegram', { external: true })}
+          ${button(a.tgCta, config.links.social[ctx.lang].telegram, 'telegram', { external: true })}
         </article>
       </div>
     </section>`;
