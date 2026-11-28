@@ -1,6 +1,18 @@
 import { header } from './partials/header.js';
 import { footer } from './partials/footer.js';
 import { promoStrip } from './components.js';
+import {
+  OG_LOCALE,
+  coverAlt,
+  decodeAttr,
+  documentTitle,
+  escapeAttr,
+  escapeHtml,
+  isArticlePage,
+  jsonLdScript,
+  pageDescription,
+  structuredData,
+} from '../seo.js';
 
 const NO_PROMO_STRIP = ['promotions', 'partner-area'];
 
@@ -10,21 +22,48 @@ const FONTS = {
   fa: 'family=Vazirmatn:wght@400;500;600;700;800&family=Poppins:wght@600;700;800',
 };
 
-/** Full HTML document shell shared by every page and language. */
+/**
+ * Full HTML document shell shared by every page and language.
+ * Markdown articles may pass pre-escaped head fields on ctx
+ * (documentTitle, ogTitle, metaDescription, twitterDescription, ogImage,
+ * ogImageWidth, ogImageHeight, ogImageAlt, ogImageType, altLanguages, xDefault, isArticle).
+ */
 export function layout({ ctx, title, body, scripts = [], noindex = false }) {
   const { t, lang, page, config } = ctx;
-  const pageTitle = ctx.documentTitle ?? (page === 'index' ? `${t.meta.siteName} — ${t.nav.index}` : `${title} — ${t.meta.siteName}`);
-  const description = ctx.metaDescription ?? t.meta.description;
-  const ogTitle = ctx.ogTitle ?? pageTitle;
-  const ogImage = ctx.ogImage ?? `${config.siteUrl}/assets/img/og-cover.png`;
+  const isArticle = isArticlePage(ctx);
+  const canonical = `${config.siteUrl}/${lang}/${page}.html`;
+  const rawDescription = ctx.metaDescription ? decodeAttr(ctx.metaDescription) : pageDescription(t, page);
+  const description = ctx.metaDescription ?? escapeAttr(rawDescription);
+  const plainTitle = stripPlain(title);
+  const pageTitle = ctx.documentTitle ?? escapeHtml(documentTitle(t, page, plainTitle, isArticle));
+  const ogTitle = ctx.ogTitle ?? (isArticle ? escapeAttr(plainTitle) : pageTitle);
+  const twitterDescription = ctx.twitterDescription ?? description;
+  const cover = `${config.siteUrl}${config.ogImage.path}`;
+  const ogImage = ctx.ogImage ?? cover;
+  const usingCover = ogImage === cover;
+  const imageWidth = ctx.ogImageWidth ?? (usingCover ? config.ogImage.width : null);
+  const imageHeight = ctx.ogImageHeight ?? (usingCover ? config.ogImage.height : null);
+  const imageType = ctx.ogImageType ?? (usingCover ? config.ogImage.type : null);
+  const imageAlt = ctx.ogImageAlt ?? (usingCover ? escapeAttr(coverAlt(t)) : '');
   const altLanguages = ctx.altLanguages ?? config.languages;
   const xDefault = ctx.xDefault ?? `${config.siteUrl}/${config.defaultLanguage}/${page}.html`;
   const alternates = altLanguages
     .map((l) => `<link rel="alternate" hreflang="${l}" href="${config.siteUrl}/${l}/${page}.html">`)
     .join('\n  ');
-  const twitter = ctx.twitterDescription
-    ? `\n  <meta name="twitter:card" content="summary_large_image">\n  <meta name="twitter:title" content="${ogTitle}">\n  <meta name="twitter:description" content="${ctx.twitterDescription}">\n  <meta name="twitter:image" content="${ogImage}">`
-    : '';
+  const locale = OG_LOCALE[lang] || OG_LOCALE[config.defaultLanguage];
+  const localeAlternates = altLanguages
+    .filter((l) => l !== lang && OG_LOCALE[l])
+    .map((l) => `\n  <meta property="og:locale:alternate" content="${OG_LOCALE[l]}">`)
+    .join('');
+  const imageMeta = [
+    imageWidth ? `\n  <meta property="og:image:width" content="${imageWidth}">` : '',
+    imageHeight ? `\n  <meta property="og:image:height" content="${imageHeight}">` : '',
+    imageType ? `\n  <meta property="og:image:type" content="${imageType}">` : '',
+    imageAlt ? `\n  <meta property="og:image:alt" content="${imageAlt}">` : '',
+  ].join('');
+  const jsonLd = noindex
+    ? ''
+    : jsonLdScript(structuredData({ ctx, title: plainTitle, description: rawDescription, canonical, image: ogImage }));
 
   return `<!doctype html>
 <html lang="${lang}" dir="${t.meta.dir}">
@@ -34,14 +73,22 @@ export function layout({ ctx, title, body, scripts = [], noindex = false }) {
   <title>${pageTitle}</title>
   <meta name="description" content="${description}">
   <meta name="theme-color" content="#0a0a0a">${noindex ? '\n  <meta name="robots" content="noindex, nofollow">' : ''}
-  <meta property="og:title" content="${ogTitle}">
-  <meta property="og:description" content="${description}">
-  <meta property="og:image" content="${ogImage}">${twitter}
+  <link rel="canonical" href="${canonical}">
   ${alternates}
   <link rel="alternate" hreflang="x-default" href="${xDefault}">
+  <meta property="og:title" content="${ogTitle}">
+  <meta property="og:description" content="${description}">
+  <meta property="og:url" content="${canonical}">
+  <meta property="og:type" content="${isArticle ? 'article' : 'website'}">
+  <meta property="og:site_name" content="${escapeAttr(t.meta.siteName)}">
+  <meta property="og:locale" content="${locale}">${localeAlternates}
+  <meta property="og:image" content="${ogImage}">${imageMeta}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${ogTitle}">
+  <meta name="twitter:description" content="${twitterDescription}">
+  <meta name="twitter:image" content="${ogImage}">
   <link rel="icon" href="${ctx.asset('img/logo/wegolden-mark-yellow.png')}" type="image/png">
   <link rel="apple-touch-icon" href="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}">
-  <link rel="canonical" href="${config.siteUrl}/${lang}/${page}.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?${FONTS[lang]}&display=swap">
@@ -49,7 +96,7 @@ export function layout({ ctx, title, body, scripts = [], noindex = false }) {
   <link rel="stylesheet" href="${ctx.asset('css/base.css')}">
   <link rel="stylesheet" href="${ctx.asset('css/layout.css')}">
   <link rel="stylesheet" href="${ctx.asset('css/components.css')}">
-  <link rel="stylesheet" href="${ctx.asset('css/pages.css')}">
+  <link rel="stylesheet" href="${ctx.asset('css/pages.css')}">${jsonLd}
 </head>
 <body class="page-${page}">
   <a class="skip-link" href="#main">${t.common.skip}</a>
@@ -63,4 +110,8 @@ ${NO_PROMO_STRIP.includes(page) ? '' : promoStrip(ctx)}
 </body>
 </html>
 `;
+}
+
+function stripPlain(value) {
+  return String(value ?? '').replace(/<[^>]*>/g, '').trim();
 }

@@ -231,16 +231,16 @@ function exists(path) {
   }
 }
 
-test('production build leaves forex-bonus unchanged and does not publish the fixture', async () => {
+test('production build keeps the forex-bonus article and does not publish the fixture', async () => {
   const out = tempRoot();
   await build({ out, now: DUBAI_28, root: ROOT });
   const forex = readFileSync(join(out, 'en/forex-bonus.html'), 'utf8');
-  assert.match(forex, /<title>What matters most when looking at a Forex bonus — WeGolden MENA<\/title>/);
-  assert.match(forex, /<meta name="description" content="WeGolden in the Middle East and North Africa/);
-  assert.match(forex, /property="og:title" content="What matters most when looking at a Forex bonus — WeGolden MENA"/);
+  assert.match(forex, /<title>What matters most when looking at a Forex bonus \| WeGolden<\/title>/);
+  assert.match(forex, /<meta name="description" content="Four checks that matter more than the headline percentage/);
+  assert.match(forex, /property="og:title" content="What matters most when looking at a Forex bonus"/);
+  assert.match(forex, /name="twitter:description" content="Four checks that matter more than the headline percentage/);
   assert.match(forex, /hreflang="x-default" href="https:\/\/wegoldenpartners.com\/en\/forex-bonus.html"/);
   assert.match(forex, /https:\/\/t\.me\/wegoldenmena/);
-  assert.doesNotMatch(forex, /twitter:description/);
   assert.match(forex, /hreflang="fa"/);
   assert.match(forex, /Can you trade with the bonus/);
   assert.equal(exists(join(out, 'en/how-to-read-a-spread.html')), false);

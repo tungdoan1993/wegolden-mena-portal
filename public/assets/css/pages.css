@@ -18,6 +18,8 @@
 
 .hero__art { position: relative; display: grid; place-items: center; min-block-size: 360px; }
 .hero__glow { position: absolute; inline-size: 78%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(255 210 51 / 0.35), rgb(255 196 0 / 0.05) 65%, transparent 70%); }
+/* WebP <picture> must not become the layout box; the img keeps its size and animation. */
+.mascot-frame { display: contents; }
 .hero__mascot { position: relative; inline-size: min(380px, 80%); filter: drop-shadow(0 24px 30px rgb(0 0 0 / 0.5)); animation: float 6s ease-in-out infinite; }
 .speech {
   position: absolute; inset-block-start: 4%; inset-inline-start: 2%; z-index: 2;

@@ -1,3 +1,5 @@
+import { escapeAttr } from '../seo.js';
+
 /**
  * Small, reusable HTML building blocks.
  * Every function returns a string; no page should hand-write these patterns twice.
@@ -39,7 +41,11 @@ export function icon(name, cls = '') {
 export function mascot(ctx, { cls = '', alt = '', width = 300, lazy = true } = {}) {
   if (!ctx.config.mascot.languages.includes(ctx.lang)) return '';
   const height = Math.round(width / ctx.config.mascot.ratio);
-  return `<img class="mascot ${cls}" src="${ctx.asset(ctx.config.mascot.src)}" alt="${alt}" width="${width}" height="${height}"${lazy ? ' loading="lazy"' : ''}>`;
+  const png = ctx.asset(ctx.config.mascot.src);
+  const lazyAttr = lazy ? ' loading="lazy"' : '';
+  const img = `<img class="mascot ${cls}" src="${png}" alt="${escapeAttr(alt)}" width="${width}" height="${height}"${lazyAttr}>`;
+  if (!ctx.config.mascot.webp) return img;
+  return `<picture class="mascot-frame"><source srcset="${ctx.asset(ctx.config.mascot.webp)}" type="image/webp">${img}</picture>`;
 }
 
 export function button(label, href, variant = 'primary', { arrow = false, external = false } = {}) {
@@ -97,7 +103,7 @@ export function pageHero({ title, lead }, ctx) {
           <h1>${title}</h1>
           <p class="lead">${lead}</p>
         </div>
-        ${mascot(ctx, { cls: 'page-hero__mascot', width: 150, lazy: false })}
+        ${mascot(ctx, { cls: 'page-hero__mascot', alt: ctx.t.hero.mascotAlt, width: 150, lazy: false })}
       </div>
     </section>`;
 }

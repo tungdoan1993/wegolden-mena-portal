@@ -105,7 +105,7 @@ export default {
     <!-- WHY -->
     <section class="section">
       <div class="container split split--art">
-        ${mascot(ctx, { cls: 'why-mascot', width: 320 }) || `<img class="why-mark" src="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}" alt="" width="220" height="220" loading="lazy">`}
+        ${mascot(ctx, { cls: 'why-mascot', alt: t.hero.mascotAlt, width: 320 }) || `<img class="why-mark" src="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}" alt="" width="220" height="220" loading="lazy">`}
         <div>
           ${sectionHead(t.why)}
           <div class="grid grid-2">${t.why.items.map(featureCard).join('')}</div>
