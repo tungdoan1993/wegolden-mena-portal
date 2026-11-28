@@ -3,8 +3,16 @@ import { brand } from './header.js';
 
 const QUICK = ['index', 'guides', 'blog', 'promotions', 'partners', 'about', 'activities', 'partner-area'];
 
+const SOCIAL_LABEL = {
+  telegram: 'Telegram',
+  facebook: 'Facebook',
+  linkedin: 'LinkedIn',
+  instagram: 'Instagram',
+};
+
 export function footer(ctx) {
-  const { t, config } = ctx;
+  const { t, config, lang } = ctx;
+  const social = config.links.social[lang] || config.links.social[config.defaultLanguage];
   const year = new Date().getFullYear();
   return `
   <footer class="site-footer">
@@ -33,7 +41,9 @@ export function footer(ctx) {
 
       <div>
         <h4>${t.footer.follow}</h4>
-        <a class="btn btn-telegram" href="${config.links.telegram}" target="_blank" rel="noopener">${icon('telegram')}Telegram</a>
+        <div class="footer-social">
+          ${Object.entries(social).map(([id, href]) => `<a class="btn ${id === 'telegram' ? 'btn-telegram' : 'btn-ghost'}" href="${href}" target="_blank" rel="noopener">${icon(id)}${SOCIAL_LABEL[id]}</a>`).join('')}
+        </div>
       </div>
     </div>
 

@@ -61,7 +61,7 @@ Dates show as "26 November 2026" / "26 نوفمبر 2026" / "26 نوامبر 202
 ## Health check
 `npm run check` tests the live site: speed (first byte, LCP, load), JS errors, failed requests, broken images and links,
 horizontal overflow at 360–1920 px, header fit, flipbooks, Partner Area lock, and confidential reward figures on public pages.
-Thresholds: `tools/site-check.config.json`. Exit code 1 = at least one FAIL. A scheduled Claude task runs it every 2 days.
+Thresholds: `tools/site-check.config.json`. Confidential reward phrases are not stored in the repo; copy `tools/site-check.private.example.json` to `private/site-check.config.json` (gitignored) to enable those checks. Without that file the checker still runs. Exit code 1 = at least one FAIL. A scheduled Claude task runs it every 2 days.
 
 ## Custom domain
 `dist/CNAME` is generated from `config.domain`. DNS (Cloudflare, zone wegolden.com):

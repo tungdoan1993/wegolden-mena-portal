@@ -30,7 +30,7 @@ export function layout({ ctx, title, body, scripts = [], noindex = false }) {
   <meta property="og:description" content="${t.meta.description}">
   <meta property="og:image" content="${config.siteUrl}/assets/img/og-cover.png">
   ${alternates}
-  <link rel="alternate" hreflang="x-default" href="${config.siteUrl}/">
+  <link rel="alternate" hreflang="x-default" href="${config.siteUrl}/${config.defaultLanguage}/${page}.html">
   <link rel="icon" href="${ctx.asset('img/logo/wegolden-mark-yellow.png')}" type="image/png">
   <link rel="apple-touch-icon" href="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}">
   <link rel="canonical" href="${config.siteUrl}/${lang}/${page}.html">
