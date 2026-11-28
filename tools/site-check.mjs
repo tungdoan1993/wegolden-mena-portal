@@ -13,6 +13,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { findConfidentialMatch } from '../src/blog/confidential.js';
 import { config } from '../src/config.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -152,10 +153,8 @@ async function browserChecks(browser) {
       // Confidentiality: reward levels must not appear on public pages
       if (page !== 'partner-area') {
         const html = await p.content();
-        for (const pat of T.confidentialPatterns) {
-          const hit = html.match(new RegExp(pat));
-          if (hit) add('FAIL', 'confidential', where, `public page shows "${hit[0]}"`);
-        }
+        const hit = findConfidentialMatch(html, T.confidentialPatterns);
+        if (hit) add('FAIL', 'confidential', where, `public page shows "${hit}"`);
       }
       await ctx.close();
     }

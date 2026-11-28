@@ -54,7 +54,7 @@ export function header(ctx) {
       <nav class="main-nav" id="main-nav" data-nav>
         <ul>
           ${NAV.map(
-            (p) => `<li><a href="${ctx.href(p)}"${p === page || (p === 'blog' && ctx.t.blog.items.some((i) => i.slug === page)) ? ' aria-current="page"' : ''}>${t.nav[p]}</a></li>`,
+            (p) => `<li><a href="${ctx.href(p)}"${p === page || (p === 'blog' && (ctx.isArticle || ctx.t.blog.items.some((i) => i.slug === page))) ? ' aria-current="page"' : ''}>${t.nav[p]}</a></li>`,
           ).join('')}
         </ul>
         <div class="main-nav__actions">

@@ -13,10 +13,18 @@ const FONTS = {
 /** Full HTML document shell shared by every page and language. */
 export function layout({ ctx, title, body, scripts = [], noindex = false }) {
   const { t, lang, page, config } = ctx;
-  const pageTitle = page === 'index' ? `${t.meta.siteName} — ${t.nav.index}` : `${title} — ${t.meta.siteName}`;
-  const alternates = config.languages
+  const pageTitle = ctx.documentTitle ?? (page === 'index' ? `${t.meta.siteName} — ${t.nav.index}` : `${title} — ${t.meta.siteName}`);
+  const description = ctx.metaDescription ?? t.meta.description;
+  const ogTitle = ctx.ogTitle ?? pageTitle;
+  const ogImage = ctx.ogImage ?? `${config.siteUrl}/assets/img/og-cover.png`;
+  const altLanguages = ctx.altLanguages ?? config.languages;
+  const xDefault = ctx.xDefault ?? `${config.siteUrl}/`;
+  const alternates = altLanguages
     .map((l) => `<link rel="alternate" hreflang="${l}" href="${config.siteUrl}/${l}/${page}.html">`)
     .join('\n  ');
+  const twitter = ctx.twitterDescription
+    ? `\n  <meta name="twitter:card" content="summary_large_image">\n  <meta name="twitter:title" content="${ogTitle}">\n  <meta name="twitter:description" content="${ctx.twitterDescription}">\n  <meta name="twitter:image" content="${ogImage}">`
+    : '';
 
   return `<!doctype html>
 <html lang="${lang}" dir="${t.meta.dir}">
@@ -24,13 +32,13 @@ export function layout({ ctx, title, body, scripts = [], noindex = false }) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${pageTitle}</title>
-  <meta name="description" content="${t.meta.description}">
+  <meta name="description" content="${description}">
   <meta name="theme-color" content="#0a0a0a">${noindex ? '\n  <meta name="robots" content="noindex, nofollow">' : ''}
-  <meta property="og:title" content="${pageTitle}">
-  <meta property="og:description" content="${t.meta.description}">
-  <meta property="og:image" content="${config.siteUrl}/assets/img/og-cover.png">
+  <meta property="og:title" content="${ogTitle}">
+  <meta property="og:description" content="${description}">
+  <meta property="og:image" content="${ogImage}">${twitter}
   ${alternates}
-  <link rel="alternate" hreflang="x-default" href="${config.siteUrl}/">
+  <link rel="alternate" hreflang="x-default" href="${xDefault}">
   <link rel="icon" href="${ctx.asset('img/logo/wegolden-mark-yellow.png')}" type="image/png">
   <link rel="apple-touch-icon" href="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}">
   <link rel="canonical" href="${config.siteUrl}/${lang}/${page}.html">

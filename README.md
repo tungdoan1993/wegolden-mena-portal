@@ -13,7 +13,8 @@ Pushing to `main` builds and deploys automatically to GitHub Pages (`.github/wor
 ## Structure
 ```
 wegolden-portal/
-├── build.js                  # static generator: i18n × pages → dist/ (+ CNAME, sitemap, robots)
+├── build.js                  # static generator: i18n × pages + content/blog → dist/ (+ CNAME, sitemap, robots)
+├── content/blog/             # Markdown posts: <slug>/{en,ar,fa}.md and images/
 ├── src/
 │   ├── config.js             # domain, links, contacts, mascot, brochures, form endpoint  ← edit here
 │   ├── i18n/                 # ALL copy — en.json, ar.json (RTL), fa.json (RTL), same keys
@@ -37,26 +38,63 @@ wegolden-portal/
 | Add an Arabic/Farsi brochure | put the file in `public/brochure/`, add it to `brochures` in `src/config.js` |
 | Connect lead form to HubSpot | `leadFormEndpoint` in `src/config.js` |
 | Brand colours / fonts | `public/assets/css/tokens.css` (source: brand-assets/brand.json → mena) |
+| Add a blog post | `content/blog/<slug>/` — see [Adding a blog post](#adding-a-blog-post) |
 | Add a page | file in `src/pages/`, add to `config.pages`, add `nav.<key>` + `pages.<key>` in each i18n file, add to NAV in header/footer |
 
 RTL: Arabic and Farsi set `dir="rtl"`; CSS uses logical properties, so there is no separate RTL stylesheet.
 
-## How to add a blog post
-Blog index: `/{en,ar,fa}/blog.html` (`src/pages/blog.js`). Cards are built from `blog.items` in each i18n file, newest date first.
+## Adding a blog post
+New posts are Markdown files. The build writes `/{lang}/<slug>.html`, adds a card on that language's blog index (newest date first), and adds the URL to `sitemap.xml`. No page template and no edit to `src/config.js`. Push to `main` to publish.
 
-1. **Write the copy** in all three languages under the same key in `src/i18n/en.json`, `ar.json`, `fa.json`:
-   `pages["<slug>"]` → `title`, `lead`, and the article's own fields (see `pages["forex-bonus"]` as a model).
-   Keep it educational: no profit promises, no WeGolden-specific bonus or reward terms, and always end with `riskTitle` + `riskBody`.
-2. **Add the card** to `blog.items` in each i18n file (same values except the translated text):
-   `{ "slug": "<slug>", "title": "...", "excerpt": "...", "tag": "Education", "date": "YYYY-MM-DD", "minutes": 4 }`
-3. **Create the page** `src/pages/<slug>.js` — copy `src/pages/forex-bonus.js`, change the key, keep
-   `articleBar(ctx, '<slug>')` (Back to Blog + date) and the risk block at the bottom.
-4. **Register it**: add `'<slug>'` to `pages` in `src/config.js` (after `'forex-bonus'`).
-5. **Build and check**: `npm run build`, open `dist/{en,ar,fa}/blog.html` and `dist/{en,ar,fa}/<slug>.html`
-   (RTL for AR/FA, links, phone width), then `npm run check:local`.
-6. **Publish**: commit and push to `main` — GitHub Actions deploys in 1–2 minutes.
+`forex-bonus` stays a hand-written page. Leave it as it is.
 
-Dates show as "26 November 2026" / "26 نوفمبر 2026" / "26 نوامبر 2026" (Gregorian, Latin digits) via `src/templates/blog.js`.
+```
+content/blog/<slug>/
+├── en.md
+├── ar.md                 # leave a language out to skip that page
+├── fa.md                 # optional — Farsi is not required
+└── images/               # referenced as images/file.png
+```
+
+A missing language file is not generated and not linked (language switcher, hreflang, or sitemap). `hreflang="x-default"` points at the English article when `en.md` exists.
+
+```yaml
+---
+title: How to read a forex spread
+slug: how-to-read-a-spread    # same as the folder, same in every language
+lang: en                      # must match the file name
+date: 2026-11-20              # YYYY-MM-DD, Asia/Dubai calendar
+description: One or two sentences for search and social. 160 characters maximum.
+excerpt: The line under the title on the blog card and the page hero.
+category: forex-basics        # forex-basics | broker-comparison | wegolden | trading-techniques
+tag: Education
+minutes: 4
+hero: images/hero.png         # optional
+hero_alt: Bid and ask on a chart
+sources:                      # optional
+  - title: Source name
+    url: https://example.com/article
+    accessed: 2026-11-18
+---
+```
+
+`description` is that page's `<meta name="description">`, `og:description`, and `twitter:description`. It does not use the shared site description. `og:title` is the article title. The browser `<title>` is `Title | WeGolden` when that is 60 characters or fewer, and the article title alone when the suffix would make it longer.
+
+The body is Markdown: `#` headings (they render under the page title, starting at h2), lists, tables, links, images, **bold**, and *italic*. Write images as `![alt text](images/file.png)` — png, jpg, gif, or webp. The build copies `images/` to `/blog/<slug>/`, lazy-loads images in the body, and adds width and height when the file header has them. Raw HTML, including `<script>`, is escaped and not executed.
+
+Keep posts educational: no profit promises and no confidential partner reward figures. The build fails if the text matches those patterns, and it does not print the matched value.
+
+A `date` still in the future in Asia/Dubai is left out of the HTML, the blog index, and the sitemap. A post dated **2026-11-30** is not published on 28 or 29 November Dubai time. The deploy workflow also runs at 00:15 Asia/Dubai, so a post committed early goes live on its date. Future dates are skipped even with `--drafts`.
+
+The build fails, naming the file, when required front matter is missing, the slug does not match the folder (or another folder uses it, or it is already a site page), a local image path is broken, or `description` is longer than 160 characters.
+
+`npm test` covers that validation and the sample article in `tools/fixtures/blog/` (English and Arabic, no Farsi). The sample is not part of `npm run build`. Preview it with:
+
+```bash
+node build.js --drafts --out /tmp/wg-preview
+```
+
+Dates on the card and the article bar use the site's Gregorian format ("20 November 2026" / "20 نوفمبر 2026" / "20 نوامبر 2026").
 
 ## Health check
 `npm run check` tests the live site: speed (first byte, LCP, load), JS errors, failed requests, broken images and links,

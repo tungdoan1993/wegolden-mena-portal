@@ -630,7 +630,9 @@
       "fromBlog": "From the blog",
       "allPosts": "All articles",
       "published": "Published",
-      "minRead": "min read"
+      "minRead": "min read",
+      "sources": "Sources",
+      "accessed": "Accessed"
     },
     "forex-bonus": {
       "title": "What matters most when looking at a Forex bonus",
