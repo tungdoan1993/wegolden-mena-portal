@@ -1,3 +1,4 @@
+import { escapeHtml } from '../blog/html.js';
 import { pageHero, icon } from '../templates/components.js';
 import { formatDate } from '../templates/blog.js';
 
@@ -9,7 +10,7 @@ export default {
   title: (t) => t.pages.blog.title,
   render(ctx) {
     const b = ctx.t.pages.blog;
-    const items = [...ctx.t.blog.items].sort((x, y) => y.date.localeCompare(x.date));
+    const items = [...(ctx.blogItems ?? ctx.t.blog.items)].sort((x, y) => y.date.localeCompare(x.date));
     return `
     ${pageHero(b, ctx)}
 
@@ -21,11 +22,11 @@ export default {
               (i) => `
           <article class="card blog-card">
             <div class="blog-card__meta">
-              <span class="tag">${i.tag}</span>
+              <span class="tag">${escapeHtml(i.tag)}</span>
               <time datetime="${i.date}">${formatDate(i.date, ctx.lang)}</time>
             </div>
-            <h2 class="blog-card__title"><a href="${ctx.href(i.slug)}">${i.title}</a></h2>
-            <p>${i.excerpt}</p>
+            <h2 class="blog-card__title"><a href="${ctx.href(i.slug)}">${escapeHtml(i.title)}</a></h2>
+            <p>${escapeHtml(i.excerpt)}</p>
             <a class="blog-card__link" href="${ctx.href(i.slug)}">${b.readMore}${icon('arrow')}</a>
           </article>`,
             )

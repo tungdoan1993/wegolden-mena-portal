@@ -4,6 +4,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # 00:15 Asia/Dubai (UTC+4). A post dated that Dubai day is included; a later date stays unpublished.
+  schedule:
+    - cron: '15 20 * * *'
   workflow_dispatch:
 
 permissions:
