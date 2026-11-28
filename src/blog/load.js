@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import { containsConfidential } from './confidential.js';
 import { dubaiDate } from './dates.js';
+import { charLength } from './title.js';
 import { resolveImage } from './images.js';
 import { markdownImageSrcs, renderMarkdown } from './markdown.js';
 import { parseFrontMatter } from './yaml.js';
@@ -75,6 +76,12 @@ function readDoc({ file, lang, folder, slugDir, imagesDir, reserved, root }) {
   const category = asString(data.category);
   const tag = asString(data.tag);
   const minutes = asInt(data.minutes);
+  let metaTitle = null;
+  if (data.meta_title != null && data.meta_title !== '') {
+    metaTitle = asString(data.meta_title);
+    if (!metaTitle) errors.push(`${where}: meta_title must be text`);
+    else if (charLength(metaTitle) > 60) errors.push(`${where}: meta_title is ${charLength(metaTitle)} characters (maximum 60)`);
+  }
 
   if (!missing.includes('slug')) {
     if (slug !== slugDir) errors.push(`${where}: slug "${slug}" does not match folder "${slugDir}"`);
@@ -176,6 +183,7 @@ function readDoc({ file, lang, folder, slugDir, imagesDir, reserved, root }) {
       category,
       tag,
       minutes,
+      metaTitle,
       hero,
       sources,
       html,

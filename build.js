@@ -99,7 +99,7 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
         altLang: (l) => `../${l}/${article.slug}.html`,
         blogItems: blogItems ?? [...t.blog.items],
         isArticle: true,
-        documentTitle: escapeHtml(articleDocumentTitle(doc.title)),
+        documentTitle: escapeHtml(doc.metaTitle ?? articleDocumentTitle(doc.title)),
         ogTitle: escapeAttr(doc.title),
         metaDescription: escapeAttr(doc.description),
         twitterDescription: escapeAttr(doc.description),
