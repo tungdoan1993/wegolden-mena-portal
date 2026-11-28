@@ -69,8 +69,9 @@ excerpt: The line under the title on the blog card and the page hero.
 category: forex-basics        # forex-basics | broker-comparison | wegolden | trading-techniques
 tag: Education
 minutes: 4
-hero: images/hero.png         # optional
+hero: images/hero.png         # optional; also used as the social image
 hero_alt: Bid and ask on a chart
+meta_title: Short browser title  # optional, 60 characters maximum, used verbatim
 sources:                      # optional
   - title: Source name
     url: https://example.com/article
@@ -78,7 +79,7 @@ sources:                      # optional
 ---
 ```
 
-`description` is that page's `<meta name="description">`, `og:description`, and `twitter:description`. It does not use the shared site description. `og:title` is the article title. The browser `<title>` is `Title | WeGolden` when that is 60 characters or fewer, and the article title alone when the suffix would make it longer.
+`description` is that page's `<meta name="description">`, `og:description`, and `twitter:description`. It does not use the shared site description. `og:title` and the page heading stay the article `title`. The browser `<title>` is `meta_title` when that field is set (no suffix is added). Otherwise it is `Title | WeGolden` when that is 60 characters or fewer, and the article title alone when the suffix would make it longer.
 
 The body is Markdown: `#` headings (they render under the page title, starting at h2), lists, tables, links, images, **bold**, and *italic*. Write images as `![alt text](images/file.png)` — png, jpg, gif, or webp. The build copies `images/` to `/blog/<slug>/`, lazy-loads images in the body, and adds width and height when the file header has them. Raw HTML, including `<script>`, is escaped and not executed.
 
@@ -86,7 +87,7 @@ Keep posts educational: no profit promises and no confidential partner reward fi
 
 A `date` still in the future in Asia/Dubai is left out of the HTML, the blog index, and the sitemap. A post dated **2026-11-30** is not published on 28 or 29 November Dubai time. The deploy workflow also runs at 00:15 Asia/Dubai, so a post committed early goes live on its date. Future dates are skipped even with `--drafts`.
 
-The build fails, naming the file, when required front matter is missing, the slug does not match the folder (or another folder uses it, or it is already a site page), a local image path is broken, or `description` is longer than 160 characters.
+The build fails, naming the file, when required front matter is missing, the slug does not match the folder (or another folder uses it, or it is already a site page), a local image path is broken, `description` is longer than 160 characters, or `meta_title` is longer than 60 characters.
 
 `npm test` covers that validation and the sample article in `tools/fixtures/blog/` (English and Arabic, no Farsi). The sample is not part of `npm run build`. Preview it with:
 
