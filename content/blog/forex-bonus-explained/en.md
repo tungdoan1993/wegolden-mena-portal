@@ -1,10 +1,11 @@
 ---
-title: "Forex Bonus Explained: Credit, Equity and What You Can Actually Withdraw"
+title: "Forex Bonus Credit vs Equity: What Is Withdrawable and How a Bonus Is Removed"
+meta_title: "Forex Bonus Credit vs Equity: What You Can Withdraw"
 slug: forex-bonus-explained
 lang: en
 date: 2026-11-28
-description: "What a forex bonus is: credit vs balance vs equity, the conditions that decide what you can withdraw, a worked ledger and red flags in bonus terms."
-excerpt: "A deposit banner says 'get 200 extra'. Whose money is it, and when does it become yours? A worked ledger shows how bonus credit, balance and equity behave from deposit to withdrawal."
+description: "Forex bonus credit vs equity: which part of your account is withdrawable balance, how a bonus is removed when you withdraw, shown in a worked ledger."
+excerpt: "A deposit banner says 'get 200 extra'. Whose money is it, and when does it become yours? A worked ledger shows bonus credit vs equity, what is withdrawable, and how credit is removed."
 category: forex-basics
 tag: Education
 minutes: 14
@@ -19,7 +20,7 @@ sources:
     accessed: 2026-11-28
 ---
 
-A banner says: deposit 800, get 200 extra. The platform then shows 1,000. It is natural to feel that you have just been handed 200. Whether that is true depends on a question the banner never answers: whose money is the extra 200, and when, if ever, does it become yours? This article is about that question. It explains what a forex bonus is, how bonus credit differs from your balance and your equity, and how to read the conditions that decide what you can withdraw.
+A banner says: deposit 800, get 200 extra. The platform then shows 1,000. It is natural to feel that you have just been handed 200. Whether that is true depends on a question the banner never answers: whose money is the extra 200, and when, if ever, does it become yours? This article is about the mechanics behind that question: bonus credit vs equity, which part of the account is withdrawable balance, and how a bonus is removed when you withdraw or break a condition. For the general overview and a four-question checklist for judging an offer, start with [what matters most when looking at a forex bonus](/en/forex-bonus.html).
 
 It is general education. It does not describe any particular broker's offer, and every figure in the examples is invented for illustration.
 
@@ -33,9 +34,9 @@ Three plain statements cover most cases:
 - The bonus is **not your capital.** Your capital is what you deposited, plus or minus the results of your trades.
 - What the bonus can become depends entirely on the **written terms** of the offer, which differ from broker to broker and sometimes from client to client.
 
-If you want a quick four-question checklist for a bonus offer, we already have one: [what matters most when looking at a forex bonus](/en/forex-bonus.html). This article goes further. It follows one imaginary account from deposit to withdrawal so you can see the numbers move.
+That overview page covers the general questions. This article goes further into the mechanics. It follows one imaginary account from deposit to withdrawal so you can see the numbers move.
 
-## Balance, credit, equity: three numbers, one account
+## Bonus credit vs equity: three numbers, one account
 
 Your trading platform shows several figures. Three of them matter for understanding bonuses.
 
@@ -53,7 +54,7 @@ Equity looks bigger because the credit is included, but the credit is a line on 
 
 ![Four bars showing how balance, credit and equity change from deposit to withdrawal under two different withdrawal rules](images/credit-vs-equity-en.webp)
 
-## One bonus account, followed from deposit to withdrawal
+## Withdrawable balance and removed credit: one account, deposit to withdrawal
 
 Take an imaginary broker with an imaginary offer: deposit 800 USD, receive 200 USD of credit. The numbers below are made up. They show how the pieces interact, not what any broker does.
 

@@ -1,5 +1,6 @@
 ---
 title: "Leverage in Forex Explained: How Margin and Position Size Set Your Real Risk"
+meta_title: "Leverage in Forex Explained: Margin and Position Size"
 slug: leverage-and-risk-for-beginners
 lang: en
 date: 2026-11-28
