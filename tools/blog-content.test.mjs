@@ -62,6 +62,29 @@ Body
   assert.equal(data.minutes, 4);
 });
 
+test('meta_title is the document title verbatim and cannot exceed 60 characters', async () => {
+  const dir = tempRoot();
+  const exact = 'M'.repeat(60);
+  const longTitle = 'A much longer article title that would not fit with a suffix';
+  article(dir, { slug: 'meta-title-ok', title: longTitle, extra: `meta_title: "${exact}"\n` });
+  const built = await build({ out: join(dir, 'out'), now: DUBAI_28, contentRoots: [dir], root: ROOT });
+  const html = readFileSync(join(built.dist, 'en/meta-title-ok.html'), 'utf8');
+  assert.match(html, new RegExp(`<title>${exact}</title>`));
+  assert.match(html, new RegExp(`property="og:title" content="${longTitle}"`));
+  assert.match(html, new RegExp(`<h1>${longTitle}</h1>`));
+  assert.doesNotMatch(html, /\| WeGolden/);
+  article(dir, { slug: 'meta-title-long', extra: `meta_title: "${'N'.repeat(61)}"\n` });
+  assert.throws(
+    () => loadArticles({ roots: [dir], root: ROOT, reservedSlugs: [], now: DUBAI_28 }),
+    (error) => {
+      assert.ok(error instanceof BlogBuildError);
+      assert.match(error.message, /meta-title-long\/en\.md: meta_title is 61 characters \(maximum 60\)/);
+      return true;
+    },
+  );
+  rmSync(dir, { recursive: true, force: true });
+});
+
 test('document title keeps a short WeGolden suffix only within 60 characters', () => {
   const short = 'How to read a forex spread';
   assert.equal(articleDocumentTitle(short), `${short} | WeGolden`);
