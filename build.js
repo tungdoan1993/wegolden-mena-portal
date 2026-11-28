@@ -5,7 +5,7 @@
  *   src/templates/     → layout, partials, components
  *   content/blog/      → Markdown articles, one folder per slug, optional per language
  *   public/            → static assets, copied as-is
- * Output: dist/{en,ar,fa}/*.html + dist/assets + dist/index.html (language redirect)
+ * Output: dist/{en,ar,fa}/*.html + dist/assets + dist/index.html (language redirect) + dist/404.html
  *
  *   node build.js                  # publishable articles only (Asia/Dubai date <= today)
  *   node build.js --drafts         # also render tools/fixtures/blog (future dates still skipped)
@@ -19,6 +19,7 @@ import { renderArticle } from './src/blog/render-article.js';
 import { escapeAttr, escapeHtml } from './src/blog/html.js';
 import { articleDocumentTitle } from './src/blog/title.js';
 import { config } from './src/config.js';
+import { gitLastmod, notFoundHtml, pageDescription, rootHtml, sitemapUrl } from './src/seo.js';
 import { layout } from './src/templates/layout.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -34,6 +35,15 @@ function isDirectRun() {
   return import.meta.url === pathToFileURL(resolve(entry)).href;
 }
 
+const SHARED_SOURCES = [
+  'src/seo.js',
+  'src/config.js',
+  'src/templates/layout.js',
+  'src/templates/components.js',
+  'src/templates/partials/header.js',
+  'src/templates/partials/footer.js',
+];
+
 export async function build({ out, drafts = false, now = new Date(), contentRoots, root = ROOT } = {}) {
   const dist = resolve(out ?? join(root, 'dist'));
   const dictionaries = Object.fromEntries(
@@ -47,6 +57,19 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
     reservedSlugs: config.pages,
     now,
   });
+
+  function pageLastmod(page, lang) {
+    const paths = [`src/pages/${page}.js`, `src/i18n/${lang}.json`, ...SHARED_SOURCES];
+    if (page === 'blog' || page === 'forex-bonus' || page === 'guides') paths.push('src/templates/blog.js');
+    return gitLastmod(root, paths);
+  }
+
+  function articleLastmod(article, lang) {
+    const doc = article.byLang[lang];
+    const paths = ['src/templates/layout.js', 'src/seo.js'];
+    if (doc?.file) paths.push(relative(root, doc.file));
+    return gitLastmod(root, paths);
+  }
 
   rmSync(dist, { recursive: true, force: true });
   cpSync(join(root, 'public'), dist, { recursive: true });
@@ -88,6 +111,14 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
       if (!doc) continue;
       const codes = config.languages.filter((code) => article.byLang[code]);
       const xLang = article.byLang.en ? 'en' : codes[0];
+      const heroImage = doc.hero
+        ? {
+            ogImage: `${config.siteUrl}/blog/${article.slug}/${doc.hero.file}`,
+            ...(doc.hero.width ? { ogImageWidth: doc.hero.width } : {}),
+            ...(doc.hero.height ? { ogImageHeight: doc.hero.height } : {}),
+            ...(doc.hero.alt ? { ogImageAlt: escapeAttr(doc.hero.alt) } : {}),
+          }
+        : {};
       const ctx = {
         t,
         lang,
@@ -105,7 +136,7 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
         twitterDescription: escapeAttr(doc.description),
         altLanguages: codes,
         xDefault: `${config.siteUrl}/${xLang}/${article.slug}.html`,
-        ...(doc.hero ? { ogImage: `${config.siteUrl}/blog/${article.slug}/${doc.hero.file}` } : {}),
+        ...heroImage,
       };
       const html = layout({ ctx, title: doc.title, body: renderArticle(ctx, doc) });
       writeFileSync(join(dist, lang, `${article.slug}.html`), html);
@@ -113,25 +144,16 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
     }
   }
 
-  // Root: send visitors to their saved or browser language.
+  // Root: send visitors to their saved or browser language. Not listed in the sitemap.
   writeFileSync(
     join(dist, 'index.html'),
-    `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WeGolden MENA</title>
-<script>
-  (function () {
-    var langs = ${JSON.stringify(config.languages)}, pick = '${config.defaultLanguage}';
-    try { var saved = localStorage.getItem('wg-lang'); if (langs.indexOf(saved) > -1) pick = saved; else throw 0; }
-    catch (e) { var nav = (navigator.language || '').slice(0, 2); if (langs.indexOf(nav) > -1) pick = nav; }
-    location.replace(pick + '/index.html');
-  })();
-</script></head>
-<body style="background:#0a0a0a;color:#f5f5f5;font-family:system-ui;text-align:center;padding:4rem">
-${languages.map((l) => `<a style="color:#ffc400;margin:0 1rem" href="${l.code}/index.html">${l.label}</a>`).join('')}
-</body></html>
-`,
+    rootHtml({
+      config,
+      languages,
+      description: pageDescription(dictionaries[config.defaultLanguage], 'index'),
+    }),
   );
+  writeFileSync(join(dist, '404.html'), notFoundHtml({ languages }));
 
   // Hosting files: custom domain (GitHub Pages), robots, sitemap.
   writeFileSync(join(dist, 'CNAME'), `${config.domain}\n`);
@@ -140,24 +162,30 @@ ${languages.map((l) => `<a style="color:#ffc400;margin:0 1rem" href="${l.code}/i
   const pageUrls = config.languages.flatMap((lang) =>
     config.pages
       .filter((page) => page !== 'partner-area')
-      .map((page) => {
-        const alts = [
-          ...config.languages.map((alt) => `    <xhtml:link rel="alternate" hreflang="${alt}" href="${config.siteUrl}/${alt}/${page}.html"/>`),
-          `    <xhtml:link rel="alternate" hreflang="x-default" href="${config.siteUrl}/${config.defaultLanguage}/${page}.html"/>`,
-        ].join('\n');
-        return `  <url>\n    <loc>${config.siteUrl}/${lang}/${page}.html</loc>\n${alts}\n  </url>`;
-      }),
+      .map((page) =>
+        sitemapUrl({
+          loc: `${config.siteUrl}/${lang}/${page}.html`,
+          lastmod: pageLastmod(page, lang),
+          alternates: [
+            ...config.languages.map((alt) => ({ hreflang: alt, href: `${config.siteUrl}/${alt}/${page}.html` })),
+            { hreflang: 'x-default', href: `${config.siteUrl}/${config.defaultLanguage}/${page}.html` },
+          ],
+        }),
+      ),
   );
   const articleUrls = articles.flatMap((article) => {
     const codes = config.languages.filter((lang) => article.byLang[lang]);
     const xLang = article.byLang.en ? 'en' : codes[0];
-    return codes.map((lang) => {
-      const alts = [
-        ...codes.map((alt) => `    <xhtml:link rel="alternate" hreflang="${alt}" href="${config.siteUrl}/${alt}/${article.slug}.html"/>`),
-        `    <xhtml:link rel="alternate" hreflang="x-default" href="${config.siteUrl}/${xLang}/${article.slug}.html"/>`,
-      ].join('\n');
-      return `  <url>\n    <loc>${config.siteUrl}/${lang}/${article.slug}.html</loc>\n${alts}\n  </url>`;
-    });
+    return codes.map((lang) =>
+      sitemapUrl({
+        loc: `${config.siteUrl}/${lang}/${article.slug}.html`,
+        lastmod: articleLastmod(article, lang),
+        alternates: [
+          ...codes.map((alt) => ({ hreflang: alt, href: `${config.siteUrl}/${alt}/${article.slug}.html` })),
+          { hreflang: 'x-default', href: `${config.siteUrl}/${xLang}/${article.slug}.html` },
+        ],
+      }),
+    );
   });
   writeFileSync(
     join(dist, 'sitemap.xml'),

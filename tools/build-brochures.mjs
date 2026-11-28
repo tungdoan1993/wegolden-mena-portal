@@ -13,6 +13,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { config } from '../src/config.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MASTER = join(ROOT, 'public/brochure/partner-catalogue-en.html');
@@ -97,7 +98,11 @@ for (const lang of ['ar', 'fa']) {
   let head = master.slice(0, bodyAt);
   let body = translateBody(master.slice(bodyAt), dict);
 
+  if (!head.includes('rel="canonical"')) {
+    head = head.replace('</head>', `<link rel="canonical" href="${config.siteUrl}/en/brochure.html">\n</head>`);
+  }
   head = head
+    .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${config.siteUrl}/${lang}/brochure.html">`)
     .replace('<html lang="en">', `<html lang="${lang}" dir="rtl">`)
     .replace(/<title>[^<]*<\/title>/, `<title>${escape(dict._meta_title)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*"/, `$1${escape(dict._meta_desc)}"`)
