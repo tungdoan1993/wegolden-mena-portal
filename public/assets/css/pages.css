@@ -135,6 +135,7 @@
 }
 .tier:last-child { border-color: var(--yellow-700); background: linear-gradient(180deg, rgb(255 196 0 / 0.14), var(--ink-800) 62%); }
 .tier__name { grid-area: name; font-weight: 700; }
+.tier__band { display: block; margin-block-start: 2px; font-family: var(--font-latin); font-size: var(--fs-xs); font-weight: 600; color: var(--text); }
 .tier__pct { grid-area: pct; justify-self: end; }
 .tier__cap { grid-area: cap; justify-self: end; text-align: end; }
 .tier__pct, .tier__cap { font-family: var(--font-latin); font-weight: 800; color: var(--yellow-300); }

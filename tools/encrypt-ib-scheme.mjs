@@ -4,12 +4,15 @@
  *   IB_ID=... IB_PASSWORD=... node tools/encrypt-ib-scheme.mjs
  *
  * Reads   private/ib-scheme.data.js   (plaintext, gitignored — never committed)
+ * Merges  private/ib-scheme.interim.js when that file exists (also gitignored).
+ *          Its interim.en/ar/fa block replaces the short extra blurb in the encrypted HTML.
  * Writes  src/encrypted/ib-scheme.json (AES-256-GCM, key = PBKDF2-SHA256(id + password))
  * The build inlines that JSON into partner-area.html; the browser decrypts it after login.
  * Changing the ID/password = re-run this script with the new values, then build + push.
+ * Do not commit either private file. The encrypted JSON is the only copy that belongs in git.
  */
 import { webcrypto as crypto } from 'node:crypto';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { renderScheme } from '../src/templates/ib-scheme.js';
@@ -25,6 +28,15 @@ if (!id || !password) {
 }
 
 const { ibScheme } = await import(pathToFileURL(join(ROOT, 'private/ib-scheme.data.js')).href);
+const interimFile = join(ROOT, 'private/ib-scheme.interim.js');
+if (existsSync(interimFile)) {
+  const { interim } = await import(pathToFileURL(interimFile).href);
+  for (const lang of ['en', 'ar', 'fa']) {
+    if (!interim?.[lang]) throw new Error(`private/ib-scheme.interim.js is missing ${lang}`);
+    ibScheme[lang].interim = interim[lang];
+  }
+  console.log('✔ Merged interim office and event terms (en, ar, fa)');
+}
 const enc = new TextEncoder();
 const b64 = (buf) => Buffer.from(buf).toString('base64');
 
