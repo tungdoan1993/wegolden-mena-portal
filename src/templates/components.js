@@ -28,6 +28,10 @@ const ICONS = {
   menu: 'M4 7h16 M4 12h16 M4 17h16',
   play: 'M8 5l11 7-11 7z',
   users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7 M16 3.5a4 4 0 0 1 0 7.5 M18 14.5c2.4.9 4 3.2 4 6.5',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M5 21c.6-3.5 3.4-6 7-6s6.4 2.5 7 6',
+  crowd: 'M7 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M17 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M1.5 20c.4-2.6 2.2-4.5 5.5-4.5 M17 15.5c3.3 0 5.1 1.9 5.5 4.5 M6.5 20c.6-2 2.4-3.5 5.5-3.5s4.9 1.5 5.5 3.5',
+  building: 'M4 21V7l8-4 8 4v14 M9 21v-5h6v5 M9 9h.01 M12 9h.01 M15 9h.01 M9 13h.01 M12 13h.01 M15 13h.01',
+  calendar: 'M7 4v3 M17 4v3 M4 9h16 M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z',
   globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18',
 };
 
@@ -53,11 +57,11 @@ export function button(label, href, variant = 'primary', { arrow = false, extern
   return `<a class="btn btn-${variant}" href="${href}"${ext}>${label}${arrow ? icon('arrow') : ''}</a>`;
 }
 
-export function sectionHead({ eyebrow, title, sub }, align = 'start') {
+export function sectionHead({ eyebrow, title, sub, id }, align = 'start') {
   return `
     <header class="section-head section-head--${align}">
       ${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}
-      <h2 class="section-title">${title}</h2>
+      <h2 class="section-title"${id ? ` id="${id}"` : ''}>${title}</h2>
       ${sub ? `<p class="section-sub">${sub}</p>` : ''}
     </header>`;
 }
