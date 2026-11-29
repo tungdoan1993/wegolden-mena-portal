@@ -103,7 +103,7 @@ Dates on the card and the article bar use the site's Gregorian format ("20 Novem
 
 ## Latest winners
 
-Approved IB winner lists are JSON files in `content/winners/` (`YYYY-MM.json`). The Partners and Promotions pages show the latest approved month first, up to 8 cards, in English, Arabic and Farsi. A month is published only after `approved_by` and `approved_at` are both set. Names stay masked (`Moh***d A.`). Office support and event sponsorship cards do not show an amount.
+Approved IB winner lists are JSON files in `content/winners/` (`YYYY-MM.json`). The Partners and Promotions pages show at most 5 cards. There is no rank field: newest approved month first, then the order in the file. English and Arabic show MENA winners and leave out Iran. Farsi shows Iran winners only. Those country lists live on the market files, not in the page templates. Kurdish is configured in `src/markets/prepared-editions.json` and left disabled, so there is no Kurdish edition. A month is published only after `approved_by` and `approved_at` are both set. Names stay masked (`Moh***d A.`). Office support and event sponsorship cards do not show an amount. If a region list matches nobody, that edition omits the block.
 
 Workflow: Data & Admin export → GIA reconcile and mask → anh Tùng approves → WG Portal Web commits the file. Raw unmasked lists must never be committed. The file format, the checks that fail the build, and the opt-out line are in [content/winners/README.md](content/winners/README.md).
 

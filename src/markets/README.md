@@ -10,7 +10,7 @@ A market is not a language. `config.editions` in `src/config.js` maps each langu
 
 `/fa/` stays the Farsi edition. There is no `/ir/` URL.
 
-`src/markets/global.json` is the base. `src/markets/ir.json` inherits it and overrides only keys it declares. Nested objects merge. An array is replaced only when the override includes that key — it is not appended. Leave a key out to keep the global value. `ir.json` is `{}` today, so Iran shows the same promotions as the global edition.
+`src/markets/global.json` is the base. `src/markets/ir.json` inherits it and overrides only keys it declares. Nested objects merge. An array is replaced only when the override includes that key — it is not appended. Leave a key out to keep the global value. `ir.json` overrides `winners.regions` only, so Iran shows the same promotions as the global edition and a different winner list.
 
 ## Promotions
 
@@ -50,5 +50,15 @@ Add it to the `promotions` array in `global.json` with `"markets": ["ir"]`, and 
 ## Turn a promo off
 
 Set `"enabled": false`. It disappears from every edition, including ones listed in `markets`. To hide it on one market only, remove that market from `markets`. Setting `end` to a Dubai date before today hides it as well. Rebuild to publish the change.
+
+## Winner regions
+
+Latest winners are filtered by market, not by a language check in the templates. The edition's market supplies `winners.regions`, an allowlist of country codes. English and Arabic read `global`. Farsi reads `ir`.
+
+`global.json` lists the MENA codes and leaves out `IR`. `ir.json` replaces that array with `["IR"]`. An empty array is valid and hides the winners block on that market. After the allowlist, the public list is at most 5 cards, in file order. The block, its tabs, and any ticker share that list. See [content/winners/README.md](../../content/winners/README.md).
+
+## Prepared editions
+
+`prepared-editions.json` holds editions that are not published yet. `ckb` (Kurdish) is `"enabled": false` and points at the `global` market, so a later Kurdish edition would show the MENA winner list. The build creates no pages for a disabled edition. To publish it, set `enabled` to true and add `ckb` to `config.languages` and `config.editions` with market `global`.
 
 Draft fixtures in `tools/fixtures/markets/` are loaded only with `node build.js --drafts`. They are not part of `npm run build`.

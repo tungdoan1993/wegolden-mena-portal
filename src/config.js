@@ -10,6 +10,7 @@ export const config = {
   defaultLanguage: 'en',
   // Market is separate from language. Farsi stays at /fa/ and reads the Iran market.
   // Data: src/markets/global.json, with overrides in src/markets/ir.json.
+  // Kurdish (ckb) is prepared in src/markets/prepared-editions.json and stays off.
   editions: {
     en: 'global',
     ar: 'global',

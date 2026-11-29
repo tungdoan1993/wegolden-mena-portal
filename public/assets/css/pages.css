@@ -337,9 +337,20 @@
 .winners-tab input { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 .winners-tab:has(input:checked) { background: var(--yellow-500); border-color: var(--yellow-500); color: var(--text-on-gold); }
 .winners-tab:has(input:focus-visible) { box-shadow: var(--ring); }
-.winners-grid { display: grid; gap: var(--space-4); grid-template-columns: 1fr; }
-@media (min-width: 700px) { .winners-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .winners-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Phones: one column. 768–1199px: three equal cards, short last row centered
+   on a 6-track grid (each card spans 2). 1200px and up: five equal columns.
+   Column 1 stays on the start edge, so Arabic and Farsi keep the first card on the right. */
+.winners-grid { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .winners-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .winners-grid > * { grid-column: span 2; min-width: 0; }
+  .winners-grid > :nth-child(3n + 1):nth-last-child(1) { grid-column: 3 / span 2; }
+  .winners-grid > :nth-child(3n + 1):nth-last-child(2) { grid-column: 2 / span 2; }
+  .winners-grid > :nth-child(3n + 2):nth-last-child(1) { grid-column: 4 / span 2; }
+}
+@media (min-width: 1200px) {
+  .winners-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
 .winner-card { display: grid; align-content: start; gap: var(--space-2); border-color: rgb(255 196 0 / 0.35); background: linear-gradient(180deg, rgb(255 196 0 / 0.08), transparent 46%), var(--ink-800); }
 .winner-card__name { margin: 0; font-size: 1.15rem; }
 .winner-card__country { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--text); font-weight: 600; }

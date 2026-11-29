@@ -1,0 +1,7 @@
+{
+  "ckb": {
+    "enabled": false,
+    "market": "global",
+    "note": "Kurdish edition is not published. No /ckb/ pages are built while enabled is false. Winners would follow the global market (MENA, Iran excluded). To turn it on, set enabled to true and add ckb to config.languages and config.editions with market global."
+  }
+}

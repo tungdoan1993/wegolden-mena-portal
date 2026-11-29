@@ -37,7 +37,27 @@ Public winner cards on the Partners and Promotions pages are built from one JSON
 
 `name_masked` is a given name that contains `***`, then a space, then one capital initial and a period (`Moh***d A.`). `consent` is `yes` or `no`. A `no` stays in the file and is left off the site.
 
-A file is shown only when both `approved_by` and `approved_at` (`YYYY-MM-DD`) are filled in. The site lists the latest approved month first, up to 8 cards. With more than one programme or month in that set, the block adds programme and month filters. If nothing is approved, the block is omitted.
+A file is shown only when both `approved_by` and `approved_at` (`YYYY-MM-DD`) are filled in. If nothing is approved, the block is omitted.
+
+## Top 5
+
+The schema has no `rank` field. The build rejects a winner that includes `rank`. Top order is:
+
+1. Newest approved month first.
+2. Within a month, the order of the `winners` array. The build does not sort by amount, name, or country.
+
+`consent: "no"` is removed before the list is cut. Each edition then keeps countries on its market allowlist and shows at most 5 cards. Programme and month tabs are built only from those cards. There is no separate winners ticker. Any list of winners, including a ticker, uses this same per-edition list. If that list is empty, the block is omitted on that edition.
+
+## Regions
+
+The page templates do not choose countries. `config.editions` maps a language to a market, and the market file lists `winners.regions`:
+
+- `src/markets/global.json` lists the MENA codes and leaves out `IR`. English and Arabic both use this market, so both show MENA winners only.
+- `src/markets/ir.json` replaces that array with `["IR"]`. Farsi uses this market and shows Iran winners only.
+
+An empty `winners.regions` array matches nobody, so the block is hidden. A country code that is not on the list is left off that edition. It does not fail the build.
+
+Kurdish (`ckb`) is not a published edition. `src/markets/prepared-editions.json` keeps an entry with `"enabled": false` and `"market": "global"` (the MENA list). The build does not add `/ckb/` pages. To turn it on later, set `enabled` to true and add `ckb` to `config.languages` and `config.editions` with the same market.
 
 The build fails when a masked name does not match that pattern, or when any value in a winners file looks like an email, a phone number (7 or more digits, including numbers written with separators), or an IB ID (`IB` followed by digits). It also fails on the same confidential reward figures as the blog build. Do not put Master IB reward tiers or Net Deposit thresholds in these files.
 
