@@ -533,7 +533,51 @@
       "lockedBody": "Master IB reward levels, cash prizes and full conditions are confidential. Registered partners see them in the Partner Area.",
       "loginCta": "Partner login",
       "requestCta": "Request access",
-      "legal": "The brochure summarises the program. The WeGolden IB Agreement and official program terms prevail."
+      "legal": "The brochure summarises the program. The WeGolden IB Agreement and official program terms prevail.",
+      "support": {
+        "eyebrow": "For IB teams",
+        "title": "Office support and event sponsorship",
+        "lead": "If you run an IB forex team, with a real office and events, WeGolden can help you get off the ground.",
+        "badge": "Interim terms - terms apply and may change.",
+        "body": "Office-rent support up to {officeMax} per month for qualifying IB teams operating a real WeGolden-branded office. Event sponsorship up to {eventMax} for qualifying events.",
+        "upTo": "Up to",
+        "officeMax": "$2,000",
+        "officeUnit": "/month",
+        "officeLabel": "Office support for IB teams with an office",
+        "eventMax": "$1,500",
+        "eventLabel": "Event sponsorship for events of 100+ guests",
+        "officeTitle": "Office support",
+        "officeLead": "A share of documented rent, in three levels. The level depends on the team's net deposit. Exact thresholds are in the Partner Area and available on request.",
+        "levels": [
+          { "name": "Level 1", "pct": "30%", "cap": "$500", "period": "per month" },
+          { "name": "Level 2", "pct": "50%", "cap": "$1,000", "period": "per month" },
+          { "name": "Level 3", "pct": "70%", "cap": "$2,000", "period": "per month" }
+        ],
+        "eventTitle": "Event sponsorship",
+        "eventLead": "Sponsorship by guest count. At most one sponsored event per month.",
+        "events": [
+          { "amount": "$300", "range": "20–49", "guests": "guests" },
+          { "amount": "$700", "range": "50–99", "guests": "guests" },
+          { "amount": "$1,500", "range": "100+", "guests": "guests" }
+        ],
+        "howTitle": "How event sponsorship works",
+        "steps": [
+          { "title": "D-14", "body": "Submit the event plan — venue, agenda, expected attendance and budget — at least 14 days ahead." },
+          { "title": "Approval", "body": "The Partnership Team reviews the plan. Sponsorship is not automatic." },
+          { "title": "Run the event", "body": "Hold the event with WeGolden branding." },
+          { "title": "Submit proof", "body": "Send proof after the event so the sponsorship can be processed." }
+        ],
+        "eligTitle": "Office eligibility",
+        "elig": [
+          "A real office with WeGolden branding.",
+          "A lease of at least 6 months.",
+          "A net deposit level that meets the programme thresholds. See the Partner Area, or ask the Partnership Team."
+        ],
+        "eligNote": "Further eligibility tests are in the Partner Area or available on request.",
+        "notAuto": "Support is not automatic and is not guaranteed income.",
+        "contact": "Contact {email}. We reply within 2 business days.",
+        "risk": "Risk warning: Trading forex and CFDs on margin carries a high level of risk and may not be suitable for all investors. Leverage can work against you, and you may lose all of your invested capital. Past performance is not a reliable indicator of future results. Partner commissions and support depend on actual client trading volume and net deposits; they are not guaranteed income and are not a promise of profit. Terms of the partner programme apply and may change. Services are not offered in restricted jurisdictions."
+      }
     },
     "about": {
       "title": "Licences & offices",

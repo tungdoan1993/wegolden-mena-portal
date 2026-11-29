@@ -107,6 +107,64 @@
 
 .group-card h3 { color: var(--yellow-300); font-family: var(--font-latin); }
 
+/* ---------- Interim office and event support (partners page) ---------- */
+.support-offer__badge { margin-block: 0 var(--space-4); }
+.support-offer__body { max-inline-size: 68ch; }
+.support-offer__h { margin-block: var(--space-8) var(--space-3); font-size: 1.35rem; }
+.support-stats { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-block: var(--space-8); }
+.support-stat { display: grid; align-content: start; }
+.support-stat .icon-badge { margin-block-end: var(--space-3); }
+.support-stat__kicker { color: var(--text-muted); font-size: var(--fs-sm); font-weight: 700; margin: 0; }
+.support-stat__value {
+  display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.2em;
+  font-family: var(--font-latin); font-weight: 800; line-height: 1;
+  font-size: clamp(2.1rem, 1.4rem + 2.2vw, 3.1rem); color: var(--yellow-300);
+  margin-block: var(--space-2) var(--space-3);
+}
+.support-stat__unit { font-family: var(--font-body); font-size: 0.38em; font-weight: 700; color: var(--text); }
+.support-stat h3 { font-size: 1.05rem; color: var(--text); }
+
+.tier-bars { display: grid; gap: var(--space-3); }
+.tier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "name pct cap" "track track track";
+  gap: var(--space-2) var(--space-3);
+  align-items: center; padding: var(--space-4) var(--space-6);
+  background: var(--ink-800); border: 1px solid var(--ink-600); border-radius: var(--radius);
+}
+.tier:last-child { border-color: var(--yellow-700); background: linear-gradient(180deg, rgb(255 196 0 / 0.14), var(--ink-800) 62%); }
+.tier__name { grid-area: name; font-weight: 700; }
+.tier__pct { grid-area: pct; justify-self: end; }
+.tier__cap { grid-area: cap; justify-self: end; text-align: end; }
+.tier__pct, .tier__cap { font-family: var(--font-latin); font-weight: 800; color: var(--yellow-300); }
+.tier__period { font-family: var(--font-body); font-weight: 600; font-size: var(--fs-sm); color: var(--text); }
+.tier__track { grid-area: track; display: block; block-size: 12px; border-radius: 999px; background: var(--ink-600); overflow: hidden; }
+.tier__fill { display: block; block-size: 100%; inline-size: var(--share); border-radius: inherit; background: var(--yellow-gradient); }
+@media (min-width: 760px) {
+  .tier {
+    grid-template-columns: 8.5rem minmax(8rem, 1fr) 4.2rem auto;
+    grid-template-areas: "name track pct cap";
+    gap: var(--space-3) var(--space-4);
+  }
+}
+
+.event-tiers { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.event-tier { display: grid; justify-items: center; text-align: center; align-content: start; }
+.event-tier:last-child { border-color: var(--yellow-700); background: linear-gradient(180deg, rgb(255 196 0 / 0.14), var(--ink-800) 62%); }
+.event-tier__amount { font-family: var(--font-latin); font-weight: 800; font-size: clamp(1.8rem, 1.2rem + 1.4vw, 2.4rem); color: var(--yellow-300); line-height: 1; margin-block: var(--space-2); }
+.event-tier__guests { color: var(--text); font-weight: 600; }
+.event-tier .icon-badge { margin-block-end: var(--space-2); }
+
+.support-close { display: grid; gap: var(--space-3); margin-block-start: var(--space-8); border-inline-start: 4px solid var(--yellow-500); }
+.support-close p { color: var(--text); }
+.support-close a { color: var(--yellow-300); text-decoration: underline; text-underline-offset: 3px; }
+.support-risk {
+  margin-block-start: var(--space-6); padding: var(--space-6);
+  border-radius: var(--radius); border: 1px solid var(--ink-600); background: var(--ink-950);
+  color: #e8e8e8; font-size: var(--fs-sm); line-height: 1.75;
+}
+
 /* ---------- Brochure ---------- */
 .brochure-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-block-end: var(--space-4); }
 .brochure-bar .footnote { margin: 0; }
