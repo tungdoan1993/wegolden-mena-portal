@@ -1,4 +1,5 @@
 import { pageHero, sectionHead, dataTable, noteList, icon, button } from '../templates/components.js';
+import { renderWinners } from '../winners/render.js';
 
 export default {
   title: (t) => t.pages.promotions.title,
@@ -6,6 +7,8 @@ export default {
     const p = ctx.t.pages.promotions;
     return `
     ${pageHero(p, ctx)}
+
+    ${renderWinners(ctx)}
 
     <section class="section">
       <div class="container">

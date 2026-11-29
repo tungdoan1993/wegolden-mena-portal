@@ -1,4 +1,5 @@
 import { pageHero, button, icon, leadForm, sectionHead } from '../templates/components.js';
+import { renderWinners } from '../winners/render.js';
 
 /**
  * Public Partners page = interim office and event support (published amounts only)
@@ -98,7 +99,7 @@ function supportSection(ctx) {
           <p>${contact}</p>
         </div>
 
-        <aside class="support-risk" role="note">
+        <aside class="support-risk" id="partner-risk" role="note">
           <p>${s.risk}</p>
         </aside>
       </div>
@@ -113,6 +114,8 @@ export default {
     return `
     ${pageHero(p, ctx)}
 
+    ${renderWinners(ctx)}
+
     ${supportSection(ctx)}
 
     <section class="section section--alt">
@@ -124,7 +127,10 @@ export default {
         <div class="brochure-frame">
           <iframe src="${src}" title="${p.title}" loading="lazy" allowfullscreen></iframe>
         </div>
-        <p class="footnote center">${p.legal}</p>
+        <div class="partner-terms" id="partner-terms">
+          <p class="footnote center">${p.legal}</p>
+          <p class="footnote center">${fill(p.publicNotice, { email: `<a href="mailto:${ctx.config.contact.partners}">${ctx.config.contact.partners}</a>` })}</p>
+        </div>
       </div>
     </section>
 

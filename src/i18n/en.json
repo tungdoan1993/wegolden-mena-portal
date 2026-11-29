@@ -534,6 +534,7 @@
       "loginCta": "Partner login",
       "requestCta": "Request access",
       "legal": "The brochure summarises the program. The WeGolden IB Agreement and official program terms prevail.",
+      "publicNotice": "Winners may be announced publicly with a partially masked name and country. Partners who prefer not to be shown can ask the Partnership Team ({email}) to opt out.",
       "support": {
         "eyebrow": "For IB teams",
         "title": "Office support and event sponsorship",
@@ -794,6 +795,57 @@
       "advicePartners": "Partners can use this four-point checklist when discussing bonuses with referred traders, without presenting any example as a guaranteed result.",
       "riskTitle": "Risk warning",
       "riskBody": "Trading forex and CFDs on margin carries a high level of risk and may not be suitable for all investors. Leverage can work against you, and you may lose all of your invested capital. Past performance is not a reliable indicator of future results. Bonus terms are subject to the broker’s official terms and conditions and may change. Services are not offered in restricted jurisdictions."
+    }
+  },
+  "winners": {
+    "eyebrow": "IB programmes",
+    "title": "Latest winners",
+    "lead": "Partners named in the latest approved winner lists.",
+    "example": "Example",
+    "exampleNote": "Preview only. These are not real winners.",
+    "filterProgram": "Programme",
+    "filterMonth": "Month",
+    "filterAll": "All",
+    "officeLine": "Office support partner - {city}",
+    "officeFallback": "Office support partner",
+    "eventLine": "Event sponsored - {city}, {note}",
+    "eventCity": "Event sponsored - {city}",
+    "eventNote": "Event sponsored - {note}",
+    "eventFallback": "Event sponsored",
+    "compliance": "Winners are shown with partially masked names. Past results do not guarantee future rewards. Rewards depend on meeting programme conditions; this is not a promise of income or profit. {terms}",
+    "termsLink": "Terms apply.",
+    "riskLink": "Risk warning",
+    "programs": {
+      "power-rewards": "Power Rewards",
+      "welcome-ib-bonus": "Welcome IB Bonus",
+      "global-rankings": "Global Rankings",
+      "partners-league-s1": "Partners League — Season 1",
+      "office-support": "Office support",
+      "event-sponsorship": "Event sponsorship"
+    },
+    "tiers": {
+      "Gold": "Gold",
+      "Silver": "Silver",
+      "Bronze": "Bronze"
+    },
+    "countries": {
+      "EG": "Egypt",
+      "SA": "Saudi Arabia",
+      "AE": "United Arab Emirates",
+      "IR": "Iran",
+      "SY": "Syria",
+      "IQ": "Iraq",
+      "JO": "Jordan",
+      "KW": "Kuwait",
+      "QA": "Qatar",
+      "BH": "Bahrain",
+      "OM": "Oman",
+      "LB": "Lebanon",
+      "MA": "Morocco",
+      "DZ": "Algeria",
+      "TN": "Tunisia",
+      "LY": "Libya",
+      "YE": "Yemen"
     }
   },
   "promos": {

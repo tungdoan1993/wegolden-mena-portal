@@ -1,0 +1,65 @@
+{
+  "month": "2026-11",
+  "approved_by": "Example Editor",
+  "approved_at": "2026-12-05",
+  "example": true,
+  "winners": [
+    {
+      "name_masked": "Exa***e A.",
+      "country": "EG",
+      "program": "power-rewards",
+      "tier": "Gold",
+      "amount_usd": 640,
+      "consent": "yes"
+    },
+    {
+      "name_masked": "Sam***h B.",
+      "country": "SA",
+      "program": "welcome-ib-bonus",
+      "tier": "Silver",
+      "amount_usd": 320,
+      "consent": "yes"
+    },
+    {
+      "name_masked": "Lea***a C.",
+      "country": "AE",
+      "program": "global-rankings",
+      "tier": "Gold",
+      "amount_usd": 480,
+      "consent": "yes"
+    },
+    {
+      "name_masked": "Nor***n D.",
+      "country": "IR",
+      "program": "partners-league-s1",
+      "tier": "Gold",
+      "amount_usd": 400,
+      "consent": "yes"
+    },
+    {
+      "name_masked": "Yas***n E.",
+      "country": "SY",
+      "program": "office-support",
+      "tier": "Gold",
+      "city": "Damascus",
+      "consent": "yes"
+    },
+    {
+      "name_masked": "Kar***m F.",
+      "country": "JO",
+      "program": "event-sponsorship",
+      "tier": "Gold",
+      "city": "Amman",
+      "note": "120 guests",
+      "consent": "yes"
+    },
+    {
+      "name_masked": "Hid***n G.",
+      "country": "QA",
+      "program": "power-rewards",
+      "tier": "Gold",
+      "amount_usd": 700,
+      "consent": "no"
+    }
+  ]
+}

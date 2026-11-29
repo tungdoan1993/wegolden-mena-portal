@@ -15,6 +15,7 @@ Pushing to `main` builds and deploys automatically to GitHub Pages (`.github/wor
 wegolden-portal/
 ├── build.js                  # static generator: i18n × pages + content/blog → dist/ (+ CNAME, sitemap, robots)
 ├── content/blog/             # Markdown posts: <slug>/{en,ar,fa}.md and images/
+├── content/winners/          # approved monthly IB winner lists: YYYY-MM.json
 ├── src/
 │   ├── config.js             # domain, links, contacts, mascot, brochures, form endpoint  ← edit here
 │   ├── i18n/                 # ALL copy — en.json, ar.json (RTL), fa.json (RTL), same keys
@@ -39,6 +40,7 @@ wegolden-portal/
 | Connect lead form to HubSpot | `leadFormEndpoint` in `src/config.js` |
 | Brand colours / fonts | `public/assets/css/tokens.css` (source: brand-assets/brand.json → mena) |
 | Add a blog post | `content/blog/<slug>/` — see [Adding a blog post](#adding-a-blog-post) |
+| Publish IB winners | `content/winners/YYYY-MM.json` — see [Latest winners](#latest-winners) |
 | Add a page | file in `src/pages/`, add to `config.pages`, add `nav.<key>` + `pages.<key>` in each i18n file, add to NAV in header/footer |
 
 RTL: Arabic and Farsi set `dir="rtl"`; CSS uses logical properties, so there is no separate RTL stylesheet.
@@ -96,6 +98,18 @@ node build.js --drafts --out /tmp/wg-preview
 ```
 
 Dates on the card and the article bar use the site's Gregorian format ("20 November 2026" / "20 نوفمبر 2026" / "20 نوامبر 2026").
+
+## Latest winners
+
+Approved IB winner lists are JSON files in `content/winners/` (`YYYY-MM.json`). The Partners and Promotions pages show the latest approved month first, up to 8 cards, in English, Arabic and Farsi. A month is published only after `approved_by` and `approved_at` are both set. Names stay masked (`Moh***d A.`). Office support and event sponsorship cards do not show an amount.
+
+Workflow: Data & Admin export → GIA reconcile and mask → anh Tùng approves → WG Portal Web commits the file. Raw unmasked lists must never be committed. The file format, the checks that fail the build, and the opt-out line are in [content/winners/README.md](content/winners/README.md).
+
+Sample cards (fake names, marked Example) render only with:
+
+```bash
+node build.js --drafts --out /tmp/wg-preview
+```
 
 ## Health check
 `npm run check` tests the live site: speed (first byte, LCP, load), JS errors, failed requests, broken images and links,

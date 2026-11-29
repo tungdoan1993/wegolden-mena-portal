@@ -1,0 +1,40 @@
+{
+  "month": "2026-10",
+  "approved_by": "Example Editor",
+  "approved_at": "2026-11-04",
+  "example": true,
+  "winners": [
+    {
+      "name_masked": "Ada***m H.",
+      "country": "KW",
+      "program": "power-rewards",
+      "tier": "Silver",
+      "amount_usd": 240,
+      "consent": "yes"
+    },
+    {
+      "name_masked": "Rit***a I.",
+      "country": "MA",
+      "program": "global-rankings",
+      "tier": "Bronze",
+      "amount_usd": 180,
+      "consent": "yes"
+    },
+    {
+      "name_masked": "Oma***r J.",
+      "country": "IQ",
+      "program": "welcome-ib-bonus",
+      "tier": "Gold",
+      "amount_usd": 360,
+      "consent": "yes"
+    },
+    {
+      "name_masked": "Far***h K.",
+      "country": "LB",
+      "program": "power-rewards",
+      "tier": "Gold",
+      "amount_usd": 220,
+      "consent": "yes"
+    }
+  ]
+}
