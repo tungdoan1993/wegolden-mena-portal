@@ -4,17 +4,19 @@
  *   src/pages/*.js     → page templates (one file per page)
  *   src/templates/     → layout, partials, components
  *   content/blog/      → Markdown articles, one folder per slug, optional per language
+ *   content/winners/   → approved monthly IB winner lists (YYYY-MM.json)
  *   public/            → static assets, copied as-is
  * Output: dist/{en,ar,fa}/*.html + dist/assets + dist/index.html (language redirect) + dist/404.html
  *
  *   node build.js                  # publishable articles only (Asia/Dubai date <= today)
- *   node build.js --drafts         # also render tools/fixtures/blog (future dates still skipped)
+ *   node build.js --drafts         # also render tools/fixtures/blog and tools/fixtures/winners
  *   node build.js --out <dir>      # write to a directory other than dist/
  */
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadArticles } from './src/blog/load.js';
+import { loadWinners } from './src/winners/load.js';
 import { renderArticle } from './src/blog/render-article.js';
 import { escapeAttr, escapeHtml } from './src/blog/html.js';
 import { articleDocumentTitle } from './src/blog/title.js';
@@ -44,7 +46,7 @@ const SHARED_SOURCES = [
   'src/templates/partials/footer.js',
 ];
 
-export async function build({ out, drafts = false, now = new Date(), contentRoots, root = ROOT } = {}) {
+export async function build({ out, drafts = false, now = new Date(), contentRoots, winnerRoots, root = ROOT } = {}) {
   const dist = resolve(out ?? join(root, 'dist'));
   const dictionaries = Object.fromEntries(
     config.languages.map((lang) => [lang, JSON.parse(readFileSync(join(root, 'src/i18n', `${lang}.json`), 'utf8'))]),
@@ -57,10 +59,15 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
     reservedSlugs: config.pages,
     now,
   });
+  const wRoots = winnerRoots ?? [join(root, 'content/winners'), ...(drafts ? [join(root, 'tools/fixtures/winners')] : [])];
+  const winners = loadWinners({ roots: wRoots, root, drafts });
 
   function pageLastmod(page, lang) {
     const paths = [`src/pages/${page}.js`, `src/i18n/${lang}.json`, ...SHARED_SOURCES];
     if (page === 'blog' || page === 'forex-bonus' || page === 'guides') paths.push('src/templates/blog.js');
+    if (page === 'partners' || page === 'promotions') {
+      paths.push('src/winners/load.js', 'src/winners/render.js', 'src/winners/flags.js', 'content/winners');
+    }
     return gitLastmod(root, paths);
   }
 
@@ -100,6 +107,7 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
         asset: (p) => `../assets/${p}`,
         altLang: (l) => `../${l}/${page}.html`,
         ...(blogItems ? { blogItems } : {}),
+        winners,
       };
       const html = layout({ ctx, title: tpl.title(t), body: tpl.render(ctx), scripts: tpl.scripts, noindex: tpl.noindex });
       writeFileSync(join(dist, lang, `${page}.html`), html);
@@ -194,6 +202,9 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
 
   for (const item of skipped) {
     console.log(`– skip ${item.slug} (${item.lang}, ${item.date}): date is still in the future (Asia/Dubai)`);
+  }
+  for (const item of winners.skipped) {
+    console.log(`– skip winners ${item.month}: ${item.reason}`);
   }
   const fromMarkdown = articles.reduce((sum, article) => sum + Object.keys(article.byLang).length, 0);
   const dest = relative(root, dist) || dist;
