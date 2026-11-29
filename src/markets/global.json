@@ -1,0 +1,37 @@
+{
+  "promotions": [
+    {
+      "id": "goldflash",
+      "enabled": true,
+      "start": "2026-01-01",
+      "end": "2026-12-31",
+      "markets": ["global", "ir"],
+      "copy": {
+        "strip": "promos.items.goldflash",
+        "topbar": "topbar.fragments.goldflash"
+      }
+    },
+    {
+      "id": "bonus",
+      "enabled": true,
+      "start": "2026-01-01",
+      "end": "2026-12-31",
+      "markets": ["global", "ir"],
+      "copy": {
+        "strip": "promos.items.bonus",
+        "topbar": "topbar.fragments.bonus"
+      }
+    },
+    {
+      "id": "freeswap",
+      "enabled": true,
+      "start": "2026-01-01",
+      "end": "2026-12-31",
+      "markets": ["global", "ir"],
+      "copy": {
+        "strip": "promos.items.freeswap",
+        "topbar": "topbar.fragments.freeswap"
+      }
+    }
+  ]
+}

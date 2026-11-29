@@ -1,10 +1,44 @@
 import { pageHero, sectionHead, dataTable, noteList, icon, button } from '../templates/components.js';
 import { renderWinners } from '../winners/render.js';
 
+function partitionPromos(ctx, p) {
+  const copyFor = {
+    goldflash: { title: p.goldTitle, lead: p.goldLead, points: p.goldPoints },
+    bonus: { title: p.bonusTitle, lead: p.bonusLead, points: p.bonusPoints },
+  };
+  const cards = [];
+  const extras = [];
+  let showSwap = false;
+  for (const promo of ctx.promos) {
+    if (promo.id === 'freeswap') {
+      showSwap = true;
+      continue;
+    }
+    if (copyFor[promo.id]) cards.push({ id: promo.id, item: promo, ...copyFor[promo.id] });
+    else extras.push(promo);
+  }
+  return { cards, extras, showSwap };
+}
+
+function extraPromoCards(extras) {
+  if (!extras.length) return '';
+  return extras
+    .map(
+      (item) => `
+          <article class="card promo-detail__card" id="${item.id}">
+            <div class="promo-card__top"><span class="tag">${item.tag}</span><span class="promo-card__value" dir="ltr">${item.value}</span></div>
+            <h2>${item.title}</h2>
+            <p>${item.body}</p>
+          </article>`,
+    )
+    .join('');
+}
+
 export default {
   title: (t) => t.pages.promotions.title,
   render(ctx) {
     const p = ctx.t.pages.promotions;
+    const { cards, extras, showSwap } = partitionPromos(ctx, p);
     return `
     ${pageHero(p, ctx)}
 
@@ -13,10 +47,7 @@ export default {
     <section class="section">
       <div class="container">
         <div class="grid grid-2 promo-detail">
-          ${[
-            { id: 'goldflash', title: p.goldTitle, lead: p.goldLead, points: p.goldPoints, item: ctx.t.promos.items[0] },
-            { id: 'bonus', title: p.bonusTitle, lead: p.bonusLead, points: p.bonusPoints, item: ctx.t.promos.items[1] },
-          ]
+          ${cards
             .map(
               (x) => `
           <article class="card promo-detail__card" id="${x.id}">
@@ -27,12 +58,12 @@ export default {
             ${button(p.termsCta, ctx.config.promoTerms[x.id], 'link', { arrow: true, external: true })}
           </article>`,
             )
-            .join('')}
+            .join('')}${extraPromoCards(extras)}
         </div>
         <p class="footnote">${ctx.t.promos.note}</p>
       </div>
     </section>
-
+${showSwap ? `
     <section class="section section--alt" id="freeswap">
       <div class="container split">
         <div>
@@ -42,7 +73,7 @@ export default {
         </div>
         ${dataTable(p.swapCols, p.swapRows, { highlightLast: true })}
       </div>
-    </section>
+    </section>` : ''}
 
     <section class="section" id="savings">
       <div class="container">

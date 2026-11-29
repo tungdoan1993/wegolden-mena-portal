@@ -1,0 +1,57 @@
+[
+  {
+    "id": "fixture-iran",
+    "enabled": true,
+    "start": null,
+    "end": null,
+    "markets": ["ir"],
+    "copy": {
+      "strip": "promos.items.fixture-iran",
+      "topbar": "topbar.fragments.fixture-iran"
+    }
+  },
+  {
+    "id": "fixture-global",
+    "enabled": true,
+    "start": null,
+    "end": null,
+    "markets": ["global", "ir"],
+    "copy": {
+      "strip": "promos.items.fixture-global",
+      "topbar": "topbar.fragments.fixture-global"
+    }
+  },
+  {
+    "id": "fixture-disabled",
+    "enabled": false,
+    "start": null,
+    "end": null,
+    "markets": ["global", "ir"],
+    "copy": {
+      "strip": "promos.items.fixture-disabled",
+      "topbar": "topbar.fragments.fixture-disabled"
+    }
+  },
+  {
+    "id": "fixture-expired",
+    "enabled": true,
+    "start": "2020-01-01",
+    "end": "2020-12-31",
+    "markets": ["global", "ir"],
+    "copy": {
+      "strip": "promos.items.fixture-expired",
+      "topbar": "topbar.fragments.fixture-expired"
+    }
+  },
+  {
+    "id": "fixture-future",
+    "enabled": true,
+    "start": "2099-01-01",
+    "end": null,
+    "markets": ["global", "ir"],
+    "copy": {
+      "strip": "promos.items.fixture-future",
+      "topbar": "topbar.fragments.fixture-future"
+    }
+  }
+]

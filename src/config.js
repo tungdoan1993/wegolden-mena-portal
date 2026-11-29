@@ -8,6 +8,13 @@ export const config = {
   siteUrl: 'https://wegoldenpartners.com',
   languages: ['en', 'ar', 'fa'],
   defaultLanguage: 'en',
+  // Market is separate from language. Farsi stays at /fa/ and reads the Iran market.
+  // Data: src/markets/global.json, with overrides in src/markets/ir.json.
+  editions: {
+    en: 'global',
+    ar: 'global',
+    fa: 'ir',
+  },
 
   links: {
     openAccount: 'https://my.wegolden.com', // TODO: add MENA tracking / IB ref param
@@ -34,7 +41,8 @@ export const config = {
     },
   },
 
-  // Official promotion terms (wegolden.com). Promotion copy lives in i18n → promos / pages.promotions.
+  // Official promotion terms (wegolden.com). Which promos render is src/markets/*.json.
+  // Strip and topbar copy: i18n → promos.items / topbar.fragments. Detail copy: i18n → pages.promotions.
   promoTerms: {
     goldflash: 'https://wegolden.com/goldflash',
     bonus: 'https://wegolden.com/20-tradable-bonus/',

@@ -167,7 +167,7 @@ export function leadForm(ctx) {
     </section>`;
 }
 
-/** Promotions banner shown on every page (except Promotions and Partner Area). Copy: i18n → promos. */
+/** Promotions banner shown on every page (except Promotions and Partner Area). Which cards: ctx.promos. Copy: i18n → promos. */
 export function promoStrip(ctx) {
   const p = ctx.t.promos;
   return `
@@ -182,7 +182,7 @@ export function promoStrip(ctx) {
           ${button(p.more, ctx.href('promotions'), 'outline', { arrow: true })}
         </div>
         <div class="grid grid-3">
-          ${p.items
+          ${ctx.promos
             .map(
               (i) => `
             <article class="card promo-card">

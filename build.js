@@ -1,6 +1,7 @@
 /**
  * WeGolden MENA portal — static build (no dependencies).
  *   src/i18n/*.json    → copy per language
+ *   src/markets/       → market config. config.editions maps a language to a market.
  *   src/pages/*.js     → page templates (one file per page)
  *   src/templates/     → layout, partials, components
  *   content/blog/      → Markdown articles, one folder per slug, optional per language
@@ -9,7 +10,7 @@
  * Output: dist/{en,ar,fa}/*.html + dist/assets + dist/index.html (language redirect) + dist/404.html
  *
  *   node build.js                  # publishable articles only (Asia/Dubai date <= today)
- *   node build.js --drafts         # also render tools/fixtures/blog and tools/fixtures/winners
+ *   node build.js --drafts         # also render tools/fixtures/blog, winners, and markets
  *   node build.js --out <dir>      # write to a directory other than dist/
  */
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -21,6 +22,8 @@ import { renderArticle } from './src/blog/render-article.js';
 import { escapeAttr, escapeHtml } from './src/blog/html.js';
 import { articleDocumentTitle } from './src/blog/title.js';
 import { config } from './src/config.js';
+import { loadMarkets, mergeDraftCopy } from './src/markets/load.js';
+import { resolvePromos, topbarSentence } from './src/markets/resolve.js';
 import { gitLastmod, notFoundHtml, pageDescription, rootHtml, sitemapUrl } from './src/seo.js';
 import { layout } from './src/templates/layout.js';
 
@@ -40,6 +43,9 @@ function isDirectRun() {
 const SHARED_SOURCES = [
   'src/seo.js',
   'src/config.js',
+  'src/markets/global.json',
+  'src/markets/ir.json',
+  'src/markets/resolve.js',
   'src/templates/layout.js',
   'src/templates/components.js',
   'src/templates/partials/header.js',
@@ -48,9 +54,13 @@ const SHARED_SOURCES = [
 
 export async function build({ out, drafts = false, now = new Date(), contentRoots, winnerRoots, root = ROOT } = {}) {
   const dist = resolve(out ?? join(root, 'dist'));
-  const dictionaries = Object.fromEntries(
-    config.languages.map((lang) => [lang, JSON.parse(readFileSync(join(root, 'src/i18n', `${lang}.json`), 'utf8'))]),
+  const dictionaries = mergeDraftCopy(
+    Object.fromEntries(
+      config.languages.map((lang) => [lang, JSON.parse(readFileSync(join(root, 'src/i18n', `${lang}.json`), 'utf8'))]),
+    ),
+    { root, drafts },
   );
+  const markets = loadMarkets({ root, drafts });
   const languages = config.languages.map((code) => ({ code, label: dictionaries[code].meta.label }));
   const roots = contentRoots ?? [join(root, 'content/blog'), ...(drafts ? [join(root, 'tools/fixtures/blog')] : [])];
   const { articles, skipped } = loadArticles({
@@ -61,6 +71,14 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
   });
   const wRoots = winnerRoots ?? [join(root, 'content/winners'), ...(drafts ? [join(root, 'tools/fixtures/winners')] : [])];
   const winners = loadWinners({ roots: wRoots, root, drafts });
+
+  function marketContext(lang) {
+    const market = config.editions?.[lang];
+    const doc = market ? markets[market] : undefined;
+    if (!doc) throw new Error(`Language "${lang}" is not mapped to a market in config.editions`);
+    const promos = resolvePromos(doc, { market, t: dictionaries[lang], now, where: `market ${market}` });
+    return { market, promos, topbarText: topbarSentence(promos, dictionaries[lang]) };
+  }
 
   function pageLastmod(page, lang) {
     const paths = [`src/pages/${page}.js`, `src/i18n/${lang}.json`, ...SHARED_SOURCES];
@@ -87,6 +105,7 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
   let count = 0;
   for (const lang of config.languages) {
     const t = dictionaries[lang];
+    const edition = marketContext(lang);
     mkdirSync(join(dist, lang), { recursive: true });
     const extra = articles.flatMap((article) => {
       const doc = article.byLang[lang];
@@ -103,6 +122,9 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
         page,
         config,
         languages,
+        market: edition.market,
+        promos: edition.promos,
+        topbarText: edition.topbarText,
         href: (p) => `${p}.html`,
         asset: (p) => `../assets/${p}`,
         altLang: (l) => `../${l}/${page}.html`,
@@ -133,6 +155,9 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
         page: article.slug,
         config,
         languages: languages.filter((item) => codes.includes(item.code)),
+        market: edition.market,
+        promos: edition.promos,
+        topbarText: edition.topbarText,
         href: (p) => `${p}.html`,
         asset: (p) => `../assets/${p}`,
         altLang: (l) => `../${l}/${article.slug}.html`,

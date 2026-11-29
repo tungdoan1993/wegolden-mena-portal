@@ -16,8 +16,15 @@
     "backToTop": "Back to top"
   },
   "topbar": {
-    "text": "2026 promotions: $300 GoldFlash bonus · up to 20% deposit bonus · swap-free trading.",
-    "cta": "See promotions"
+    "prefix": "2026 promotions: ",
+    "separator": " · ",
+    "suffix": ".",
+    "cta": "See promotions",
+    "fragments": {
+      "goldflash": "$300 GoldFlash bonus",
+      "bonus": "up to 20% deposit bonus",
+      "freeswap": "swap-free trading"
+    }
   },
   "utility": {
     "region": "MENA regional portal",
@@ -855,32 +862,29 @@
     "more": "All promotions",
     "terms": "Full terms",
     "note": "Terms and conditions apply. Promotions are not available in restricted countries. WeGolden may amend or end a promotion at any time.",
-    "items": [
-      {
-        "id": "goldflash",
+    "items": {
+      "goldflash": {
         "icon": "trophy",
         "tag": "Gold traders",
         "value": "$300",
         "title": "GoldFlash",
         "body": "Get a $300 cash bonus for every $1,000 you deposit, after trading the required gold (XAUUSD) lots within 30 days."
       },
-      {
-        "id": "bonus",
+      "bonus": {
         "icon": "coins",
         "tag": "Deposit bonus",
         "value": "20%",
         "title": "20% Tradable Bonus",
         "body": "Up to 20% extra on your deposit, capped at $2,000 per client, to trade with more margin."
       },
-      {
-        "id": "freeswap",
+      "freeswap": {
         "icon": "moon",
         "tag": "Swap-free",
         "value": "$0",
         "title": "Free Swap",
         "body": "Hold positions overnight with no swap fees — from 1 month up to lifetime, depending on your deposit."
       }
-    ]
+    }
   },
   "blog": {
     "items": [
