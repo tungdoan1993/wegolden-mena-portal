@@ -18,8 +18,10 @@
 
 .hero__art { position: relative; display: grid; place-items: center; min-block-size: 360px; }
 .hero__glow { position: absolute; inline-size: 78%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(255 210 51 / 0.35), rgb(255 196 0 / 0.05) 65%, transparent 70%); }
-/* WebP <picture> must not become the layout box; the img keeps its size and animation. */
-.mascot-frame { display: contents; }
+/* One layout box. display:contents made <source> and <img> separate grid items and wrapped .split--art. */
+.mascot-frame { display: grid; place-items: center; margin: 0; }
+.mascot-frame > source { display: none; }
+.hero__art > .mascot-frame { inline-size: 100%; justify-self: stretch; }
 .hero__mascot { position: relative; inline-size: min(380px, 80%); filter: drop-shadow(0 24px 30px rgb(0 0 0 / 0.5)); animation: float 6s ease-in-out infinite; }
 .speech {
   position: absolute; inset-block-start: 4%; inset-inline-start: 2%; z-index: 2;
@@ -40,6 +42,7 @@
 /* ---------- Inner page hero ---------- */
 .page-hero { padding-block: var(--space-12); background: linear-gradient(180deg, var(--ink-800), var(--ink-900)); border-block-end: 1px solid var(--ink-700); }
 .page-hero__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
+.page-hero__inner > .mascot-frame { flex: none; }
 .page-hero h1 { font-size: var(--fs-xl); margin-block-end: var(--space-2); }
 .page-hero__mascot { inline-size: 120px; flex: none; filter: drop-shadow(0 12px 18px rgb(0 0 0 / 0.5)); }
 @media (max-width: 600px) { .page-hero__mascot { inline-size: 84px; } }
@@ -70,6 +73,9 @@
 
 /* ---------- Why ---------- */
 .why-mascot { inline-size: min(300px, 70%); margin-inline: auto; filter: drop-shadow(0 20px 30px rgb(0 0 0 / 0.5)); }
+@media (min-width: 900px) {
+  .split--art .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 /* ---------- Updates ---------- */
 .update-card__top { display: flex; justify-content: space-between; align-items: center; margin-block-end: var(--space-4); color: var(--yellow-300); }
@@ -103,7 +109,10 @@
 .form-wrap { display: grid; gap: var(--space-8); align-items: center; }
 @media (min-width: 900px) { .form-wrap { grid-template-columns: 0.9fr 1.1fr; } }
 .form-mascot { inline-size: 200px; margin-inline: auto; filter: drop-shadow(0 20px 30px rgb(0 0 0 / 0.5)); }
-@media (max-width: 899px) { .form-mascot { display: none; } }
+@media (max-width: 899px) {
+  .form-mascot,
+  .mascot-frame:has(> .form-mascot) { display: none; }
+}
 
 .group-card h3 { color: var(--yellow-300); font-family: var(--font-latin); }
 
