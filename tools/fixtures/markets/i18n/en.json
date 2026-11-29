@@ -1,0 +1,50 @@
+{
+  "topbar": {
+    "fragments": {
+      "fixture-iran": "WG-FIXTURE-IRAN-ONLY",
+      "fixture-global": "WG-FIXTURE-GLOBAL",
+      "fixture-disabled": "WG-FIXTURE-DISABLED",
+      "fixture-expired": "WG-FIXTURE-EXPIRED",
+      "fixture-future": "WG-FIXTURE-FUTURE"
+    }
+  },
+  "promos": {
+    "items": {
+      "fixture-iran": {
+        "icon": "trophy",
+        "tag": "Fixture",
+        "value": "IR",
+        "title": "WG-FIXTURE-IRAN-ONLY",
+        "body": "Shown only on the Farsi edition."
+      },
+      "fixture-global": {
+        "icon": "trophy",
+        "tag": "Fixture",
+        "value": "ALL",
+        "title": "WG-FIXTURE-GLOBAL",
+        "body": "Shown on every edition."
+      },
+      "fixture-disabled": {
+        "icon": "trophy",
+        "tag": "Fixture",
+        "value": "OFF",
+        "title": "WG-FIXTURE-DISABLED",
+        "body": "Disabled, shown nowhere."
+      },
+      "fixture-expired": {
+        "icon": "trophy",
+        "tag": "Fixture",
+        "value": "OLD",
+        "title": "WG-FIXTURE-EXPIRED",
+        "body": "Ended before today in Dubai."
+      },
+      "fixture-future": {
+        "icon": "trophy",
+        "tag": "Fixture",
+        "value": "NEW",
+        "title": "WG-FIXTURE-FUTURE",
+        "body": "Starts after today in Dubai."
+      }
+    }
+  }
+}

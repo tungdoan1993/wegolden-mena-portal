@@ -18,6 +18,7 @@ wegolden-portal/
 ├── content/winners/          # approved monthly IB winner lists: YYYY-MM.json
 ├── src/
 │   ├── config.js             # domain, links, contacts, mascot, brochures, form endpoint  ← edit here
+│   ├── markets/              # which promotions render per market (global, ir) — see src/markets/README.md
 │   ├── i18n/                 # ALL copy — en.json, ar.json (RTL), fa.json (RTL), same keys
 │   ├── pages/                # one template per page, shared by all languages
 │   │   └── index · guides · blog · forex-bonus · promotions · partners · brochure · about · activities · partner-area
@@ -34,6 +35,7 @@ wegolden-portal/
 | Task | Where |
 |---|---|
 | Change text / translation | `src/i18n/<lang>.json` |
+| Turn a promotion on or off, or limit it to Iran | `src/markets/` — see [src/markets/README.md](src/markets/README.md) |
 | Links, Telegram, emails, domain | `src/config.js` |
 | Show the mascot on Farsi pages | add `'fa'` to `mascot.languages` in `src/config.js` |
 | Add an Arabic/Farsi brochure | put the file in `public/brochure/`, add it to `brochures` in `src/config.js` |

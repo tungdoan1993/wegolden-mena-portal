@@ -30,7 +30,7 @@ export function header(ctx) {
   return `
   <div class="topbar">
     <div class="container topbar__inner">
-      <span>${t.topbar.text}</span>
+      <span>${ctx.topbarText}</span>
       <a href="${ctx.href('promotions')}">${t.topbar.cta}</a>
     </div>
   </div>
