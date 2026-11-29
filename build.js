@@ -17,12 +17,12 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadArticles } from './src/blog/load.js';
-import { loadWinners } from './src/winners/load.js';
+import { loadWinners, selectWinners, winnerRegions } from './src/winners/load.js';
 import { renderArticle } from './src/blog/render-article.js';
 import { escapeAttr, escapeHtml } from './src/blog/html.js';
 import { articleDocumentTitle } from './src/blog/title.js';
 import { config } from './src/config.js';
-import { loadMarkets, mergeDraftCopy } from './src/markets/load.js';
+import { loadMarkets, loadPreparedEditions, mergeDraftCopy } from './src/markets/load.js';
 import { resolvePromos, topbarSentence } from './src/markets/resolve.js';
 import { gitLastmod, notFoundHtml, pageDescription, rootHtml, sitemapUrl } from './src/seo.js';
 import { layout } from './src/templates/layout.js';
@@ -61,6 +61,8 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
     { root, drafts },
   );
   const markets = loadMarkets({ root, drafts });
+  loadPreparedEditions({ root, markets, languages: config.languages, editions: config.editions });
+  for (const [market, doc] of Object.entries(markets)) winnerRegions(doc, market);
   const languages = config.languages.map((code) => ({ code, label: dictionaries[code].meta.label }));
   const roots = contentRoots ?? [join(root, 'content/blog'), ...(drafts ? [join(root, 'tools/fixtures/blog')] : [])];
   const { articles, skipped } = loadArticles({
@@ -77,7 +79,13 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
     const doc = market ? markets[market] : undefined;
     if (!doc) throw new Error(`Language "${lang}" is not mapped to a market in config.editions`);
     const promos = resolvePromos(doc, { market, t: dictionaries[lang], now, where: `market ${market}` });
-    return { market, promos, topbarText: topbarSentence(promos, dictionaries[lang]) };
+    const regions = winnerRegions(doc, market);
+    return {
+      market,
+      promos,
+      topbarText: topbarSentence(promos, dictionaries[lang]),
+      winners: { cards: selectWinners(winners.cards, { regions }), skipped: winners.skipped },
+    };
   }
 
   function pageLastmod(page, lang) {
@@ -129,7 +137,7 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
         asset: (p) => `../assets/${p}`,
         altLang: (l) => `../${l}/${page}.html`,
         ...(blogItems ? { blogItems } : {}),
-        winners,
+        winners: edition.winners,
       };
       const html = layout({ ctx, title: tpl.title(t), body: tpl.render(ctx), scripts: tpl.scripts, noindex: tpl.noindex });
       writeFileSync(join(dist, lang, `${page}.html`), html);
@@ -161,6 +169,7 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
         href: (p) => `${p}.html`,
         asset: (p) => `../assets/${p}`,
         altLang: (l) => `../${l}/${article.slug}.html`,
+        winners: edition.winners,
         blogItems: blogItems ?? [...t.blog.items],
         isArticle: true,
         documentTitle: escapeHtml(doc.metaTitle ?? articleDocumentTitle(doc.title)),

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { build } from '../build.js';
-import { loadMarkets } from '../src/markets/load.js';
+import { config } from '../src/config.js';
+import { assertPreparedEditions, loadMarkets, loadPreparedEditions } from '../src/markets/load.js';
 import { mergeMarket, promoIsLive, resolvePromos, topbarSentence } from '../src/markets/resolve.js';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -51,7 +52,10 @@ function sampleCopy(title = 'sample') {
 test('Iran inherits global until ir.json declares an override', () => {
   const global = readJson(join(ROOT, 'src/markets/global.json'));
   const ir = mergeMarket(global, readJson(join(ROOT, 'src/markets/ir.json')));
-  assert.deepEqual(ir, global);
+  assert.deepEqual(ir.promotions, global.promotions);
+  assert.equal(global.winners.regions.includes('IR'), false);
+  assert.equal(global.winners.regions.includes('EG'), true);
+  assert.deepEqual(ir.winners.regions, ['IR']);
 
   const merged = mergeMarket(
     { promotions: [{ id: 'a' }], note: { keep: 'yes', change: 'old' } },
@@ -138,6 +142,36 @@ test('invalid promo config fails before render', () => {
   );
 });
 
+test('Kurdish is configured and disabled, with no published edition', () => {
+  const markets = loadMarkets({ root: ROOT, drafts: false });
+  const prepared = loadPreparedEditions({
+    root: ROOT,
+    markets,
+    languages: config.languages,
+    editions: config.editions,
+  });
+  assert.equal(config.languages.includes('ckb'), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(config.editions, 'ckb'), false);
+  assert.equal(prepared.ckb.enabled, false);
+  assert.equal(prepared.ckb.market, 'global');
+  assert.throws(
+    () =>
+      assertPreparedEditions(
+        { ckb: { enabled: true, market: 'global' } },
+        { markets, languages: config.languages, editions: config.editions },
+      ),
+    /enabled/,
+  );
+  assert.throws(
+    () =>
+      assertPreparedEditions(
+        { ckb: { enabled: false, market: 'global' } },
+        { markets, languages: ['en', 'ar', 'fa', 'ckb'], editions: config.editions },
+      ),
+    /disabled/,
+  );
+});
+
 test('production build keeps /fa/, the live promos, and omits draft fixtures', async () => {
   const out = mkdtempSync(join(tmpdir(), 'wg-markets-'));
   await build({ out, root: ROOT, now: DUBAI_29 });
@@ -158,6 +192,7 @@ test('production build keeps /fa/, the live promos, and omits draft fixtures', a
     assert.match(partner, new RegExp(SENTENCE[lang].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     assert.doesNotMatch(home, /\/ir\//);
   }
+  assert.equal(existsSync(join(out, 'ckb')), false);
   const en = readFileSync(join(out, 'en/index.html'), 'utf8');
   assert.match(en, /hreflang="fa" href="https:\/\/wegoldenpartners.com\/fa\/index.html"/);
   assert.match(en, /hreflang="ar" href="https:\/\/wegoldenpartners.com\/ar\/index.html"/);

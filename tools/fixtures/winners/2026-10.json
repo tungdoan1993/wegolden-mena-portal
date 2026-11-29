@@ -5,6 +5,14 @@
   "example": true,
   "winners": [
     {
+      "name_masked": "Ira***n S.",
+      "country": "IR",
+      "program": "power-rewards",
+      "tier": "Gold",
+      "amount_usd": 190,
+      "consent": "yes"
+    },
+    {
       "name_masked": "Ada***m H.",
       "country": "KW",
       "program": "power-rewards",

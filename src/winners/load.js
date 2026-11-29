@@ -6,6 +6,8 @@ import { containsConfidential } from '../blog/confidential.js';
  * Monthly IB winner lists.
  * Published cards come only from files with both approved_by and approved_at.
  * Winners with consent "no" are omitted. Example files render only with drafts.
+ * The schema has no rank field. Top order is newest month, then array order.
+ * Each edition keeps countries in its market allowlist, then at most WINNER_LIMIT.
  */
 
 export const PROGRAMS = [
@@ -22,7 +24,9 @@ export const SUPPORT_PROGRAMS = new Set(['office-support', 'event-sponsorship'])
 /** Given name containing ***, then a space, then one capital initial and a period. */
 export const MASKED_NAME = /^[^\s*]+\*\*\*[^\s*]+ [A-Z]\.$/;
 
-export const WINNER_LIMIT = 8;
+export const WINNER_LIMIT = 5;
+
+const COUNTRY_CODE = /^[A-Z]{2}$/;
 
 const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -188,6 +192,9 @@ function parseDocument(raw, where) {
         errors.push(`${where}: ${at} must be an object`);
         return;
       }
+      if (Object.prototype.hasOwnProperty.call(winner, 'rank')) {
+        errors.push(`${where}: ${at}.rank is not a schema field; top order is the winners array order`);
+      }
       const name = checkTextField(winner.name_masked, `${at}.name_masked`, where, errors, { max: 40, required: true });
       if (name && !MASKED_NAME.test(name)) {
         errors.push(`${where}: ${at}.name_masked must be a masked given name containing ***, then a space and one capital initial`);
@@ -242,10 +249,49 @@ function listFiles(roots) {
 }
 
 /**
- * Load every YYYY-MM.json under roots.
+ * Country allowlist for one market. An empty array is valid and shows nobody.
+ * @returns {string[]}
+ */
+export function winnerRegions(marketDoc, market = 'market') {
+  const regions = marketDoc?.winners?.regions;
+  if (!Array.isArray(regions)) {
+    throw new Error(`market ${market}: winners.regions must be an array of country codes`);
+  }
+  const seen = new Set();
+  for (const code of regions) {
+    if (typeof code !== 'string' || !COUNTRY_CODE.test(code)) {
+      throw new Error(`market ${market}: winners.regions entries must be two-letter country codes`);
+    }
+    if (seen.has(code)) throw new Error(`market ${market}: winners.regions lists ${code} more than once`);
+    seen.add(code);
+  }
+  return regions;
+}
+
+/**
+ * Public list for one edition: region allowlist, then the first `limit` cards.
+ * Cards must already be in top order (newest month, then file order).
+ * The block, its programme and month tabs, and any ticker all use this list.
+ */
+export function selectWinners(cards, { regions, limit = WINNER_LIMIT } = {}) {
+  if (!Array.isArray(regions)) throw new Error('winners regions must be an array');
+  if (!Number.isInteger(limit) || limit < 0) throw new Error('winners limit must be a non-negative integer');
+  const allowed = new Set(regions);
+  const picked = [];
+  for (const card of cards) {
+    if (!allowed.has(card.country)) continue;
+    picked.push(card);
+    if (picked.length >= limit) break;
+  }
+  return picked;
+}
+
+/**
+ * Load every YYYY-MM.json under roots, in top order, with consent "no" removed.
+ * The per-edition cap is selectWinners, not this loader.
  * @returns {{ cards: object[], skipped: { month: string, reason: string }[] }}
  */
-export function loadWinners({ roots, root, drafts = false, limit = WINNER_LIMIT } = {}) {
+export function loadWinners({ roots, root, drafts = false, limit = Infinity } = {}) {
   const errors = [];
   const docs = [];
   for (const file of listFiles(roots)) {

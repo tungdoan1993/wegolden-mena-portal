@@ -60,6 +60,62 @@
       "tier": "Gold",
       "amount_usd": 700,
       "consent": "no"
+    },
+    {
+      "name_masked": "Nad***a R.",
+      "country": "BH",
+      "program": "power-rewards",
+      "tier": "Gold",
+      "amount_usd": 990,
+      "consent": "yes"
+    },
+    {
+      "name_masked": "Par***a L.",
+      "country": "IR",
+      "program": "power-rewards",
+      "tier": "Silver",
+      "amount_usd": 210,
+      "consent": "yes"
+    },
+    {
+      "name_masked": "Rez***a M.",
+      "country": "IR",
+      "program": "welcome-ib-bonus",
+      "tier": "Gold",
+      "amount_usd": 260,
+      "consent": "yes"
+    },
+    {
+      "name_masked": "Sar***h N.",
+      "country": "IR",
+      "program": "global-rankings",
+      "tier": "Bronze",
+      "amount_usd": 180,
+      "consent": "yes"
+    },
+    {
+      "name_masked": "Nil***a O.",
+      "country": "IR",
+      "program": "power-rewards",
+      "tier": "Gold",
+      "amount_usd": 310,
+      "consent": "yes"
+    },
+    {
+      "name_masked": "Kim***a P.",
+      "country": "IR",
+      "program": "partners-league-s1",
+      "tier": "Gold",
+      "amount_usd": 990,
+      "consent": "yes"
+    },
+    {
+      "name_masked": "Dar***a Q.",
+      "country": "IR",
+      "program": "welcome-ib-bonus",
+      "tier": "Silver",
+      "amount_usd": 150,
+      "consent": "yes"
     }
   ]
 }
