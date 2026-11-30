@@ -318,6 +318,7 @@
     "guides": {
       "title": "Guides",
       "lead": "Everything you need to go from sign-up to your first trade.",
+      "description": "Step-by-step WeGolden guides: open and verify your account, fund it, install MT5 and compare account types before your first trade. Trading involves risk.",
       "stepsTitle": "Open your account in 5 steps",
       "steps": [
         {
@@ -434,6 +435,7 @@
     "promotions": {
       "title": "Promotions",
       "lead": "Current programs for WeGolden clients and partners.",
+      "description": "Current 2026 WeGolden promotions for traders: GoldFlash bonus, tradable deposit bonus and swap-free accounts. Read the terms. Trading CFDs involves risk.",
       "swapTitle": "Swap-free accounts",
       "swapLead": "Hold positions overnight without swap charges. The bigger your qualifying deposit, the longer it lasts.",
       "swapCols": [
@@ -590,6 +592,7 @@
     "about": {
       "title": "Licences & offices",
       "lead": "Who we are, who regulates us, and where to find us.",
+      "description": "WeGolden MENA licences and registrations: FSCA FSP 53890, Comoros MISA BFX2024121 and FinCEN MSB, plus our offices in Dubai, Cairo and Johannesburg.",
       "licTitle": "Licences and registrations",
       "licCols": [
         "Authority",
@@ -648,6 +651,7 @@
     "activities": {
       "title": "Updates",
       "lead": "News, programs and events from WeGolden MENA.",
+      "description": "News, programs and events from WeGolden MENA: the Partners League, partner brochure and Partner Area, and updates from our regional team on Telegram.",
       "tgTitle": "Join us on Telegram",
       "tgBody": "Daily market notes, program news and direct support from the regional team.",
       "tgCta": "Open Telegram"
