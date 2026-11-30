@@ -28,6 +28,13 @@ function sourcesSection(ctx, doc) {
     </section>`;
 }
 
+/** Plain-text hashtags after the article body. One LTR run so Arabic pages keep tag order and start alignment. */
+function hashtagsLine(doc) {
+  if (!Array.isArray(doc.hashtags) || doc.hashtags.length === 0) return '';
+  const tags = doc.hashtags.map((tag) => escapeHtml(tag)).join(' ');
+  return `\n          <p class="article-hashtags"><span dir="ltr">${tags}</span></p>`;
+}
+
 /** Article body in the same shell as hand-written posts: page hero, article bar, footer risk warning via the layout. */
 export function renderArticle(ctx, doc) {
   const hero = doc.hero
@@ -41,7 +48,7 @@ export function renderArticle(ctx, doc) {
       <section class="section section--tight">
         <div class="container narrow article-body">
           ${hero}
-          ${doc.html}
+          ${doc.html}${hashtagsLine(doc)}
         </div>
       </section>
       ${sourcesSection(ctx, doc)}

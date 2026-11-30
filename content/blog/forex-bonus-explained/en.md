@@ -8,6 +8,7 @@ description: "Forex bonus credit vs equity: which part of your account is withdr
 excerpt: "A deposit banner says 'get 200 extra'. Whose money is it, and when does it become yours? A worked ledger shows bonus credit vs equity, what is withdrawable, and how credit is removed."
 category: forex-basics
 tag: Education
+hashtags: ["#WeGolden", "#WeGoldenMENA"]
 minutes: 14
 hero: images/hero.webp
 hero_alt: "Two stacked blocks, one solid gold and one dashed outline, representing real balance and bonus credit"
@@ -205,3 +206,5 @@ A bonus can add complexity at the stage when you most need simplicity. Learn on 
 ## Risk warning
 
 Trading forex and CFDs on margin carries a high level of risk and may not be suitable for all investors, and you may lose all of your invested capital. A bonus does not reduce that risk, may add conditions that increase it, and does not guarantee any profit. The figures in this article are invented illustrations, not offers or forecasts. Always read the full terms of an offer before accepting it, and never trade with money you cannot afford to lose. Services may not be available in every country.
+
+Tags: #WeGolden #WeGoldenMENA

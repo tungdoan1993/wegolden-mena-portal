@@ -301,6 +301,7 @@
 .article-body > h3 { margin-block-start: var(--space-6); }
 .article-body > :first-child { margin-block-start: 0; }
 .article-body p { color: var(--text); }
+.article-body p.article-hashtags { color: var(--text-muted); font-size: var(--fs-sm); font-weight: 400; line-height: 1.6; }
 .article-body a { color: var(--yellow-300); text-decoration: underline; text-underline-offset: 3px; }
 .article-body ul, .article-body ol { padding-inline-start: 1.25rem; }
 .article-body ul { list-style: disc; }
