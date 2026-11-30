@@ -10,7 +10,7 @@ export default {
     <section class="section" id="licences">
       <div class="container">
         ${sectionHead({ title: a.licTitle })}
-        ${dataTable(a.licCols, a.licRows)}
+        ${dataTable(a.licCols, a.licRows, { label: a.licTitle })}
         <p class="footnote">${a.licNote}</p>
       </div>
     </section>

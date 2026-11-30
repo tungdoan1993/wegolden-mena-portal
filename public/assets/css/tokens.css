@@ -60,12 +60,86 @@
   --pattern-yellow: url('../img/patterns/pattern-star8-on-yellow.svg');
 }
 
-/* Per-language typography — no letter-spacing on Arabic/Farsi */
+/* Per-language typography — no letter-spacing on Arabic/Farsi.
+   Cairo / Vazirmatn load with font-display: swap. On Linux the first paint
+   otherwise uses a narrower system face, so the headline and top bar reflow
+   when the web font arrives (mobile CLS on the home pages). These fallbacks
+   are Noto Sans Arabic scaled so the same lines break before and after the swap. */
+@font-face {
+  font-family: 'Cairo Fallback';
+  src: local('NotoSansArabic-Regular');
+  font-weight: 400;
+  font-style: normal;
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: 'Cairo Fallback';
+  src: local('NotoSansArabic-Regular');
+  font-weight: 500;
+  font-style: normal;
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: 'Cairo Fallback';
+  src: local('NotoSansArabic-Bold');
+  font-weight: 600;
+  font-style: normal;
+  size-adjust: 90%;
+}
+@font-face {
+  font-family: 'Cairo Fallback';
+  src: local('NotoSansArabic-Bold');
+  font-weight: 700;
+  font-style: normal;
+  size-adjust: 103%;
+}
+@font-face {
+  font-family: 'Cairo Fallback';
+  src: local('NotoSansArabic-Bold');
+  font-weight: 800;
+  font-style: normal;
+  size-adjust: 103%;
+}
+@font-face {
+  font-family: 'Vazirmatn Fallback';
+  src: local('NotoSansArabic-Regular');
+  font-weight: 400;
+  font-style: normal;
+  size-adjust: 95%;
+}
+@font-face {
+  font-family: 'Vazirmatn Fallback';
+  src: local('NotoSansArabic-Regular');
+  font-weight: 500;
+  font-style: normal;
+  size-adjust: 95%;
+}
+@font-face {
+  font-family: 'Vazirmatn Fallback';
+  src: local('NotoSansArabic-Bold');
+  font-weight: 600;
+  font-style: normal;
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: 'Vazirmatn Fallback';
+  src: local('NotoSansArabic-Bold');
+  font-weight: 700;
+  font-style: normal;
+  size-adjust: 96%;
+}
+@font-face {
+  font-family: 'Vazirmatn Fallback';
+  src: local('NotoSansArabic-Bold');
+  font-weight: 800;
+  font-style: normal;
+  size-adjust: 96%;
+}
 :root:lang(ar) {
-  --font-body: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
-  --font-display: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  --font-body: 'Cairo', 'Cairo Fallback', 'Segoe UI', Tahoma, sans-serif;
+  --font-display: 'Cairo', 'Cairo Fallback', 'Segoe UI', Tahoma, sans-serif;
 }
 :root:lang(fa) {
-  --font-body: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
-  --font-display: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
+  --font-body: 'Vazirmatn', 'Vazirmatn Fallback', 'Segoe UI', Tahoma, sans-serif;
+  --font-display: 'Vazirmatn', 'Vazirmatn Fallback', 'Segoe UI', Tahoma, sans-serif;
 }

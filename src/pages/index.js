@@ -12,15 +12,15 @@ export default {
       ? `<iframe class="video-embed--linkedin" src="https://www.linkedin.com/embed/feed/update/${v.linkedinUrn}?compact=1" title="${t.intro.videoLabel}" allowfullscreen loading="lazy"></iframe>
          <a class="video-frame__source" href="${v.linkedinUrl}" target="_blank" rel="noopener">${t.intro.videoSource}${icon('arrow')}</a>`
       : `<div class="video-placeholder">
-           ${mascot(ctx, { width: 110 }) || `<img src="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}" alt="" width="90" height="90">`}
+           ${mascot(ctx, { width: 110 }) || `<img src="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}" alt="" width="90" height="90" loading="lazy" decoding="async">`}
            <span class="play">${icon('play')}</span>
            <b>${t.intro.videoLabel}</b><small>${t.intro.videoSoon}</small>
          </div>`;
 
-    const heroMascot = mascot(ctx, { cls: 'hero__mascot', alt: t.hero.mascotAlt, width: 380, lazy: false });
+    const heroMascot = mascot(ctx, { cls: 'hero__mascot', alt: t.hero.mascotAlt, width: 380, lazy: false, priority: true });
     const heroArt = heroMascot
       ? `<p class="speech">${t.hero.bubble}</p>${heroMascot}`
-      : `<img class="hero__mark" src="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}" alt="WeGolden" width="270" height="270">`;
+      : `<img class="hero__mark" src="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}" alt="WeGolden" width="270" height="270" fetchpriority="high">`;
 
     return `
     <!-- HERO -->
@@ -105,7 +105,7 @@ export default {
     <!-- WHY -->
     <section class="section">
       <div class="container split split--art">
-        ${mascot(ctx, { cls: 'why-mascot', alt: t.hero.mascotAlt, width: 320 }) || `<img class="why-mark" src="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}" alt="" width="220" height="220" loading="lazy">`}
+        ${mascot(ctx, { cls: 'why-mascot', alt: t.hero.mascotAlt, width: 320 }) || `<img class="why-mark" src="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}" alt="" width="220" height="220" loading="lazy" decoding="async">`}
         <div>
           ${sectionHead(t.why)}
           <div class="grid grid-2">${t.why.items.map(featureCard).join('')}</div>

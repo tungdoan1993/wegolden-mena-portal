@@ -189,28 +189,40 @@ function renderParagraph(lines, images) {
   return `<p>${parts.join('')}</p>`;
 }
 
-function renderTable(rows, images) {
+function plainLabel(text) {
+  return text
+    .replace(/!\[[^\]]*]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)]\([^)]*\)/g, '$1')
+    .replace(/[*_`]/g, '')
+    .trim();
+}
+
+function renderTable(rows, images, label) {
   const header = splitRow(rows[0]);
   const body = rows.slice(2).map((row) => splitRow(row));
   const head = header.map((cell) => `<th scope="col">${renderInline(cell, images)}</th>`).join('');
   const rowsHtml = body
     .map((row) => `<tr>${row.map((cell) => `<td>${renderInline(cell, images)}</td>`).join('')}</tr>`)
     .join('');
-  return `<div class="table-wrap"><table class="data-table"><thead><tr>${head}</tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+  const name = label || header.map(plainLabel).filter(Boolean).join(', ');
+  const region = name ? ` tabindex="0" role="region" aria-label="${escapeAttr(name)}"` : ' tabindex="0"';
+  return `<div class="table-wrap"${region}><table class="data-table"><thead><tr>${head}</tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
 }
 
 /** Render article Markdown. `images` maps a src as written in the file to { src, width, height }. */
 export function renderMarkdown(markdown, images = new Map()) {
   const html = [];
+  let heading = '';
   for (const block of parseBlocks(markdown)) {
     if (block.type === 'heading') {
       const level = Math.min(block.level + 1, 6);
+      heading = plainLabel(block.text);
       html.push(`<h${level}>${renderInline(block.text, images)}</h${level}>`);
     } else if (block.type === 'p') html.push(renderParagraph(block.lines, images));
     else if (block.type === 'list') {
       const items = block.items.map((item) => ({ ...item, images }));
       html.push(renderList(items));
-    } else if (block.type === 'table') html.push(renderTable(block.rows, images));
+    } else if (block.type === 'table') html.push(renderTable(block.rows, images, heading));
     else if (block.type === 'quote') html.push(`<blockquote><p>${renderInline(block.text, images)}</p></blockquote>`);
     else if (block.type === 'code') html.push(`<pre class="article-code"><code>${escapeHtml(block.text)}</code></pre>`);
     else if (block.type === 'hr') html.push('<hr>');

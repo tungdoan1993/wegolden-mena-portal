@@ -41,7 +41,7 @@ export default {
       <section class="section section--alt" id="cancel">
         <div class="container narrow">
           ${sectionHead({ title: a.check3Title, sub: a.check3Lead })}
-          ${dataTable(a.check3Cols, a.check3Rows)}
+          ${dataTable(a.check3Cols, a.check3Rows, { label: a.check3Title })}
           <p class="article__close">${a.check3Close}</p>
         </div>
       </section>
@@ -49,7 +49,7 @@ export default {
       <section class="section" id="volume">
         <div class="container narrow">
           ${sectionHead({ title: a.check4Title, sub: a.check4Lead })}
-          ${dataTable(a.volumeCols, a.volumeRows)}
+          ${dataTable(a.volumeCols, a.volumeRows, { label: a.check4Title })}
           <p class="article__close">${a.check4Close}</p>
         </div>
       </section>
@@ -60,12 +60,12 @@ export default {
           <div class="grid grid-2">
             <div class="card article-example">
               <h3>${a.tradableTitle}</h3>
-              ${dataTable(a.tradableCols, a.tradableRows)}
+              ${dataTable(a.tradableCols, a.tradableRows, { label: a.tradableTitle })}
               <p>${a.tradableNote}</p>
             </div>
             <div class="card article-example">
               <h3>${a.nonTradableTitle}</h3>
-              ${dataTable(a.nonTradableCols, a.nonTradableRows)}
+              ${dataTable(a.nonTradableCols, a.nonTradableRows, { label: a.nonTradableTitle })}
               <p>${a.nonTradableNote}</p>
             </div>
           </div>

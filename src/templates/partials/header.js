@@ -2,10 +2,11 @@ import { icon } from '../components.js';
 
 const NAV = ['index', 'guides', 'blog', 'promotions', 'partners', 'about', 'activities'];
 
-export function brand(ctx) {
+export function brand(ctx, { lazy = false } = {}) {
+  const extra = lazy ? ' loading="lazy" decoding="async"' : '';
   return `
     <a class="brand" href="${ctx.href('index')}" aria-label="WeGolden MENA">
-      <img src="${ctx.asset('img/logo/wegolden-mena-logo-white.png')}" alt="WeGolden MENA" width="660" height="288">
+      <img src="${ctx.asset('img/logo/wegolden-mena-logo-white.png')}" alt="WeGolden MENA" width="660" height="288"${extra}>
     </a>`;
 }
 

@@ -18,7 +18,7 @@ export function footer(ctx) {
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        ${brand(ctx)}
+        ${brand(ctx, { lazy: true })}
         <p>${t.footer.tagline}</p>
         <a class="footer-link-ext" href="${config.links.mainSite}" target="_blank" rel="noopener">wegolden.com</a>
       </div>
