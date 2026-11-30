@@ -21,7 +21,7 @@ export default {
     <section class="section section--alt" id="accounts">
       <div class="container">
         ${sectionHead({ title: g.accountsTitle })}
-        ${dataTable(g.accountsCols, g.accountsRows)}
+        ${dataTable(g.accountsCols, g.accountsRows, { label: g.accountsTitle })}
       </div>
     </section>
 
@@ -31,7 +31,7 @@ export default {
           ${sectionHead({ title: g.leverageTitle, sub: g.leverageLead })}
           ${noteList(g.leverageNotes)}
         </div>
-        ${dataTable(g.leverageCols, g.leverageRows)}
+        ${dataTable(g.leverageCols, g.leverageRows, { label: g.leverageTitle })}
       </div>
     </section>
 

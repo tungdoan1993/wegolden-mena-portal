@@ -71,14 +71,14 @@ ${showSwap ? `
           ${noteList(p.swapNotes)}
           ${button(p.termsCta, ctx.config.promoTerms.freeswap, 'link', { arrow: true, external: true })}
         </div>
-        ${dataTable(p.swapCols, p.swapRows, { highlightLast: true })}
+        ${dataTable(p.swapCols, p.swapRows, { highlightLast: true, label: p.swapTitle })}
       </div>
     </section>` : ''}
 
     <section class="section" id="savings">
       <div class="container">
         ${sectionHead({ title: p.savingsTitle, sub: p.savingsLead })}
-        ${dataTable(p.savingsCols, p.savingsRows, { highlightLast: true })}
+        ${dataTable(p.savingsCols, p.savingsRows, { highlightLast: true, label: p.savingsTitle })}
         <p class="footnote">${p.savingsNote}</p>
       </div>
     </section>

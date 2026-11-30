@@ -17,7 +17,8 @@
 .btn-ghost { border-color: var(--ink-600); background: transparent; color: var(--text); }
 .btn-ghost:hover { border-color: var(--text-muted); }
 .btn-dark { background: var(--ink-900); color: var(--yellow-300); }
-.btn-telegram { background: var(--telegram); color: #fff; }
+/* #247aa9 is --telegram (#2b90c8) darkened so white label text clears WCAG AA (4.5:1). */
+.btn-telegram { background: #247aa9; color: #fff; }
 .btn-link { padding-inline: 0; color: var(--yellow-300); border-radius: 0; }
 .btn-link:hover { transform: none; text-decoration: underline; text-underline-offset: 4px; }
 .btn-block { inline-size: 100%; }
