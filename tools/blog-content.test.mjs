@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { dubaiDate } from '../src/blog/dates.js';
 import { parseFrontMatter } from '../src/blog/yaml.js';
-import { BlogBuildError, loadArticles } from '../src/blog/load.js';
+import { BlogBuildError, loadArticles, stripDuplicateTagParagraph } from '../src/blog/load.js';
 import { renderMarkdown } from '../src/blog/markdown.js';
 import { articleDocumentTitle } from '../src/blog/title.js';
 import { build } from '../build.js';
@@ -48,6 +48,113 @@ ${body}`,
   );
   return folder;
 }
+
+test('hashtags front matter parses as an optional list and is rendered once', async () => {
+  const { data } = parseFrontMatter(`---
+tag: Education
+hashtags: ["#WeGolden", "#WeGoldenMENA"]  # optional
+---
+Body
+`);
+  assert.deepEqual(data.hashtags, ['#WeGolden', '#WeGoldenMENA']);
+  assert.equal(data.tag, 'Education');
+  const absent = parseFrontMatter('---\ntag: Education\n---\nBody\n');
+  assert.equal(absent.data.hashtags, undefined);
+  assert.equal(parseFrontMatter('---\ntitle: "[Draft]"\n---\nBody\n').data.title, '[Draft]');
+  assert.equal(parseFrontMatter('---\ntitle: [Draft]\n---\nBody\n').data.title, '[Draft]');
+
+  const tags = ['#WeGolden', '#WeGoldenMENA'];
+  const warning = 'Trading forex and CFDs on margin carries a high level of risk.';
+  const warningAr = 'ينطوي التداول على مستوى عالٍ من المخاطر.';
+  assert.equal(
+    stripDuplicateTagParagraph(`${warning}\n\nTags: #WeGolden #WeGoldenMENA\n`, tags),
+    `${warning}\n`,
+  );
+  assert.equal(
+    stripDuplicateTagParagraph(`${warningAr}\n\nالوسوم: #WeGolden #WeGoldenMENA\n`, tags),
+    `${warningAr}\n`,
+  );
+  assert.match(stripDuplicateTagParagraph(`${warning}\n\nTags: #Other\n`, tags), /Tags: #Other/);
+  assert.match(stripDuplicateTagParagraph(`${warning}\n\nTags: #WeGolden #WeGoldenMENA\n`, []), /Tags: #WeGolden/);
+
+  const dir = tempRoot();
+  const line = 'hashtags: ["#WeGolden", "#WeGoldenMENA"]\n';
+  article(dir, {
+    slug: 'tag-once',
+    extra: line,
+    body: `${warning}\n\nTags: #WeGolden #WeGoldenMENA\n`,
+  });
+  article(dir, {
+    slug: 'tag-once',
+    lang: 'ar',
+    title: 'عنوان تجريبي',
+    description: 'وصف قصير للمقال التجريبي عن الوسوم.',
+    extra: line,
+    body: `${warningAr}\n\nالوسوم: #WeGolden #WeGoldenMENA\n`,
+  });
+  article(dir, {
+    slug: 'tag-keep',
+    extra: line,
+    body: `${warning}\n\nTags: #SomethingElse\n`,
+  });
+  article(dir, {
+    slug: 'tag-body-only',
+    body: `${warning}\n\nTags: #WeGolden #WeGoldenMENA\n`,
+  });
+  article(dir, {
+    slug: 'tag-block',
+    extra: 'hashtags:\n  - "#WeGolden"\n  - "#WeGoldenMENA"\n',
+    body: `${warning}\n\nTags: #WeGolden #WeGoldenMENA\n`,
+  });
+
+  const built = await build({ out: join(dir, 'out'), now: DUBAI_28, contentRoots: [dir], root: ROOT });
+  const bySlug = Object.fromEntries(built.articles.map((item) => [item.slug, item]));
+  assert.deepEqual(bySlug['tag-once'].byLang.en.hashtags, tags);
+  assert.deepEqual(bySlug['tag-block'].byLang.en.hashtags, tags);
+  assert.deepEqual(bySlug['tag-body-only'].byLang.en.hashtags, []);
+
+  const en = readFileSync(join(built.dist, 'en/tag-once.html'), 'utf8');
+  const ar = readFileSync(join(built.dist, 'ar/tag-once.html'), 'utf8');
+  const tagHtml = '<p class="article-hashtags"><span dir="ltr">#WeGolden #WeGoldenMENA</span></p>';
+  for (const html of [en, ar]) {
+    assert.equal(html.split(tagHtml).length - 1, 1);
+    assert.equal(html.split('<meta property="article:tag" content="#WeGolden">').length - 1, 1);
+    assert.equal(html.split('<meta property="article:tag" content="#WeGoldenMENA">').length - 1, 1);
+    assert.doesNotMatch(html, /<h[1-6][^>]*>[^<]*#WeGolden/);
+    assert.doesNotMatch(html, /<a [^>]*>[^<]*#WeGolden/);
+  }
+  assert.match(en, /<html lang="en" dir="ltr">/);
+  assert.match(ar, /<html lang="ar" dir="rtl">/);
+  assert.match(en, new RegExp(warning));
+  assert.match(ar, new RegExp(warningAr));
+  assert.doesNotMatch(en, /Tags:/);
+  assert.doesNotMatch(ar, /الوسوم:/);
+  const bodyEn = en.slice(en.indexOf('<body'), en.indexOf('</body>'));
+  assert.equal(bodyEn.match(/#WeGolden(?!MENA)/g).length, 1);
+  assert.equal(bodyEn.match(/#WeGoldenMENA/g).length, 1);
+
+  const keep = readFileSync(join(built.dist, 'en/tag-keep.html'), 'utf8');
+  assert.match(keep, /<p>Tags: #SomethingElse<\/p>/);
+  assert.match(keep, new RegExp(tagHtml.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  const bodyOnly = readFileSync(join(built.dist, 'en/tag-body-only.html'), 'utf8');
+  assert.match(bodyOnly, /<p>Tags: #WeGolden #WeGoldenMENA<\/p>/);
+  assert.doesNotMatch(bodyOnly, /article-hashtags/);
+  assert.doesNotMatch(bodyOnly, /article:tag/);
+  const block = readFileSync(join(built.dist, 'en/tag-block.html'), 'utf8');
+  assert.match(block, new RegExp(tagHtml.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.doesNotMatch(block, /Tags:/);
+
+  article(dir, { slug: 'tag-bad', extra: 'hashtags: "#WeGolden"\n' });
+  assert.throws(
+    () => loadArticles({ roots: [dir], root: ROOT, reservedSlugs: [], now: DUBAI_28 }),
+    (error) => {
+      assert.ok(error instanceof BlogBuildError);
+      assert.match(error.message, /tag-bad\/en\.md: hashtags must be a list/);
+      return true;
+    },
+  );
+  rmSync(dir, { recursive: true, force: true });
+});
 
 test('front matter keeps values when a README-style comment follows them', () => {
   const { data } = parseFrontMatter(`---

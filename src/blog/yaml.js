@@ -1,5 +1,6 @@
 /**
- * YAML subset for blog front matter: maps, lists, scalars, and | / > block scalars.
+ * YAML subset for blog front matter: maps, lists, scalars, | / > block scalars,
+ * and one-line flow lists of quoted strings such as ["#WeGolden", "#WeGoldenMENA"].
  * Duplicate keys and tabs are errors. Error text does not include the source line.
  */
 
@@ -27,7 +28,80 @@ function unquote(value, lineNo) {
   return out;
 }
 
+/**
+ * `["#WeGolden", "#WeGoldenMENA"]` → array of strings.
+ * Returns null when the value is not a one-line flow list of quoted strings,
+ * so titles and other scalars that merely start with "[" stay scalars.
+ * A `#` inside quotes is part of the string; a `#` after the closing `]` is a comment.
+ */
+function parseQuotedFlowSequence(value, lineNo) {
+  const text = value.trim();
+  if (!text.startsWith('[')) return null;
+  let i = 1;
+  const items = [];
+  const skipSpace = () => {
+    while (i < text.length && (text[i] === ' ' || text[i] === '\t')) i++;
+  };
+  const finish = () => {
+    skipSpace();
+    if (i >= text.length || text[i] === '#') return items;
+    return null;
+  };
+  skipSpace();
+  if (text[i] === ']') {
+    i++;
+    return finish();
+  }
+  while (i < text.length) {
+    skipSpace();
+    const quote = text[i];
+    if (quote !== '"' && quote !== "'") return null;
+    i++;
+    let body = '';
+    let closed = false;
+    while (i < text.length) {
+      const ch = text[i];
+      if (quote === "'" && ch === "'" && text[i + 1] === "'") {
+        body += "'";
+        i += 2;
+        continue;
+      }
+      if (quote === '"' && ch === '\\') {
+        const next = text[++i];
+        if (next === 'n') body += '\n';
+        else if (next === 't') body += '\t';
+        else if (next === '"' || next === '\\') body += next;
+        else throw new Error(`invalid YAML at line ${lineNo}: bad escape in double-quoted string`);
+        i++;
+        continue;
+      }
+      if (ch === quote) {
+        i++;
+        closed = true;
+        break;
+      }
+      body += ch;
+      i++;
+    }
+    if (!closed) throw new Error(`invalid YAML at line ${lineNo}: unterminated quote in flow sequence`);
+    items.push(body);
+    skipSpace();
+    if (text[i] === ',') {
+      i++;
+      continue;
+    }
+    if (text[i] === ']') {
+      i++;
+      return finish();
+    }
+    return null;
+  }
+  return null;
+}
+
 function parseScalar(value, lineNo) {
+  const flow = parseQuotedFlowSequence(value, lineNo);
+  if (flow) return flow;
   const quoted = (value.startsWith('"') && value.endsWith('"') && value.length >= 2) || (value.startsWith("'") && value.endsWith("'") && value.length >= 2);
   if (!quoted) {
     if (value.startsWith('#')) value = '';

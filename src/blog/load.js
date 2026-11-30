@@ -37,6 +37,50 @@ function asInt(value) {
   return null;
 }
 
+const TAG_LINE = /^(?:Tags:|الوسوم:)\s*(.*)$/;
+
+/**
+ * Drop a final body paragraph that only repeats the hashtags field
+ * (`Tags: #WeGolden #WeGoldenMENA` or `الوسوم: …`). Any other closing line stays.
+ */
+export function stripDuplicateTagParagraph(body, hashtags) {
+  if (!Array.isArray(hashtags) || hashtags.length === 0) return body;
+  const text = String(body).replace(/\r\n/g, '\n');
+  const lines = text.split('\n');
+  let end = lines.length;
+  while (end > 0 && lines[end - 1].trim() === '') end--;
+  if (end === 0) return body;
+  let start = end;
+  while (start > 0 && lines[start - 1].trim() !== '') start--;
+  const paragraph = lines.slice(start, end).map((line) => line.trim()).filter(Boolean);
+  if (paragraph.length !== 1) return body;
+  const label = TAG_LINE.exec(paragraph[0]);
+  if (!label) return body;
+  const found = label[1].split(/\s+/).filter(Boolean);
+  if (found.length !== hashtags.length || found.some((tag, index) => tag !== hashtags[index])) return body;
+  let cut = start;
+  while (cut > 0 && lines[cut - 1].trim() === '') cut--;
+  const kept = lines.slice(0, cut).join('\n');
+  return kept === '' ? '' : `${kept}\n`;
+}
+
+function readHashtags(data, where, errors) {
+  if (data.hashtags == null || data.hashtags === '') return [];
+  if (!Array.isArray(data.hashtags)) {
+    errors.push(`${where}: hashtags must be a list`);
+    return [];
+  }
+  const hashtags = [];
+  data.hashtags.forEach((item, index) => {
+    if (typeof item !== 'string' || item.trim() === '') {
+      errors.push(`${where}: hashtags[${index}] must be text`);
+      return;
+    }
+    hashtags.push(item.trim());
+  });
+  return hashtags;
+}
+
 function isIsoDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split('-').map(Number);
@@ -75,6 +119,7 @@ function readDoc({ file, lang, folder, slugDir, imagesDir, reserved, root }) {
   const excerpt = asString(data.excerpt);
   const category = asString(data.category);
   const tag = asString(data.tag);
+  const hashtags = readHashtags(data, where, errors);
   const minutes = asInt(data.minutes);
   let metaTitle = null;
   if (data.meta_title != null && data.meta_title !== '') {
@@ -163,7 +208,8 @@ function readDoc({ file, lang, folder, slugDir, imagesDir, reserved, root }) {
 
   if (errors.length) return { errors };
 
-  const html = renderMarkdown(parsed.body, imageMap);
+  const body = stripDuplicateTagParagraph(parsed.body, hashtags);
+  const html = renderMarkdown(body, imageMap);
   if (containsConfidential(html)) {
     return { errors: [`${where}: article text matches a confidential reward figure`] };
   }
@@ -182,6 +228,7 @@ function readDoc({ file, lang, folder, slugDir, imagesDir, reserved, root }) {
       excerpt,
       category,
       tag,
+      hashtags,
       minutes,
       metaTitle,
       hero,

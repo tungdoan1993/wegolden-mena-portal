@@ -8,6 +8,7 @@ description: "Leverage in forex explained with a 1,000 USD account and five lot 
 excerpt: "Two traders, same 1,000 USD account, same leverage, very different risk. Five position sizes show how margin, margin call and stop-out work, and what effective leverage tells you."
 category: forex-basics
 tag: Education
+hashtags: ["#WeGolden", "#WeGoldenMENA"]
 minutes: 12
 hero: images/hero.webp
 hero_alt: "A gold balance beam tilted by a large block on one side and a small block on the other, on a black background"
@@ -191,3 +192,5 @@ Each broker sets its own leverage rules and margin call and stop-out levels. Rea
 ## Risk warning
 
 Trading forex and CFDs on margin carries a high level of risk and may not be suitable for all investors. Leverage can work against you as quickly as it works for you, and you may lose all of your invested capital. The numbers in this article are illustrations, not forecasts or promises of any result. Past performance is not a reliable indicator of future results. Never trade with money you cannot afford to lose, and seek independent advice if you are unsure. WeGolden's services are not offered in restricted jurisdictions.
+
+Tags: #WeGolden #WeGoldenMENA

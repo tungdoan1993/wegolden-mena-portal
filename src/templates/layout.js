@@ -61,6 +61,9 @@ export function layout({ ctx, title, body, scripts = [], noindex = false }) {
     imageType ? `\n  <meta property="og:image:type" content="${imageType}">` : '',
     imageAlt ? `\n  <meta property="og:image:alt" content="${imageAlt}">` : '',
   ].join('');
+  const articleTagMeta = isArticle && Array.isArray(ctx.articleTags)
+    ? ctx.articleTags.map((tag) => `\n  <meta property="article:tag" content="${escapeAttr(tag)}">`).join('')
+    : '';
   const jsonLd = noindex
     ? ''
     : jsonLdScript(structuredData({ ctx, title: plainTitle, description: rawDescription, canonical, image: ogImage }));
@@ -79,7 +82,7 @@ export function layout({ ctx, title, body, scripts = [], noindex = false }) {
   <meta property="og:title" content="${ogTitle}">
   <meta property="og:description" content="${description}">
   <meta property="og:url" content="${canonical}">
-  <meta property="og:type" content="${isArticle ? 'article' : 'website'}">
+  <meta property="og:type" content="${isArticle ? 'article' : 'website'}">${articleTagMeta}
   <meta property="og:site_name" content="${escapeAttr(t.meta.siteName)}">
   <meta property="og:locale" content="${locale}">${localeAlternates}
   <meta property="og:image" content="${ogImage}">${imageMeta}

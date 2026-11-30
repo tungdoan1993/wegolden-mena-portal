@@ -8,6 +8,7 @@ description: "How to open and verify a trading account safely: check a licence o
 excerpt: "A practical walk-through of opening a forex trading account: checking the licence on the regulator's register, preparing documents that pass verification, securing your login and making a first small deposit."
 category: forex-basics
 tag: Education
+hashtags: ["#WeGolden", "#WeGoldenMENA"]
 minutes: 13
 hero: images/hero.webp
 hero_alt: "Abstract illustration of a shield with a check mark in front of an identity card, in black and gold"
@@ -233,3 +234,5 @@ If you plan to use a bonus offer, read [what a forex bonus really is](/en/forex-
 ## Risk warning
 
 Trading forex and CFDs on margin carries a high level of risk and may not be suitable for all investors, and you may lose all of your invested capital. A licence or a successful verification does not remove that risk or guarantee any result. Never trade with money you cannot afford to lose, and seek independent advice if you are unsure. Services may not be available in every country, and clients are responsible for checking the rules that apply to them.
+
+Tags: #WeGolden #WeGoldenMENA

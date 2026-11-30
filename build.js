@@ -178,6 +178,7 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
         twitterDescription: escapeAttr(doc.description),
         altLanguages: codes,
         xDefault: `${config.siteUrl}/${xLang}/${article.slug}.html`,
+        articleTags: doc.hashtags,
         ...heroImage,
       };
       const html = layout({ ctx, title: doc.title, body: renderArticle(ctx, doc) });
