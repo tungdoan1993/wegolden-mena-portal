@@ -1,8 +1,9 @@
 /**
  * Crawl and share metadata for the static build.
  *
- * Descriptions are the page's existing hero/lead, shortened only when that
- * text runs past ~160 characters. Nothing here is new marketing copy.
+ * A page may set `description` as its meta description; that text is used
+ * as written. Otherwise the description is the hero/lead, shortened only
+ * when that text runs past ~160 characters.
  *
  * The Markdown blog pipeline (when present) may pass pre-escaped head fields
  * on ctx: documentTitle, ogTitle, metaDescription, twitterDescription, ogImage,
@@ -79,7 +80,10 @@ export function toMetaDescription(lead) {
 }
 
 export function pageDescription(t, page) {
-  const lead = page === 'index' ? t.hero?.lead : pageBlock(t, page)?.lead;
+  const block = page === 'index' ? null : pageBlock(t, page);
+  const explicit = typeof block?.description === 'string' ? block.description : '';
+  if (explicit.trim()) return stripTags(explicit).replace(/\s+/g, ' ').trim();
+  const lead = page === 'index' ? t.hero?.lead : block?.lead;
   return toMetaDescription(lead || t.meta?.description || '');
 }
 
