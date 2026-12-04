@@ -42,15 +42,21 @@ export function icon(name, cls = '') {
 }
 
 /** Official MENA mascot (brand-assets/mena/mascot). Returns '' where config hides it for a language. */
-export function mascot(ctx, { cls = '', alt = '', width = 300, lazy = true, priority = false } = {}) {
+export function mascot(ctx, { cls = '', alt = '', width = 300, lazy = true, priority = false, sizes = '' } = {}) {
   if (!ctx.config.mascot.languages.includes(ctx.lang)) return '';
   const height = Math.round(width / ctx.config.mascot.ratio);
   const png = ctx.asset(ctx.config.mascot.src);
-  const lazyAttr = lazy ? ' loading="lazy" decoding="async"' : '';
+  const lazyAttr = lazy ? ' loading="lazy" decoding="async"' : ' decoding="async"';
   const priorityAttr = priority ? ' fetchpriority="high"' : '';
   const img = `<img class="mascot ${cls}" src="${png}" alt="${escapeAttr(alt)}" width="${width}" height="${height}"${lazyAttr}${priorityAttr}>`;
-  if (!ctx.config.mascot.webp) return img;
-  return `<picture class="mascot-frame"><source srcset="${ctx.asset(ctx.config.mascot.webp)}" type="image/webp">${img}</picture>`;
+  const mascotCfg = ctx.config.mascot;
+  if (!mascotCfg.webp) return img;
+  const candidates = [
+    ...(mascotCfg.srcset || []).map((item) => `${ctx.asset(item.src)} ${item.width}w`),
+    `${ctx.asset(mascotCfg.webp)} ${mascotCfg.webpWidth || width}w`,
+  ];
+  const sizeAttr = sizes || `${width}px`;
+  return `<picture class="mascot-frame"><source srcset="${candidates.join(', ')}" sizes="${sizeAttr}" type="image/webp">${img}</picture>`;
 }
 
 export function button(label, href, variant = 'primary', { arrow = false, external = false } = {}) {
@@ -109,7 +115,7 @@ export function pageHero({ title, lead }, ctx) {
           <h1>${title}</h1>
           <p class="lead">${lead}</p>
         </div>
-        ${mascot(ctx, { cls: 'page-hero__mascot', alt: ctx.t.hero.mascotAlt, width: 150, lazy: false })}
+        ${mascot(ctx, { cls: 'page-hero__mascot', alt: ctx.t.hero.mascotAlt, width: 150, lazy: false, sizes: '(max-width: 600px) 84px, 120px' })}
       </div>
     </section>`;
 }

@@ -60,6 +60,13 @@ export const config = {
   mascot: {
     src: 'img/mascot/mena-cat-kandura.png',
     webp: 'img/mascot/mena-cat-kandura.webp',
+    webpWidth: 713,
+    // Smaller cuts of the same frame so phones do not download the full 713px file.
+    srcset: [
+      { src: 'img/mascot/mena-cat-kandura-240.webp', width: 240 },
+      { src: 'img/mascot/mena-cat-kandura-480.webp', width: 480 },
+      { src: 'img/mascot/mena-cat-kandura-640.webp', width: 640 },
+    ],
     ratio: 713 / 959,
     languages: ['en', 'ar'],
   },

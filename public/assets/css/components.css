@@ -103,7 +103,7 @@
   inline-size: 100%; padding: 11px 14px; border-radius: var(--radius-sm);
   background: var(--ink-900); border: 1px solid var(--ink-600); font-weight: 400;
 }
-.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--yellow-500); outline: none; box-shadow: var(--ring); }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--yellow-500); }
 .field.is-invalid input, .check.is-invalid { border-color: var(--danger); color: var(--danger); }
 .check { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--fs-sm); color: var(--text-muted); }
 .check input { margin-block-start: 5px; accent-color: var(--yellow-500); }

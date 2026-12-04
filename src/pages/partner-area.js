@@ -34,7 +34,7 @@ export default {
         <div class="partner-content" data-partner-content hidden>
           <div class="partner-bar">
             <button class="btn btn-ghost" type="button" data-partner-logout>${p.logout}</button>
-            <button class="btn btn-ghost" type="button" onclick="window.print()">${p.print}</button>
+            <button class="btn btn-ghost" type="button" data-partner-print>${p.print}</button>
           </div>
           <div data-partner-output></div>
         </div>

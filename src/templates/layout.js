@@ -11,6 +11,7 @@ import {
   isArticlePage,
   jsonLdScript,
   pageDescription,
+  securityMeta,
   structuredData,
 } from '../seo.js';
 
@@ -67,12 +68,20 @@ export function layout({ ctx, title, body, scripts = [], noindex = false }) {
   const jsonLd = noindex
     ? ''
     : jsonLdScript(structuredData({ ctx, title: plainTitle, description: rawDescription, canonical, image: ogImage }));
+  const preloadMascot =
+    page === 'index' && config.mascot.webp && config.mascot.languages.includes(lang)
+      ? `\n  <link rel="preload" as="image" type="image/webp" imagesrcset="${[
+          ...(config.mascot.srcset || []).map((item) => `${ctx.asset(item.src)} ${item.width}w`),
+          `${ctx.asset(config.mascot.webp)} ${config.mascot.webpWidth}w`,
+        ].join(', ')}" imagesizes="(min-width: 900px) 380px, 80vw" fetchpriority="high">`
+      : '';
 
   return `<!doctype html>
 <html lang="${lang}" dir="${t.meta.dir}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  ${securityMeta()}
   <title>${pageTitle}</title>
   <meta name="description" content="${description}">
   <meta name="theme-color" content="#0a0a0a">${noindex ? '\n  <meta name="robots" content="noindex, nofollow">' : ''}
@@ -94,12 +103,8 @@ export function layout({ ctx, title, body, scripts = [], noindex = false }) {
   <link rel="apple-touch-icon" href="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?${FONTS[lang]}&display=swap">
-  <link rel="stylesheet" href="${ctx.asset('css/tokens.css')}">
-  <link rel="stylesheet" href="${ctx.asset('css/base.css')}">
-  <link rel="stylesheet" href="${ctx.asset('css/layout.css')}">
-  <link rel="stylesheet" href="${ctx.asset('css/components.css')}">
-  <link rel="stylesheet" href="${ctx.asset('css/pages.css')}">${jsonLd}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?${FONTS[lang]}&display=swap">${preloadMascot}
+  <link rel="stylesheet" href="${ctx.asset('css/site.css')}">${jsonLd}
 </head>
 <body class="page-${page}">
   <a class="skip-link" href="#main">${t.common.skip}</a>

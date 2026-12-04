@@ -11,6 +11,7 @@
  * isArticle. Those values are used as given.
  */
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 
 export const DESC_MAX = 160;
 /** A finished sentence a few characters over the guide length is kept whole. */
@@ -147,7 +148,7 @@ function breadcrumb(ctx, title, canonical) {
   };
 }
 
-/** Organization + WebSite + BreadcrumbList, and Article on posts. No ratings. */
+/** Organization + WebSite + BreadcrumbList, and BlogPosting on posts. No ratings. */
 export function structuredData({ ctx, title, description, canonical, image }) {
   const { config, lang } = ctx;
   const orgId = `${config.siteUrl}/#organization`;
@@ -178,7 +179,7 @@ export function structuredData({ ctx, title, description, canonical, image }) {
   if (isArticlePage(ctx)) {
     const item = articleItem(ctx);
     const article = {
-      '@type': 'Article',
+      '@type': 'BlogPosting',
       '@id': `${canonical}#article`,
       headline: stripTags(title),
       description,
@@ -227,6 +228,45 @@ export function sitemapUrl({ loc, lastmod, alternates }) {
   return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n${links}\n  </url>`;
 }
 
+/**
+ * Meta CSP. GitHub Pages cannot set response headers, so this is what the
+ * browser enforces until a Cloudflare Transform Rule is added.
+ * frame-ancestors and upgrade-insecure-requests are header-only (or would
+ * break http://localhost), so they are not included here.
+ * Inline style attributes (tier bars) need style-src-attr. The 404 page has
+ * one style element, so style-src-elem allows unsafe-inline. Portal pages
+ * have no inline scripts; the language gate passes scriptHash for its redirect.
+ */
+export function contentSecurityPolicy({ scriptHash } = {}) {
+  const scriptSrc = scriptHash ? `script-src 'self' '${scriptHash}'` : "script-src 'self'";
+  return [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    scriptSrc,
+    "style-src 'self' https://fonts.googleapis.com",
+    "style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "style-src-attr 'unsafe-inline'",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data: blob:",
+    "connect-src 'self' https://api.hsforms.com",
+    "frame-src 'self' https://www.linkedin.com https://www.youtube-nocookie.com",
+    "form-action 'self'",
+    "worker-src 'none'",
+    "manifest-src 'self'",
+  ].join('; ');
+}
+
+export function securityMeta({ scriptHash } = {}) {
+  return `<meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy({ scriptHash })}">
+  <meta name="referrer" content="strict-origin-when-cross-origin">`;
+}
+
+/** sha256- hash of an inline script body, for the language-gate CSP. */
+export function scriptCspHash(source) {
+  return `sha256-${createHash('sha256').update(source).digest('base64')}`;
+}
+
 /** Language gate at /. Canonical and hreflang match the English home page. */
 export function rootHtml({ config, languages, description }) {
   const home = (lang) => `${config.siteUrl}/${lang}/index.html`;
@@ -237,20 +277,20 @@ export function rootHtml({ config, languages, description }) {
   const links = languages
     .map((l) => `<a style="color:#ffc400;margin:0 1rem" href="${l.code}/index.html">${escapeHtml(l.label)}</a>`)
     .join('');
-  return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WeGolden MENA</title>
-<meta name="description" content="${escapeAttr(description)}">
-<link rel="canonical" href="${home(config.defaultLanguage)}">
-${alternates}
-<script>
-  (function () {
+  const redirectScript = `(function () {
     var langs = ${JSON.stringify(config.languages)}, pick = '${config.defaultLanguage}';
     try { var saved = localStorage.getItem('wg-lang'); if (langs.indexOf(saved) > -1) pick = saved; else throw 0; }
     catch (e) { var nav = (navigator.language || '').slice(0, 2); if (langs.indexOf(nav) > -1) pick = nav; }
     location.replace(pick + '/index.html');
-  })();
-</script></head>
+  })();`;
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+${securityMeta({ scriptHash: scriptCspHash(redirectScript) })}
+<title>WeGolden MENA</title>
+<meta name="description" content="${escapeAttr(description)}">
+<link rel="canonical" href="${home(config.defaultLanguage)}">
+${alternates}
+<script>${redirectScript}</script></head>
 <body style="background:#0a0a0a;color:#f5f5f5;font-family:system-ui;text-align:center;padding:4rem">
 <p style="max-width:40rem;margin:0 auto 1.5rem;line-height:1.5">${escapeHtml(description)}</p>
 ${links}
@@ -275,6 +315,7 @@ export function notFoundHtml({ languages }) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  ${securityMeta()}
   <title>Page not found — WeGolden MENA</title>
   <meta name="robots" content="noindex, follow">
   <link rel="icon" href="/assets/img/logo/wegolden-mark-yellow.png" type="image/png">
