@@ -51,6 +51,7 @@
 .site-header__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); min-block-size: 72px; }
 
 .brand { display: inline-flex; align-items: center; flex: none; }
+.brand picture { display: inline-flex; align-items: center; }
 .brand img { block-size: 46px; inline-size: auto; }
 @media (max-width: 600px) { .brand img { block-size: 38px; } }
 

@@ -72,6 +72,8 @@
     }
   });
 
+  document.querySelector('[data-partner-print]')?.addEventListener('click', () => window.print());
+
   document.querySelector('[data-partner-logout]').addEventListener('click', () => {
     try { sessionStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ }
     output.innerHTML = '';

@@ -17,7 +17,14 @@ export default {
            <b>${t.intro.videoLabel}</b><small>${t.intro.videoSoon}</small>
          </div>`;
 
-    const heroMascot = mascot(ctx, { cls: 'hero__mascot', alt: t.hero.mascotAlt, width: 380, lazy: false, priority: true });
+    const heroMascot = mascot(ctx, {
+      cls: 'hero__mascot',
+      alt: t.hero.mascotAlt,
+      width: 380,
+      lazy: false,
+      priority: true,
+      sizes: '(min-width: 900px) 380px, 80vw',
+    });
     const heroArt = heroMascot
       ? `<p class="speech">${t.hero.bubble}</p>${heroMascot}`
       : `<img class="hero__mark" src="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}" alt="WeGolden" width="270" height="270" fetchpriority="high">`;
@@ -102,7 +109,7 @@ export default {
     <!-- WHY -->
     <section class="section">
       <div class="container split split--art">
-        ${mascot(ctx, { cls: 'why-mascot', alt: t.hero.mascotAlt, width: 320 }) || `<img class="why-mark" src="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}" alt="" width="220" height="220" loading="lazy" decoding="async">`}
+        ${mascot(ctx, { cls: 'why-mascot', alt: t.hero.mascotAlt, width: 320, sizes: '(min-width: 900px) 300px, 70vw' }) || `<img class="why-mark" src="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}" alt="" width="220" height="220" loading="lazy" decoding="async">`}
         <div>
           ${sectionHead(t.why)}
           <div class="grid grid-2">${t.why.items.map(featureCard).join('')}</div>

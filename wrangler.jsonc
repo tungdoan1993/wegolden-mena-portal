@@ -1,0 +1,15 @@
+{
+  // Workers Builds check for this static site. GitHub Pages remains the
+  // production host (.github/workflows/deploy.yml). Do not add routes or a
+  // custom domain: that would take wegoldenpartners.com off GitHub Pages.
+  // Assets stay at the top level. `previews` may be empty; `npx wrangler preview`
+  // refuses to run without the block. https://developers.cloudflare.com/workers/previews/configuration/
+  "name": "wegolden-mena-portal",
+  "compatibility_date": "2026-12-04",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "none",
+    "not_found_handling": "404-page"
+  },
+  "previews": {}
+}

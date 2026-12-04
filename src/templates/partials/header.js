@@ -3,10 +3,15 @@ import { icon } from '../components.js';
 const NAV = ['index', 'guides', 'blog', 'promotions', 'partners', 'about', 'activities'];
 
 export function brand(ctx, { lazy = false } = {}) {
-  const extra = lazy ? ' loading="lazy" decoding="async"' : '';
+  const extra = lazy ? ' loading="lazy" decoding="async"' : ' decoding="async"';
+  const png = ctx.asset('img/logo/wegolden-mena-logo-white.png');
+  const webp = ctx.asset('img/logo/wegolden-mena-logo-white.webp');
   return `
     <a class="brand" href="${ctx.href('index')}" aria-label="WeGolden MENA">
-      <img src="${ctx.asset('img/logo/wegolden-mena-logo-white.png')}" alt="WeGolden MENA" width="660" height="288"${extra}>
+      <picture>
+        <source srcset="${webp} 400w" sizes="(max-width: 600px) 105px, 160px" type="image/webp">
+        <img src="${png}" alt="WeGolden MENA" width="660" height="288"${extra}>
+      </picture>
     </a>`;
 }
 
@@ -53,7 +58,7 @@ export function header(ctx) {
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-nav-toggle>
         ${icon('menu')}<span class="sr-only">${t.common.menu}</span>
       </button>
-      <nav class="main-nav" id="main-nav" data-nav>
+      <nav class="main-nav" id="main-nav" data-nav aria-label="${t.common.menu}">
         <ul>
           ${NAV.map(
             (p) => `<li><a href="${ctx.href(p)}"${p === page || (p === 'blog' && (ctx.isArticle || ctx.t.blog.items.some((i) => i.slug === page))) ? ' aria-current="page"' : ''}>${t.nav[p]}</a></li>`,

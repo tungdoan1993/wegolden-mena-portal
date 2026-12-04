@@ -383,6 +383,10 @@ test('draft fixture renders English and Arabic, with per-article meta and no Far
   assert.doesNotMatch(en, /hreflang="fa"/);
   assert.match(en, /hreflang="x-default" href="https:\/\/wegoldenpartners.com\/en\/how-to-read-a-spread.html"/);
   assert.match(en, /rel="canonical" href="https:\/\/wegoldenpartners.com\/en\/how-to-read-a-spread.html"/);
+  assert.match(en, /"@type":"BlogPosting"/);
+  assert.doesNotMatch(en, /"@type":"Article"/);
+  assert.match(en, /http-equiv="Content-Security-Policy"/);
+  assert.match(en, /name="referrer" content="strict-origin-when-cross-origin"/);
   assert.match(en, /class="article-hero"/);
   assert.match(en, /width="960" height="540"/);
   assert.match(en, /loading="lazy"/);

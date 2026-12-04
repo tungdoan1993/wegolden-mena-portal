@@ -106,6 +106,11 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
 
   rmSync(dist, { recursive: true, force: true });
   cpSync(join(root, 'public'), dist, { recursive: true });
+  const cssDir = join(dist, 'assets/css');
+  const cssBundle = ['tokens.css', 'base.css', 'layout.css', 'components.css', 'pages.css']
+    .map((file) => readFileSync(join(cssDir, file), 'utf8'))
+    .join('\n');
+  writeFileSync(join(cssDir, 'site.css'), cssBundle);
   for (const article of articles) {
     if (article.imagesDir) cpSync(article.imagesDir, join(dist, 'blog', article.slug), { recursive: true });
   }
