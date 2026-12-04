@@ -23,7 +23,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 h1, h2, h3, h4 { line-height: 1.2; font-weight: 700; }
 h1, h2 { font-family: var(--font-display); }
-h1 em, h2 em { font-style: normal; color: var(--yellow-300); }
+h1 em, h2 em { font-style: normal; color: inherit; }
 h3 { font-size: var(--fs-lg); }
 
 :focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--radius-sm); }

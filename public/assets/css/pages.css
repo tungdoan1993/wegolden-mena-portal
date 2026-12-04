@@ -17,7 +17,7 @@
 .hero .lead { max-inline-size: 600px; margin-block-end: var(--space-8); }
 
 .hero__art { position: relative; display: grid; place-items: center; min-block-size: 360px; }
-.hero__glow { position: absolute; inline-size: 78%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(255 210 51 / 0.35), rgb(255 196 0 / 0.05) 65%, transparent 70%); }
+.hero__glow { position: absolute; inline-size: 42%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(255 210 51 / 0.12), transparent 58%); }
 /* One layout box. display:contents made <source> and <img> separate grid items and wrapped .split--art. */
 .mascot-frame { display: grid; place-items: center; margin: 0; }
 .mascot-frame > source { display: none; }
@@ -29,10 +29,6 @@
   padding: 8px 16px; border-radius: 18px 18px 18px 4px; box-shadow: var(--shadow);
 }
 [dir='rtl'] .speech { border-radius: 18px 18px 4px 18px; }
-.coin { position: absolute; border-radius: 50%; background: linear-gradient(135deg, #ffd233, var(--yellow-700)); box-shadow: inset 0 0 0 3px rgb(92 70 11 / 0.35); animation: float 5s ease-in-out infinite; }
-.coin--1 { inline-size: 34px; block-size: 34px; inset-block-start: 20%; inset-inline-end: 6%; }
-.coin--2 { inline-size: 22px; block-size: 22px; inset-block-end: 18%; inset-inline-start: 8%; animation-delay: -2s; }
-.coin--3 { inline-size: 14px; block-size: 14px; inset-block-start: 48%; inset-inline-end: 0; animation-delay: -3.5s; }
 .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--pattern-dark); opacity: 0.5;
   mask-image: linear-gradient(180deg, #000, transparent 85%); -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%); }
 .hero__mark { position: relative; inline-size: min(240px, 60%); border-radius: 22%; box-shadow: var(--shadow); animation: float 6s ease-in-out infinite; }

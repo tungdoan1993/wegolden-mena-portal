@@ -37,9 +37,6 @@ export default {
         </div>
         <div class="hero__art">
           <div class="hero__glow" aria-hidden="true"></div>
-          <span class="coin coin--1" aria-hidden="true"></span>
-          <span class="coin coin--2" aria-hidden="true"></span>
-          <span class="coin coin--3" aria-hidden="true"></span>
           ${heroArt}
         </div>
       </div>

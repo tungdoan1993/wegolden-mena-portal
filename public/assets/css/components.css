@@ -27,7 +27,7 @@
 /* ---------- Section heads ---------- */
 .section-head { margin-block-end: var(--space-8); max-inline-size: 720px; }
 .section-head--center { margin-inline: auto; text-align: center; }
-.eyebrow { color: var(--yellow-500); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; margin-block-end: var(--space-2); }
+.eyebrow { color: var(--yellow-500); font-size: var(--fs-xs); font-weight: 700; letter-spacing: normal; margin-block-end: var(--space-2); }
 :lang(ar) .eyebrow, :lang(fa) .eyebrow { letter-spacing: 0; font-size: var(--fs-sm); }
 .section-title { font-size: var(--fs-xl); }
 .section-sub { color: var(--text-muted); margin-block-start: var(--space-3); font-size: var(--fs-lg); }
