@@ -67,7 +67,7 @@ test('popup is omitted on Partner Area and 404, and kept on public pages', () =>
     assert.match(html, /data-promo-end="2027-03-04"/);
     assert.match(html, /data-promo-tz="Asia\/Dubai"/);
     assert.match(html, /href="https:\/\/my\.wegolden\.com" target="_blank" rel="noopener"/);
-    assert.match(html, /href="promotions\.html"/);
+    assert.match(html, /href="promotions\.html#usdt-cash-rebate"/);
     assert.match(html, /MT5-ECN/);
     assert.match(html, /MT5-Standard/);
     assert.match(html, /200 USDT/);
@@ -80,6 +80,91 @@ test('popup is omitted on Partner Area and 404, and kept on public pages', () =>
   assert.match(renderPromoPopup(ctxFor('en', 'index')), /Cash Rebate on/);
   assert.match(renderPromoPopup(ctxFor('ar', 'index')), /استرداد نقدي بنسبة/);
   assert.match(renderPromoPopup(ctxFor('fa', 'index')), /بازگشت نقدی/);
+});
+
+test('popup copy matches the approved cash-rebate wording', () => {
+  const en = dictionary('en');
+  const ar = dictionary('ar');
+  const fa = dictionary('fa');
+  assert.equal(
+    en.promoPopup.body,
+    'Get a 1% cash rebate on your net USDT deposits, 4 Dec 2026 – 4 Mar 2027. Paid as withdrawable cash to your balance within 5 business days.',
+  );
+  assert.equal(
+    ar.promoPopup.body,
+    'احصل على استرداد نقدي بنسبة 1% على صافي إيداعات USDT، من 4 ديسمبر 2026 إلى 4 مارس 2027. يُضاف إلى رصيدك كمبلغ نقدي قابل للسحب خلال 5 أيام عمل.',
+  );
+  assert.equal(ar.promoPopup.bullets[5], 'يمكن الجمع بينه وبين بونص الإيداع');
+  assert.equal(fa.promoPopup.bullets[3], '20 معامله بسته‌شده ظرف 30 روز، و هر معامله حداقل 120 ثانیه باز مانده باشد');
+  assert.equal(fa.promoPopup.bullets[4], 'صندوق ماهانه به مبلغ USD 10,000، به ترتیب اولویت درخواست');
+  assert.equal(ar.pages.promotions.bonusTitle, 'مكافأة 20% القابلة للتداول');
+  assert.equal(ar.promos.items.goldflash.body.includes('مكافأة نقدية'), true);
+});
+
+function sectionById(html, id) {
+  const start = html.indexOf(`id="${id}"`);
+  assert.notEqual(start, -1, id);
+  const open = html.lastIndexOf('<section', start);
+  const end = html.indexOf('</section>', start);
+  return html.slice(open, end + '</section>'.length);
+}
+
+function visible(html) {
+  return html.replace(/<[^>]+>/g, '');
+}
+
+test('promotions page states the USDT cash rebate terms in each language', async () => {
+  const out = mkdtempSync(join(tmpdir(), 'wg-rebate-terms-'));
+  try {
+    await build({ out, root: ROOT, now: DURING });
+    const en = sectionById(readFileSync(join(out, 'en/promotions.html'), 'utf8'), 'usdt-cash-rebate');
+    const arPage = readFileSync(join(out, 'ar/promotions.html'), 'utf8');
+    const faPage = readFileSync(join(out, 'fa/promotions.html'), 'utf8');
+    const ar = sectionById(arPage, 'usdt-cash-rebate');
+    const fa = sectionById(faPage, 'usdt-cash-rebate');
+    const enText = visible(en);
+    const arText = visible(ar);
+    const faText = visible(fa);
+    const cta = /href="https:\/\/my\.wegolden\.com" target="_blank" rel="noopener"/;
+
+    assert.match(enText, /1% Cash Rebate on USDT deposits/);
+    assert.match(enText, /cash, not a bonus/);
+    assert.match(enText, /5,000 USDT/);
+    assert.match(enText, /USD 30/);
+    assert.match(enText, /1:1000/);
+    assert.match(enText, /before you deposit/);
+    assert.match(enText, /120 seconds/);
+    assert.match(enText, /reserved in order of deposit/);
+    assert.match(enText, /without further conditions/);
+    assert.match(enText, /20% bonus/);
+    assert.match(enText, /copy trading/);
+    assert.match(en, cta);
+    assert.match(readFileSync(join(out, 'en/promotions.html'), 'utf8'), /Trading forex and CFDs on margin carries a high level of risk/);
+
+    assert.match(arPage, /<html lang="ar" dir="rtl">/);
+    assert.match(arText, /استرداد نقدي بنسبة/);
+    assert.match(arText, /وليس بونص/);
+    assert.match(arText, /بونص 20%/);
+    assert.equal(arText.includes('مكافأة'), false);
+    assert.match(ar, cta);
+    assert.match(arPage, /مكافأة 20% القابلة للتداول/);
+    assert.match(arPage, /تحذير من المخاطر/);
+
+    assert.match(faPage, /<html lang="fa" dir="rtl">/);
+    assert.match(faText, /بازگشت نقدی/);
+    assert.match(faText, /نه بونوس/);
+    assert.match(faText, /باز مانده باشند/);
+    assert.match(faText, /به ترتیب واریز/);
+    assert.match(fa, cta);
+    assert.match(faPage, /هشدار ریسک/);
+
+    for (const lang of ['en', 'ar', 'fa']) {
+      const home = readFileSync(join(out, lang, 'index.html'), 'utf8');
+      assert.match(home, /class="promo-popup__terms"><a href="promotions\.html#usdt-cash-rebate"/);
+    }
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
 });
 
 test('Latin tokens stay isolated and markup is escaped', () => {
