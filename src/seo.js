@@ -236,6 +236,8 @@ export function sitemapUrl({ loc, lastmod, alternates }) {
  * Inline style attributes (tier bars) need style-src-attr. The 404 page has
  * one style element, so style-src-elem allows unsafe-inline. Portal pages
  * have no inline scripts; the language gate passes scriptHash for its redirect.
+ * The promo popup is assets/js/promo-popup.js on script-src 'self'. Keep it
+ * external: this policy has no 'unsafe-inline' for scripts or event handlers.
  * Cloudflare Web Analytics injects beacon.min.js from static.cloudflareinsights.com;
  * that beacon posts to cloudflareinsights.com.
  */

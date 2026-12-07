@@ -1,0 +1,112 @@
+/* Site-wide promo popup. Fixed overlay: it does not take space in the page flow.
+   Type follows the page (Poppins on English, Cairo on Arabic, Vazirmatn on Farsi). */
+.promo-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  align-items: end;
+  justify-items: stretch;
+  background: rgb(5 5 5 / 0.72);
+  padding: 0;
+}
+.promo-popup__dialog {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  max-block-size: min(640px, calc(100% - 48px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--ink-800);
+  color: var(--text);
+  border: 1px solid var(--ink-600);
+  border-block-start: 4px solid var(--yellow-500);
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.promo-popup__dialog:focus { outline: none; }
+.promo-popup__dialog:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.promo-popup__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.promo-popup__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 1rem + 1.1vw, 1.55rem);
+  line-height: 1.25;
+  min-inline-size: 0;
+  padding-block-start: 6px;
+}
+.promo-popup__close {
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--ink-600);
+  background: var(--ink-900);
+  color: var(--text);
+  cursor: pointer;
+}
+.promo-popup__close .icon { inline-size: 22px; block-size: 22px; }
+.promo-popup__close:hover { border-color: var(--yellow-500); color: var(--yellow-300); }
+.promo-popup__body { color: var(--text); font-size: 0.98rem; }
+.promo-popup__points { margin: 0; }
+.promo-popup__points li { font-size: 0.9rem; }
+.promo-popup__cta {
+  white-space: normal;
+  text-align: center;
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding-block: 12px;
+  padding-inline: 16px;
+}
+.promo-popup__terms { margin: 0; font-size: var(--fs-sm); }
+.promo-popup__terms a {
+  color: var(--yellow-300);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+.promo-popup__risk {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  border-block-start: 1px solid var(--ink-600);
+  padding-block-start: 10px;
+}
+@media (min-width: 720px) {
+  .promo-popup { align-items: center; justify-items: center; padding: 24px; }
+  .promo-popup__dialog {
+    inline-size: min(560px, 100%);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px 18px;
+    gap: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .promo-popup { animation: promo-popup-fade 160ms ease; }
+  .promo-popup__dialog { animation: promo-popup-in 200ms ease; }
+}
+@keyframes promo-popup-fade {
+  from { background-color: rgb(5 5 5 / 0); }
+  to { background-color: rgb(5 5 5 / 0.72); }
+}
+@keyframes promo-popup-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}

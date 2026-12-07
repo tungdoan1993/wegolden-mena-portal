@@ -8,7 +8,7 @@
     "build": "node build.js",
     "postinstall": "node tools/workers-ci-build.mjs",
     "serve": "node build.js && npx --yes serve dist",
-    "test": "node --test tools/blog-content.test.mjs tools/winners-content.test.mjs tools/markets.test.mjs",
+    "test": "node --test tools/blog-content.test.mjs tools/winners-content.test.mjs tools/markets.test.mjs tools/promo-popup.test.mjs",
     "check": "node tools/site-check.mjs",
     "check:local": "node build.js && node tools/site-check.mjs --base http://localhost:8765"
   },
