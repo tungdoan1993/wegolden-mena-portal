@@ -385,7 +385,11 @@ test('draft fixture renders English and Arabic, with per-article meta and no Far
   assert.match(en, /rel="canonical" href="https:\/\/wegoldenpartners.com\/en\/how-to-read-a-spread.html"/);
   assert.match(en, /"@type":"BlogPosting"/);
   assert.doesNotMatch(en, /"@type":"Article"/);
-  assert.match(en, /http-equiv="Content-Security-Policy"/);
+  assert.ok(
+    en.includes(
+      `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.hsforms.com https://cloudflareinsights.com; frame-src 'self' https://www.linkedin.com https://www.youtube-nocookie.com; form-action 'self'; worker-src 'none'; manifest-src 'self'">`,
+    ),
+  );
   assert.match(en, /name="referrer" content="strict-origin-when-cross-origin"/);
   assert.match(en, /class="article-hero"/);
   assert.match(en, /width="960" height="540"/);
