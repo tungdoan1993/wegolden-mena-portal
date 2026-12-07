@@ -20,8 +20,8 @@ function rebateSection(ctx, p) {
 function partitionPromos(ctx, p) {
   const copyFor = {
     goldflash: { title: p.goldTitle, lead: p.goldLead, points: p.goldPoints, termsLabel: p.genericTermsCta },
-    bonus: { title: p.bonusTitle, lead: p.bonusLead, points: p.bonusPoints, termsLabel: p.bonusTermsCta },
-    bonus100: { title: p.bonus100Title, lead: p.bonus100Lead, points: p.bonus100Points },
+    bonus: { title: p.bonusTitle, lead: p.bonusLead, points: p.bonusPoints, termsLabel: p.bonusTermsCta, eligibility: true },
+    bonus100: { title: p.bonus100Title, lead: p.bonus100Lead, points: p.bonus100Points, termsLabel: p.bonus100TermsCta, eligibility: true },
   };
   const cards = [];
   const extras = [];
@@ -73,6 +73,7 @@ export default {
             <p>${x.lead}</p>
             ${noteList(x.points)}
             ${ctx.config.promoTerms[x.id] ? button(x.termsLabel || p.termsCta, ctx.config.promoTerms[x.id], 'link', { arrow: true, external: true }) : ''}
+            ${x.eligibility ? `<p class="footnote">${p.eligibility}</p>` : ''}
           </article>`,
             )
             .join('')}${extraPromoCards(extras)}

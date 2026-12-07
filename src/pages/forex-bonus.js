@@ -77,7 +77,9 @@ export default {
           ${sectionHead({ title: a.adviceTitle })}
           <p class="body-text">${a.adviceBody}</p>
           <p class="body-text">${a.advicePartners}</p>
+          <p class="footnote">${ctx.t.pages.promotions.eligibility}</p>
           ${button(ctx.t.pages.promotions.bonusTermsCta, ctx.config.promoTerms.bonus, 'link', { arrow: true, external: true })}
+          ${button(ctx.t.pages.promotions.bonus100TermsCta, ctx.config.promoTerms.bonus100, 'link', { arrow: true, external: true })}
         </div>
       </section>
 
