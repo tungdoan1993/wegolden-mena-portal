@@ -114,7 +114,7 @@ Say you accept to lose 1% of the account, 10 USD, on a trade, and your analysis 
 
 Leverage played no part in choosing the size. It only decided whether the platform would allow it. That is the habit worth building: **risk amount, then stop distance, then lot size, and only then check the margin.**
 
-The same logic explains why a bonus credit that inflates equity can mislead you about how much room you really have (see [forex bonus explained](/en/forex-bonus-explained.html)).
+The same logic explains why a bonus credit can be mistaken for money you own. It boosts margin, it cannot be used to cover losses or drawdown, and you should judge your room from your own funds (see [forex bonus explained](/en/forex-bonus-explained.html)).
 
 ## What regulators have said
 

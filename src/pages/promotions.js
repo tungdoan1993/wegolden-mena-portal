@@ -19,8 +19,9 @@ function rebateSection(ctx, p) {
 
 function partitionPromos(ctx, p) {
   const copyFor = {
-    goldflash: { title: p.goldTitle, lead: p.goldLead, points: p.goldPoints },
-    bonus: { title: p.bonusTitle, lead: p.bonusLead, points: p.bonusPoints },
+    goldflash: { title: p.goldTitle, lead: p.goldLead, points: p.goldPoints, termsLabel: p.genericTermsCta },
+    bonus: { title: p.bonusTitle, lead: p.bonusLead, points: p.bonusPoints, termsLabel: p.bonusTermsCta },
+    bonus100: { title: p.bonus100Title, lead: p.bonus100Lead, points: p.bonus100Points },
   };
   const cards = [];
   const extras = [];
@@ -71,7 +72,7 @@ export default {
             <h2>${x.title}</h2>
             <p>${x.lead}</p>
             ${noteList(x.points)}
-            ${button(p.termsCta, ctx.config.promoTerms[x.id], 'link', { arrow: true, external: true })}
+            ${ctx.config.promoTerms[x.id] ? button(x.termsLabel || p.termsCta, ctx.config.promoTerms[x.id], 'link', { arrow: true, external: true }) : ''}
           </article>`,
             )
             .join('')}${extraPromoCards(extras)}
@@ -87,7 +88,7 @@ ${showSwap ? `
         <div>
           ${sectionHead({ title: p.swapTitle, sub: p.swapLead })}
           ${noteList(p.swapNotes)}
-          ${button(p.termsCta, ctx.config.promoTerms.freeswap, 'link', { arrow: true, external: true })}
+          ${button(p.genericTermsCta || p.termsCta, ctx.config.promoTerms.freeswap, 'link', { arrow: true, external: true })}
         </div>
         ${dataTable(p.swapCols, p.swapRows, { highlightLast: true, label: p.swapTitle })}
       </div>

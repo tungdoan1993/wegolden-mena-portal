@@ -12,9 +12,9 @@ const ROOT = join(import.meta.dirname, '..');
 const DUBAI_29 = new Date('2026-11-29T10:00:00+04:00');
 
 const SENTENCE = {
-  en: '2026 promotions: $300 GoldFlash bonus · up to 20% deposit bonus · swap-free trading.',
-  ar: 'عروض 2026: مكافأة GoldFlash بقيمة 300$ · مكافأة إيداع حتى 20% · تداول بدون تبييت.',
-  fa: 'پروموشن‌های ۲۰۲۶: بونوس ۳۰۰ دلاری GoldFlash · بونوس واریز تا ۲۰٪ · معامله بدون سواپ.',
+  en: '2026 promotions: $300 GoldFlash bonus · 20% non-tradable margin bonus · 100% non-tradable margin bonus · swap-free trading.',
+  ar: 'عروض 2026: بونص GoldFlash بقيمة 300$ · بونص إيداع حتى 20% · بونص هامش 100% غير قابل للتداول · تداول بدون تبييت.',
+  fa: 'پروموشن‌های ۲۰۲۶: بونوس ۳۰۰ دلاری GoldFlash · بونوس مارجین ۲۰٪ غیرقابل معامله · بونوس مارجین ۱۰۰٪ غیرقابل معامله · معامله بدون سواپ.',
 };
 
 function readJson(path) {
@@ -107,26 +107,27 @@ test('Dubai midnight, not UTC midnight, opens and closes the campaign dates', ()
   const en = dictionary('en');
   const ids = (now) => resolvePromos(global, { market: 'global', t: en, now }).map((item) => item.id);
   assert.deepEqual(ids(new Date('2025-12-31T19:30:00Z')), []);
-  assert.deepEqual(ids(new Date('2025-12-31T20:30:00Z')), ['goldflash', 'bonus', 'freeswap']);
-  assert.deepEqual(ids(new Date('2026-12-31T19:30:00Z')), ['goldflash', 'bonus', 'freeswap']);
+  assert.deepEqual(ids(new Date('2025-12-31T20:30:00Z')), ['goldflash', 'bonus', 'bonus100', 'freeswap']);
+  assert.deepEqual(ids(new Date('2026-12-31T19:30:00Z')), ['goldflash', 'bonus', 'bonus100', 'freeswap']);
   assert.deepEqual(ids(new Date('2026-12-31T20:30:00Z')), []);
 });
 
-test('the three live promos keep the current topbar sentence on every edition', () => {
+test('the live promos keep the current topbar sentence on every edition', () => {
   const markets = loadMarkets({ root: ROOT, drafts: false });
   assert.deepEqual(
     markets.global.promotions.map((item) => item.id),
-    ['goldflash', 'bonus', 'freeswap'],
+    ['goldflash', 'bonus', 'bonus100', 'freeswap'],
   );
-  assert.deepEqual(markets.ir.promotions.map((item) => item.id), ['goldflash', 'bonus', 'freeswap']);
+  assert.deepEqual(markets.ir.promotions.map((item) => item.id), ['goldflash', 'bonus', 'bonus100', 'freeswap']);
   for (const lang of ['en', 'ar', 'fa']) {
     const market = lang === 'fa' ? 'ir' : 'global';
     const t = dictionary(lang);
     const promos = resolvePromos(markets[market], { market, t, now: DUBAI_29 });
-    assert.deepEqual(promos.map((item) => item.id), ['goldflash', 'bonus', 'freeswap']);
+    assert.deepEqual(promos.map((item) => item.id), ['goldflash', 'bonus', 'bonus100', 'freeswap']);
     assert.equal(promos[0].icon, 'trophy');
     assert.equal(promos[1].value, t.promos.items.bonus.value);
-    assert.equal(promos[2].title, t.promos.items.freeswap.title);
+    assert.equal(promos[2].value, t.promos.items.bonus100.value);
+    assert.equal(promos[3].title, t.promos.items.freeswap.title);
     assert.equal(topbarSentence(promos, t), SENTENCE[lang]);
   }
 });
@@ -182,10 +183,12 @@ test('production build keeps /fa/, the live promos, and omits draft fixtures', a
     assert.match(home, new RegExp(SENTENCE[lang].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     assert.match(home, /href="promotions.html#goldflash"/);
     assert.match(home, /href="promotions.html#bonus"/);
+    assert.match(home, /href="promotions.html#bonus100"/);
     assert.match(home, /href="promotions.html#freeswap"/);
     assert.doesNotMatch(home, /WG-FIXTURE/);
     assert.match(promos, /id="goldflash"/);
     assert.match(promos, /id="bonus"/);
+    assert.match(promos, /id="bonus100"/);
     assert.match(promos, /id="freeswap"/);
     assert.match(promos, new RegExp(SENTENCE[lang].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     assert.doesNotMatch(partner, /section--promos/);

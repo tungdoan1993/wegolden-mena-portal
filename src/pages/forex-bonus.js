@@ -4,7 +4,7 @@ import { articleBar } from '../templates/blog.js';
 /**
  * Blog article: "What matters most when looking at a Forex bonus" — /{lang}/forex-bonus.html
  * Copy: i18n → pages["forex-bonus"]; card on the blog index: i18n → blog.items (slug "forex-bonus").
- * General education only — no WeGolden-specific bonus terms.
+ * General education. The 20% terms link uses the official URL and the label "20% Bonus terms".
  */
 export default {
   title: (t) => t.pages['forex-bonus'].title,
@@ -22,7 +22,7 @@ export default {
         </div>
       </section>
 
-      <section class="section section--alt" id="tradable">
+      <section class="section section--alt" id="margin-bonus">
         <div class="container narrow">
           ${sectionHead({ title: a.check1Title })}
           ${noteList(a.check1Points)}
@@ -77,6 +77,7 @@ export default {
           ${sectionHead({ title: a.adviceTitle })}
           <p class="body-text">${a.adviceBody}</p>
           <p class="body-text">${a.advicePartners}</p>
+          ${button(ctx.t.pages.promotions.bonusTermsCta, ctx.config.promoTerms.bonus, 'link', { arrow: true, external: true })}
         </div>
       </section>
 
