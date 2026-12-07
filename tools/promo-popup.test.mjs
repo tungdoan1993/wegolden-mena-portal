@@ -156,7 +156,14 @@ test('promotions page states the USDT cash rebate terms in each language', async
     const enPage = readFileSync(join(out, 'en/promotions.html'), 'utf8');
     const enVisible = visible(enPage);
     assert.match(enPage, /href="https:\/\/wegolden\.com\/20-tradable-bonus\/"/);
+    assert.match(enPage, /href="https:\/\/wegolden\.com\/bonus100\/" target="_blank" rel="noopener"/);
     assert.match(enVisible, /20% Bonus terms/);
+    assert.match(enVisible, /100% Bonus terms/);
+    assert.match(enVisible, /Eligibility varies by country\./);
+    assert.match(arPage, /شروط بونص 100%/);
+    assert.match(arPage, /تختلف الأهلية حسب الدولة\./);
+    assert.match(faPage, /شرایط بونوس ۱۰۰٪/);
+    assert.match(faPage, /شرایط واجد بودن بسته به کشور متفاوت است\./);
     assert.match(enVisible, /cannot be used to cover losses or drawdown/);
     assert.match(enVisible, /not free cash/);
     assert.match(enVisible, /not a cash gift/);

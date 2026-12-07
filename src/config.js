@@ -48,6 +48,7 @@ export const config = {
     goldflash: 'https://wegolden.com/goldflash',
     // Official 20% T&C page. Do not change this URL. The visible label is i18n bonusTermsCta ("20% Bonus terms") and must not say Tradable.
     bonus: 'https://wegolden.com/20-tradable-bonus/',
+    bonus100: 'https://wegolden.com/bonus100/',
     freeswap: 'https://wegolden.com/freeswap/',
   },
 

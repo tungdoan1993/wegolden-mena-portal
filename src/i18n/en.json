@@ -543,7 +543,9 @@
         "The bonus is cancelled when your own funds reach zero.",
         "The bonus can be converted to withdrawable balance after the trading conditions in the official T&C are met."
       ],
+      "eligibility": "Eligibility varies by country.",
       "bonusTermsCta": "20% Bonus terms",
+      "bonus100TermsCta": "100% Bonus terms",
       "genericTermsCta": "Read the full terms on wegolden.com",
       "termsCta": "20% Bonus terms",
       "rebateTitle": "1% Cash Rebate on USDT deposits",
