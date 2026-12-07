@@ -1,6 +1,7 @@
 import { header } from './partials/header.js';
 import { footer } from './partials/footer.js';
 import { promoStrip } from './components.js';
+import { renderPromoPopup } from './promo-popup.js';
 import {
   OG_LOCALE,
   coverAlt,
@@ -65,6 +66,7 @@ export function layout({ ctx, title, body, scripts = [], noindex = false }) {
   const articleTagMeta = isArticle && Array.isArray(ctx.articleTags)
     ? ctx.articleTags.map((tag) => `\n  <meta property="article:tag" content="${escapeAttr(tag)}">`).join('')
     : '';
+  const popup = renderPromoPopup(ctx);
   const jsonLd = noindex
     ? ''
     : jsonLdScript(structuredData({ ctx, title: plainTitle, description: rawDescription, canonical, image: ogImage }));
@@ -114,7 +116,8 @@ ${body}
 ${NO_PROMO_STRIP.includes(page) ? '' : promoStrip(ctx)}
   </main>
   ${footer(ctx)}
-  <script src="${ctx.asset('js/main.js')}" defer></script>${scripts.map((s) => `\n  <script src="${ctx.asset(s)}" defer></script>`).join('')}
+  ${popup}
+  <script src="${ctx.asset('js/main.js')}" defer></script>${popup ? `\n  <script src="${ctx.asset('js/promo-popup.js')}" defer></script>` : ''}${scripts.map((s) => `\n  <script src="${ctx.asset(s)}" defer></script>`).join('')}
 </body>
 </html>
 `;

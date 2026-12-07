@@ -3,6 +3,7 @@
  *   src/i18n/*.json    → copy per language
  *   src/markets/       → market config. config.editions maps a language to a market.
  *   src/pages/*.js     → page templates (one file per page)
+ *   src/promo-popup.js → site-wide promo popup window (Asia/Dubai)
  *   src/templates/     → layout, partials, components
  *   content/blog/      → Markdown articles, one folder per slug, optional per language
  *   content/winners/   → approved monthly IB winner lists (YYYY-MM.json)
@@ -107,7 +108,7 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
   rmSync(dist, { recursive: true, force: true });
   cpSync(join(root, 'public'), dist, { recursive: true });
   const cssDir = join(dist, 'assets/css');
-  const cssBundle = ['tokens.css', 'base.css', 'layout.css', 'components.css', 'pages.css']
+  const cssBundle = ['tokens.css', 'base.css', 'layout.css', 'components.css', 'pages.css', 'promo-popup.css']
     .map((file) => readFileSync(join(cssDir, file), 'utf8'))
     .join('\n');
   writeFileSync(join(cssDir, 'site.css'), cssBundle);
@@ -143,6 +144,7 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
         altLang: (l) => `../${l}/${page}.html`,
         ...(blogItems ? { blogItems } : {}),
         winners: edition.winners,
+        now,
       };
       const html = layout({ ctx, title: tpl.title(t), body: tpl.render(ctx), scripts: tpl.scripts, noindex: tpl.noindex });
       writeFileSync(join(dist, lang, `${page}.html`), html);
@@ -175,6 +177,7 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
         asset: (p) => `../assets/${p}`,
         altLang: (l) => `../${l}/${article.slug}.html`,
         winners: edition.winners,
+        now,
         blogItems: blogItems ?? [...t.blog.items],
         isArticle: true,
         documentTitle: escapeHtml(doc.metaTitle ?? articleDocumentTitle(doc.title)),
