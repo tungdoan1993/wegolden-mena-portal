@@ -17,9 +17,10 @@ function escapeReg(value) {
 }
 
 /** Escape copy, then isolate Latin product names so RTL lines keep them in order. */
-export function formatPromoText(value) {
+export function formatPromoText(value, extraTokens = []) {
   const html = escapeHtml(value);
-  const pattern = new RegExp(`${LTR_TOKENS.map(escapeReg).join('|')}|\\bIB\\b`, 'g');
+  const tokens = [...extraTokens].sort((a, b) => b.length - a.length).concat(LTR_TOKENS);
+  const pattern = new RegExp(`${tokens.map(escapeReg).join('|')}|\\bIB\\b`, 'g');
   return html.replace(pattern, (token) => `<bdi dir="ltr">${token}</bdi>`);
 }
 
@@ -59,7 +60,7 @@ export function renderPromoPopup(ctx, promo = promoPopup) {
       <p class="promo-popup__body">${formatPromoText(copy.body)}</p>
       <ul class="note-list promo-popup__points">${points}</ul>
       <a class="btn btn-primary promo-popup__cta" data-promo-cta href="${escapeAttr(promo.ctaUrl)}" target="_blank" rel="noopener">${formatPromoText(copy.cta)}</a>
-      <p class="promo-popup__terms"><a href="${escapeAttr(ctx.href('promotions'))}">${formatPromoText(copy.terms)}</a></p>
+      <p class="promo-popup__terms"><a href="${escapeAttr(`${ctx.href('promotions')}#usdt-cash-rebate`)}">${formatPromoText(copy.terms)}</a></p>
       <p class="promo-popup__risk">${escapeHtml(risk)}</p>
     </div>
   </div>`;

@@ -1,5 +1,21 @@
 import { pageHero, sectionHead, dataTable, noteList, icon, button } from '../templates/components.js';
+import { formatPromoText } from '../templates/promo-popup.js';
 import { renderWinners } from '../winners/render.js';
+
+/** Longer than the popup token list so amounts and leverage stay in order in Arabic and Farsi. */
+const REBATE_TOKENS = ['5,000 USDT', '2,000', 'USD 30', '1:1000', '20%', '120'];
+
+function rebateSection(ctx, p) {
+  const text = (value) => formatPromoText(value, REBATE_TOKENS);
+  return `
+    <section class="section" id="usdt-cash-rebate">
+      <div class="container">
+        ${sectionHead({ title: text(p.rebateTitle), sub: text(p.rebateLead) })}
+        ${noteList(p.rebatePoints.map(text))}
+        ${button(text(p.rebateCta), ctx.config.links.clientArea, 'link', { arrow: true, external: true })}
+      </div>
+    </section>`;
+}
 
 function partitionPromos(ctx, p) {
   const copyFor = {
@@ -63,6 +79,8 @@ export default {
         <p class="footnote">${ctx.t.promos.note}</p>
       </div>
     </section>
+
+    ${rebateSection(ctx, p)}
 ${showSwap ? `
     <section class="section section--alt" id="freeswap">
       <div class="container split">

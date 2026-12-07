@@ -531,7 +531,22 @@
         "Bonus funds become withdrawable after meeting the trading requirements in the full terms.",
         "Use the bonus within 3 months of crediting."
       ],
-      "termsCta": "Read the full terms on wegolden.com"
+      "termsCta": "Read the full terms on wegolden.com",
+      "rebateTitle": "1% Cash Rebate on USDT deposits",
+      "rebateLead": "1% cash rebate (cash, not a bonus) on net USDT deposits, 4 Dec 2026 – 4 Mar 2027.",
+      "rebatePoints": [
+        "The rebate is 1% of the USDT net deposit (deposits minus withdrawals in the period). Example: deposit 5,000 USDT, withdraw 2,000, and the rebate is USD 30.",
+        "Minimum deposit 200 USDT. Eligible accounts: MT5-ECN and MT5-Standard, with leverage up to 1:1000.",
+        "The account must be fully verified, and the offer is for permitted countries only. Opt in on my.wegolden.com before you deposit.",
+        "Trading requirement: at least 20 closed trades within 30 days on the account that received the deposit. Only trades opened after the deposit and held at least 120 seconds count. Hedged trades (including across accounts), split trades, and deleted or cancelled pending orders do not count.",
+        "Monthly pool of USD 10,000, reserved in order of deposit. Opt-in closes when that month's pool is used up.",
+        "Paid as cash to the account balance within 5 business days, and withdrawable without further conditions.",
+        "Withdrawing the full balance before you qualify ends participation, and no rebate is paid.",
+        "This rebate can be combined with the 20% bonus or other deposit bonuses on the same deposit. Trading volume counts for both.",
+        "Not available for copy trading, Master Trader or IB accounts.",
+        "WeGolden may amend or end the promotion. Full terms are on my.wegolden.com."
+      ],
+      "rebateCta": "Opt in on my.wegolden.com"
     },
     "partners": {
       "title": "Partner program",
@@ -861,7 +876,7 @@
   },
   "promoPopup": {
     "title": "1% Cash Rebate on USDT deposits",
-    "body": "Get 1% cash back on your net USDT deposits, 4 Dec 2026 – 4 Mar 2027. Paid as withdrawable cash to your balance within 5 business days.",
+    "body": "Get a 1% cash rebate on your net USDT deposits, 4 Dec 2026 – 4 Mar 2027. Paid as withdrawable cash to your balance within 5 business days.",
     "bullets": [
       "Minimum deposit 200 USDT",
       "MT5-ECN and MT5-Standard accounts",

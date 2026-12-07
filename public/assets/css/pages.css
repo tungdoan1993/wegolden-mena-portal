@@ -241,7 +241,9 @@
 .promo-detail__card h2 { font-size: 1.5rem; }
 .promo-detail__card .note-list { margin-block: var(--space-2); }
 .promo-detail__card .btn { justify-self: start; }
-#freeswap, #savings, #league { scroll-margin-block-start: 110px; }
+#freeswap, #savings, #league, #usdt-cash-rebate { scroll-margin-block-start: 110px; }
+#usdt-cash-rebate .btn { white-space: normal; text-align: center; max-inline-size: 100%; }
+#usdt-cash-rebate bdi { white-space: nowrap; }
 
 /* Partners page: confidential-levels callout */
 .locked-card { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start; padding: var(--space-8); border-color: rgb(255 196 0 / 0.4); }
