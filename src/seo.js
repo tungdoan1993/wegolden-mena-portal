@@ -236,9 +236,11 @@ export function sitemapUrl({ loc, lastmod, alternates }) {
  * Inline style attributes (tier bars) need style-src-attr. The 404 page has
  * one style element, so style-src-elem allows unsafe-inline. Portal pages
  * have no inline scripts; the language gate passes scriptHash for its redirect.
+ * Cloudflare Web Analytics injects beacon.min.js from static.cloudflareinsights.com;
+ * that beacon posts to cloudflareinsights.com.
  */
 export function contentSecurityPolicy({ scriptHash } = {}) {
-  const scriptSrc = scriptHash ? `script-src 'self' '${scriptHash}'` : "script-src 'self'";
+  const scriptSrc = `${scriptHash ? `script-src 'self' '${scriptHash}'` : "script-src 'self'"} https://static.cloudflareinsights.com`;
   return [
     "default-src 'self'",
     "base-uri 'self'",
@@ -249,7 +251,7 @@ export function contentSecurityPolicy({ scriptHash } = {}) {
     "style-src-attr 'unsafe-inline'",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
-    "connect-src 'self' https://api.hsforms.com",
+    "connect-src 'self' https://api.hsforms.com https://cloudflareinsights.com",
     "frame-src 'self' https://www.linkedin.com https://www.youtube-nocookie.com",
     "form-action 'self'",
     "worker-src 'none'",
