@@ -23,6 +23,17 @@
       }
     },
     {
+      "id": "bonus100",
+      "enabled": true,
+      "start": "2026-01-01",
+      "end": "2026-12-31",
+      "markets": ["global", "ir"],
+      "copy": {
+        "strip": "promos.items.bonus100",
+        "topbar": "topbar.fragments.bonus100"
+      }
+    },
+    {
       "id": "freeswap",
       "enabled": true,
       "start": "2026-01-01",

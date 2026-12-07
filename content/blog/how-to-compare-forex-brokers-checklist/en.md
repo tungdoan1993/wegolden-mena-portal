@@ -119,7 +119,7 @@ Withdrawals are where many problems show up, so read this section closely.
 - Must withdrawals go back to the method used to deposit? (This is common.)
 - What verification is needed, and when? Complete it before you deposit much.
 - Is there a difference between the broker's processing time and the bank's or payment provider's time?
-- Are there conditions linked to open positions, used margin or promotions? If a promotional credit is involved, read [how bonus credit differs from withdrawable equity](/en/forex-bonus-explained.html).
+- Are there conditions linked to open positions, used margin or promotions? If a promotional credit is involved, read [how a bonus boosts margin, and why it cannot be used to cover losses](/en/forex-bonus-explained.html).
 
 **Red flags:** being asked to pay into a personal account, or to an "agent" not named in the official payment terms; withdrawal conditions that are only explained by a salesperson, not in writing.
 

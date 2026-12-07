@@ -159,7 +159,7 @@ Then look at frequency. Suppose a trader with a 1,000 USD account makes 40 trade
 
 The spread also affects where your stop-loss really is. A buy is opened at the ask but closed at the bid, so a stop on a buy is triggered by the bid. Buy EUR/USD at 1.10012 with the bid at 1.10000 and a stop 10 pips below your entry, at 1.09912: the bid only needs to fall 8.8 pips to reach it. Tight stops on wide-spread pairs are hit more often than the chart suggests.
 
-When you size a position with the method in our guide to [position sizing and stop-loss](/en/position-sizing-and-stop-loss.html), include the spread and commission in the money you accept to lose. And if your account carries a promotional credit, remember that costs and losses are charged to your own funds too; see [bonus credit vs equity](/en/forex-bonus-explained.html).
+When you size a position with the method in our guide to [position sizing and stop-loss](/en/position-sizing-and-stop-loss.html), include the spread and commission in the money you accept to lose. And if your account carries a promotional credit, remember that costs and losses are charged to your own funds, and that the bonus cannot be used to cover losses or drawdown; see [bonus credit vs equity](/en/forex-bonus-explained.html).
 
 ## Common mistakes
 

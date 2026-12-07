@@ -126,7 +126,7 @@ Practical habits that follow from this:
 - Keep a written cap on **total open risk**, for example 2% to 3% of equity (an illustration, not a recommendation).
 - Before opening a position, ask whether it adds to an exposure you already have.
 - Size from **equity**, not from the balance you started the day with: floating losses on open trades have already reduced what you can afford to lose.
-- If your account carries bonus credit, size from your own money rather than the inflated equity figure (see [forex bonus credit vs equity](/en/forex-bonus-explained.html)).
+- If your account carries bonus credit, size from your own funds, not from a total that includes the credit. The bonus cannot be used to cover losses or drawdown (see [forex bonus credit vs equity](/en/forex-bonus-explained.html)).
 
 ## Why a small fixed share protects you
 

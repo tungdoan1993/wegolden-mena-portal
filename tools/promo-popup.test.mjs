@@ -97,8 +97,10 @@ test('popup copy matches the approved cash-rebate wording', () => {
   assert.equal(ar.promoPopup.bullets[5], 'يمكن الجمع بينه وبين بونص الإيداع');
   assert.equal(fa.promoPopup.bullets[3], '20 معامله بسته‌شده ظرف 30 روز، و هر معامله حداقل 120 ثانیه باز مانده باشد');
   assert.equal(fa.promoPopup.bullets[4], 'صندوق ماهانه به مبلغ USD 10,000، به ترتیب اولویت درخواست');
-  assert.equal(ar.pages.promotions.bonusTitle, 'مكافأة 20% القابلة للتداول');
-  assert.equal(ar.promos.items.goldflash.body.includes('مكافأة نقدية'), true);
+  assert.equal(ar.pages.promotions.bonusTitle, 'بونص 20%');
+  assert.equal(ar.pages.promotions.bonusTermsCta, 'شروط بونص 20%');
+  assert.equal(en.pages.promotions.bonusTermsCta, '20% Bonus terms');
+  assert.equal(ar.promos.items.goldflash.body.includes('بونص نقدي'), true);
 });
 
 function sectionById(html, id) {
@@ -147,7 +149,22 @@ test('promotions page states the USDT cash rebate terms in each language', async
     assert.match(arText, /بونص 20%/);
     assert.equal(arText.includes('مكافأة'), false);
     assert.match(ar, cta);
-    assert.match(arPage, /مكافأة 20% القابلة للتداول/);
+    assert.match(arPage, /بونص 20%/);
+    assert.match(arPage, /شروط بونص 20%/);
+    assert.match(arPage, /لا يمكن استخدامه لتغطية الخسائر أو الانخفاض/);
+    assert.doesNotMatch(arPage, /القابلة للتداول/);
+    const enPage = readFileSync(join(out, 'en/promotions.html'), 'utf8');
+    const enVisible = visible(enPage);
+    assert.match(enPage, /href="https:\/\/wegolden\.com\/20-tradable-bonus\/"/);
+    assert.match(enVisible, /20% Bonus terms/);
+    assert.match(enVisible, /cannot be used to cover losses or drawdown/);
+    assert.match(enVisible, /not free cash/);
+    assert.match(enVisible, /not a cash gift/);
+    assert.match(enVisible, /cancelled when your own funds reach zero/);
+    assert.match(enVisible, /converted to withdrawable balance/);
+    assert.doesNotMatch(enVisible, /Tradable Bonus/);
+    assert.doesNotMatch(enVisible, /tradable bonus/i);
+    assert.doesNotMatch(enPage, />[^<]*Tradable/);
     assert.match(arPage, /تحذير من المخاطر/);
 
     assert.match(faPage, /<html lang="fa" dir="rtl">/);

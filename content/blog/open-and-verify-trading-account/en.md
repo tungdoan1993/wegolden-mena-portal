@@ -229,7 +229,7 @@ Then the choice of broker is the smaller problem. Check the local rules first.
 | Fund | Is the payment method in my own name, and is the amount one I can afford to lose? | |
 | After | Did I test a small withdrawal? | |
 
-If you plan to use a bonus offer, read [what a forex bonus really is](/en/forex-bonus-explained.html) and the [four-question bonus checklist](/en/forex-bonus.html) before you accept anything.
+If you plan to use a bonus offer, read [what a forex bonus really is](/en/forex-bonus-explained.html) before you accept anything: it boosts margin, it cannot be used to cover losses or drawdown, it is not a cash gift, and any conversion to withdrawable balance is per the official T&C.
 
 ## Risk warning
 

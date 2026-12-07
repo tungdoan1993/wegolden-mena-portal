@@ -1,15 +1,15 @@
 ---
 title: "Forex Bonus Credit vs Equity: What Is Withdrawable and How a Bonus Is Removed"
-meta_title: "Forex Bonus Credit vs Equity: What You Can Withdraw"
+meta_title: "Forex Bonus Credit vs Equity: What You Really Own"
 slug: forex-bonus-explained
 lang: en
 date: 2026-11-28
-description: "Forex bonus credit vs equity: which part of your account is withdrawable balance, how a bonus is removed when you withdraw, shown in a worked ledger."
-excerpt: "A deposit banner says 'get 200 extra'. Whose money is it, and when does it become yours? A worked ledger shows bonus credit vs equity, what is withdrawable, and how credit is removed."
+description: "A forex bonus boosts margin so you can trade bigger volume; losses come from your funds. How credit differs from equity, and when the bonus is cancelled."
+excerpt: "A deposit banner says 'get 200 extra'. That extra is not cash, and it does not soak up losses. This guide shows how a margin bonus works: it boosts the margin you can use, losses still come from your own funds, and the bonus is cancelled when those funds reach zero."
 category: forex-basics
 tag: Education
 hashtags: ["#WeGolden", "#WeGoldenMENA"]
-minutes: 14
+minutes: 13
 hero: images/hero.webp
 hero_alt: "Two stacked blocks, one solid gold and one dashed outline, representing real balance and bonus credit"
 sources:
@@ -21,21 +21,24 @@ sources:
     accessed: 2026-11-28
 ---
 
-A banner says: deposit 800, get 200 extra. The platform then shows 1,000. It is natural to feel that you have just been handed 200. Whether that is true depends on a question the banner never answers: whose money is the extra 200, and when, if ever, does it become yours? This article is about the mechanics behind that question: bonus credit vs equity, which part of the account is withdrawable balance, and how a bonus is removed when you withdraw or break a condition. For the general overview and a four-question checklist for judging an offer, start with [what matters most when looking at a forex bonus](/en/forex-bonus.html).
+A banner says: deposit 800, get 200 extra. The platform then shows a larger total. It is natural to feel that you have just been handed 200 of extra money. That is not how a margin bonus works. The extra is not a cash gift and not free cash, it cannot be used to cover losses or drawdown, and it is not something you can send to your bank on day one.
 
-It is general education. It does not describe any particular broker's offer, and every figure in the examples is invented for illustration.
+The useful way to think about it is this: **it boosts your margin so you can trade bigger volume, with more breathing room in volatile markets. Losses are still deducted from your own funds.** When those real funds reach zero, the bonus is cancelled.
+
+This article explains those mechanics with a worked ledger: how bonus credit differs from the equity you actually own, what is withdrawable, and how a bonus is removed. It is general education. It does not describe any particular broker's percentages or promotion names, and every figure in the examples is invented for illustration. Always read the written terms of the offer in front of you.
 
 ## What a forex bonus is, and what it is not
 
-A forex bonus is something a broker adds to your account, or promises you, as an incentive to open an account, deposit or trade. Most bonuses you will meet online are **credit**: a number that appears next to your balance, usually increases the margin your account can support, and is not cash you can send to your bank.
+A forex bonus is something a broker adds to your account, or promises you, as an incentive to open an account, deposit or trade. In the form discussed here it is **credit**: a number that appears next to your balance. It increases the **margin** your account can support, so you can open a larger position than your deposit alone would allow. It is not cash.
 
-Three plain statements cover most cases:
+Three plain statements cover the mechanics:
 
-- The bonus is a **marketing cost** to the broker, which is why it comes with conditions.
-- The bonus is **not your capital.** Your capital is what you deposited, plus or minus the results of your trades.
-- What the bonus can become depends entirely on the **written terms** of the offer, which differ from broker to broker and sometimes from client to client.
+- The bonus **boosts your margin**. It gives you more room to open or hold volume. It does not add money you own, and it is **not a cash gift** and not free cash.
+- **Losses are still deducted from your own funds.** The bonus **cannot be used to cover losses or drawdown.** Your deposit, plus or minus the results of your trades, is still what you have at risk.
+- The bonus is **cancelled when your real funds reach zero.** You cannot keep trading on the bonus alone.
+- Some offers **may convert the credit to withdrawable balance after you meet the trading conditions**, but only **per the official terms and conditions**. That conversion is not automatic, and the exact conditions are the ones in the official T&C, not in a banner or a sales message.
 
-That overview page covers the general questions. This article goes further into the mechanics. It follows one imaginary account from deposit to withdrawal so you can see the numbers move.
+What else the offer requires — time limits, volume conditions, withdrawal rules — depends entirely on the **official T&C**, which differ from broker to broker and sometimes from client to client. Read those terms before you accept. Do not rely on a banner, a salesperson's summary, or a phrase such as "free money".
 
 ## Bonus credit vs equity: three numbers, one account
 
@@ -43,97 +46,91 @@ Your trading platform shows several figures. Three of them matter for understand
 
 | Term | Meaning |
 |---|---|
-| **Balance** | Money in the account from deposits and the results of closed trades. Does not change while a trade is open. |
-| **Credit** | The bonus amount the broker has added. It is not cash. Many platforms show it as a separate line. |
-| **Equity** | Balance + credit + floating profit or loss on open trades. The live value the platform uses for margin calculations. |
+| **Balance** | Money in the account from deposits and the results of closed trades. This is your real funds. It does not change while a trade is open. |
+| **Credit** | The bonus amount the broker has added. It is not cash. Many platforms show it as a separate line. It boosts margin; it is not a second balance you can spend or withdraw. |
+| **Equity** | The live value of *your* funds: typically balance plus the floating profit or loss on open trades. This is what you actually own, before any withdrawal rules. |
 
-From these comes the single most useful calculation in this article:
+A confusion is common here, and it is worth stating plainly. Some platforms add the credit into a larger total that they also label "equity". That larger number is not money you own, and it is not a cushion that pays for losses. **Your own money is your balance, plus or minus floating profit or loss, without the credit.** If a screen suggests you have "more" because credit has been added, treat that extra as margin only.
 
-**Equity − credit = the money that is actually yours (before any withdrawal rules).**
+![Three stages of one imaginary account: after the bonus is added the credit sits beside the deposit; after a loss the deposit has shrunk and the credit has not; when real funds reach zero the credit is cancelled](images/credit-vs-equity-en.webp)
 
-Equity looks bigger because the credit is included, but the credit is a line on a screen, not cash. It lets the platform treat you as better covered than you are. It does not change what you own.
+## One account, from deposit to a loss, and to cancellation
 
-![Four bars showing how balance, credit and equity change from deposit to withdrawal under two different withdrawal rules](images/credit-vs-equity-en.webp)
+Take an imaginary offer: deposit 800 USD, receive 200 USD of credit that boosts margin. The numbers below are made up. They show how the pieces interact, not what any broker advertises.
 
-## Withdrawable balance and removed credit: one account, deposit to withdrawal
+| Stage | Balance (your funds) | Credit | Your own money |
+|---|---|---|---|
+| 1. You deposit 800 and 200 of credit is added | 800 | 200 | 800 |
+| 2. A position is open with a floating loss of 300 | 800 | 200 | 500 |
+| 3. The position closes at that loss | 500 | 200 | 500 |
+| 4. Further losses reduce your real funds to zero | 0 | 0 | 0 |
 
-Take an imaginary broker with an imaginary offer: deposit 800 USD, receive 200 USD of credit. The numbers below are made up. They show how the pieces interact, not what any broker does.
+Notice what happens to the loss. The 300 comes out of your 800, not out of the 200 credit. After the trade you still have 200 of credit, and only 500 of your own money. The bonus did not take the loss for you. It only continued to boost the margin on what was left.
 
-| Stage | Balance | Credit | Equity | Your own money (equity − credit) |
-|---|---|---|---|---|
-| 1. Deposit 800 and credit 200 are added | 800 | 200 | 1,000 | 800 |
-| 2. A position is open with a floating loss of 300 | 800 | 200 | 700 | 500 |
-| 3. The position closes at that loss | 500 | 200 | 700 | 500 |
-| 4a. You withdraw 250 and the rule is "any withdrawal cancels the credit" | 250 | 0 | 250 | 250 |
-| 4b. You withdraw 250 and the rule is "credit is reduced in proportion" | 250 | 100 | 350 | 250 |
+If losses continue until your real funds reach zero, the credit is cancelled (stage 4). There is no leftover bonus to trade with, and nothing extra to withdraw.
 
-Notice what does not change. Your own money is 500 after the loss and 250 after the withdrawal, in both versions of stage 4. The credit only changes how large your equity looks.
+It does change one practical thing: **how much volume the platform will let you open, and how much margin remains if the market moves.** That is the "breathing room": a given position uses a smaller share of your available margin, so you may have more room before a margin call or a stop-out. The losses incurred on the way there are still yours. If margin level and stop-out are new terms, our guide to [leverage and risk for beginners](/en/leverage-and-risk-for-beginners.html) walks through them. When you size a trade, size it from your own funds, not from a total that includes credit (see [position sizing and stop-loss](/en/position-sizing-and-stop-loss.html)).
 
-It does change one thing that matters in practice: **how much loss your account can take before the platform acts.** Suppose the position in stage 2 uses 400 of margin.
+## What you can withdraw
 
-- With the credit present, equity is 700 and margin level is 700 ÷ 400 = 175%.
-- If the credit is removed while the position is still open, equity drops to 500 and margin level to 125%.
-- A further loss of 100 would take equity to 400, a margin level of 100%, which many brokers treat as a margin call.
+The credit itself is not a cash gift and not free cash, so it is not an amount you can send to your bank on day one. You withdraw **your own funds**, subject to the broker's ordinary withdrawal rules and to any extra conditions in the official T&C.
 
-So losing a bonus is not only an accounting event. If you were counting on it as a cushion, its removal can move you towards a stop-out quickly. If margin level and stop-out are new terms, our guide to [leverage and risk for beginners](/en/leverage-and-risk-for-beginners.html) walks through them.
+The official T&C may also say that the credit **may convert to withdrawable balance after you meet the stated trading conditions**. If they do, that conversion happens only as those terms set out — not as a salesperson describes it, and not according to a fixed figure quoted from memory. Until that point, and unless the terms say otherwise, the credit remains margin only.
+
+Some offers also reduce or cancel the credit if you withdraw your own money before a stated point, or attach a time limit. The official T&C are the only source.
+
+A related point: profits and losses on your trades are accounted for on your real funds. A winning trade increases what you own; a losing trade decreases it. The bonus cannot be used to cover losses or drawdown.
 
 ## The conditions, in plain language
 
-Bonus terms are written by lawyers, but they ask only a few questions. Here are the usual ones, with the question you should put to the broker.
+Bonus terms are written by lawyers, but they usually ask only a few questions. Put these to the document, or to the broker, before you accept.
 
 | Condition | What it means | The question to ask |
 |---|---|---|
-| Volume (lot) requirement | You must trade a set volume before credit or related profit becomes withdrawable | How many lots per 1 USD of credit, and which trades count? |
-| Time limit | The requirement must be met within a number of days | What happens to unmet credit when time runs out? |
-| Trade filters | Only closed trades count; very short trades, hedged positions or certain instruments may not | What is the minimum holding time, and are hedges excluded? |
-| Withdrawal rule | Withdrawing your own money may cancel all the credit, or part of it | Is removal full or proportional, and is it explained with an example? |
-| Profit rule | Profit made with credit may be withdrawable at once, only after the requirement, or capped | Can profits be cancelled? Under what clause? |
-| Eligibility | One bonus per person, per household, or per country; some countries excluded | Do I qualify, and what happens if the broker decides I do not? |
-| Discretion clauses | The broker may cancel the bonus and profits for "abuse" or "irregular activity" | How is abuse defined, and who decides? |
+| How the credit works | Whether it boosts margin only, and whether losses come from your funds | Is this stated in the terms, with an example? |
+| What happens at zero | Whether the bonus is cancelled when real funds reach zero | Is that written down? |
+| Withdrawal of your own money | Whether withdrawing your funds reduces or cancels the credit | What happens, and is it explained with an example? |
+| Time limit | Whether the credit expires after a number of days | What happens when time runs out? |
+| Volume condition | Whether you must trade a set volume while the offer is active | How many lots, which trades count, and what if you miss it? |
+| Eligibility | One bonus per person or household; some countries excluded | Do I qualify? |
+| Discretion clauses | The broker may cancel the bonus for "abuse" or "irregular activity" | How is abuse defined, and who decides? |
 | Changes to terms | The offer may change after you accept | Do changes apply to credit already granted? |
 
-### What a volume requirement can cost you
+### What a volume condition can cost you
 
-Volume requirements are the condition most people underestimate, because lots feel abstract. Imagine an offer that converts credit once you have closed 0.1 lot for every 1 USD of credit. On 200 USD of credit that is 20 lots. If your all-in cost (spread plus commission) averages 8 USD per lot, which is an illustrative figure, those 20 lots cost about 160 USD to trade. You would pay most of the credit's value in trading costs just to release it, and you would need to place trades you may not otherwise have taken.
+If an offer asks you to close a set volume of trades, that volume has a price. The exact requirement is **per the official T&C** — do not rely on a percentage or a lot figure quoted from memory or from a chat. As an illustration only, suppose a condition were 20 lots and your all-in cost (spread plus commission) averaged 8 USD per lot: those 20 lots would cost about 160 USD to trade. You would pay a large share of the credit's headline value in trading costs, and you would need to place trades you may not otherwise have taken.
 
-The point is not that volume requirements are always unreasonable. It is that they have a price, and that rushing to meet one is a well-known way to take more risk than you planned.
+The point is not that every volume condition is unreasonable. It is that they have a price, which you can only know from the official T&C, and that rushing to meet one is a well-known way to take more risk than you planned.
 
-### Full removal and proportional removal
+![Flow from deposit to trading, showing that the bonus boosts margin, that losses come from your own funds, and that the bonus is cancelled when those funds reach zero](images/bonus-lifecycle-en.webp)
 
-When you withdraw your own money from an account with credit, two broad designs exist. Under **full removal**, any withdrawal before the conditions are met cancels the whole credit, so a small withdrawal can have a large effect on equity (stage 4a above). Under **proportional removal**, the credit shrinks in step with the share of your money you take out (stage 4b). Neither is automatically fair or unfair, but you should know which one applies before you request a withdrawal, not after.
+## Other names you will see
 
-## Types of bonus you will see
+The names of offers vary. Two differences are worth keeping clear.
 
-The names vary. The mechanics fall into a few groups.
+- **Margin credit**, the form described in this article: a bonus added as credit that boosts the margin you can use. It is not a cash gift, it cannot be used to cover losses or drawdown, and it is cancelled when your real funds reach zero. It may convert to withdrawable balance only if, and as, the official T&C provide.
+- **Cashback or rebate**: part of the trading cost returned per lot, usually as cash or as a balance you own, after you have traded. It still has terms.
 
-| Type | How it usually works | What to check |
-|---|---|---|
-| No-deposit credit | A small amount of credit added at registration or verification | Whether profits are withdrawable, and any minimum volume |
-| Deposit-match credit | A percentage or fixed amount added when you deposit | Cap, minimum deposit, withdrawal rule |
-| Cashback or rebate | Part of the trading cost returned per lot, usually as cash or balance | How it is calculated and how often it is paid |
-| Contest or loyalty prizes | Rewards for ranking or for activity over time | Rules of the contest, who pays, whether prizes are cash |
-
-Cashback differs from credit in one important way: it normally returns real money after you have traded, rather than adding credit before. It tends to reward activity you would have done anyway, but it still has terms.
-
-![Flow from deposit to withdrawal showing where bonus conditions, time limits and withdrawal rules apply](images/bonus-lifecycle-en.webp)
+You may also meet no-deposit credits, contests or loyalty prizes. Whatever the label, the test is the same: is it cash you own, or only extra margin, and what do the written terms do to your own funds?
 
 ## How to read bonus terms in ten minutes
 
 You do not need legal training. You need the document, a pen and six answers.
 
 1. **Find the full terms.** Not the banner, not the social post. The full document, usually a page or PDF linked from the offer.
-2. **Find out whether the credit itself can ever be withdrawn,** or only profits made with it.
-3. **Find the volume requirement** and how it is counted: closed trades only, minimum duration, which instruments, whether small lots count in proportion.
-4. **Find the deadline,** and the consequence of missing it.
-5. **Find the withdrawal clause:** full or proportional removal, and what happens to open positions.
-6. **Find the discretion clauses:** what counts as abuse, whether profits can be cancelled, and whether terms can change.
+2. **Confirm that the credit boosts margin** and that losses are deducted from your own funds.
+3. **Find what happens when your real funds reach zero.**
+4. **Find what happens if you withdraw your own money** while the credit is still on the account.
+5. **Find any time limit or volume condition,** and the consequence of missing it.
+6. **Find the discretion clauses:** what counts as abuse, and whether terms can change.
 
-Then write one sentence, in your own words, that says what you would have to do and what you would risk to turn the credit into withdrawable money. If you cannot write that sentence, you do not yet understand the offer.
+Then write one sentence, in your own words, that says what the bonus does to your margin, where losses are charged, and what would cancel it. If you cannot write that sentence, you do not yet understand the offer.
 
 ## Red flags in bonus offers
 
 - The terms are not available in writing, or only in a language you cannot read.
-- Profit promises attached to the bonus, or language such as "risk-free" or "guaranteed".
+- Profit promises attached to the bonus, or language such as "risk-free", "guaranteed", or "free money".
+- A claim that the bonus will cover or soak up your losses, or that it is extra cash you own.
 - A very large bonus with a volume or profit target that would take months of heavy trading to reach.
 - Terms that allow the broker to cancel profits at its sole discretion without defined reasons.
 - No way to decline the bonus or to remove it once accepted.
@@ -151,34 +148,38 @@ Regulators treat trading incentives differently. In 2018 the European Securities
 
 There is no universal answer, and anyone who gives you one is selling something. A calmer way to decide:
 
-- Treat the bonus as a **trade-off**, not a gift. You are accepting conditions in return for extra margin.
+- Treat the bonus as a **trade-off**, not a gift. You are accepting conditions in return for extra margin, not extra money.
 - Make the decision **after** you have chosen the broker for other reasons: regulation, costs, withdrawal record. A bonus is a poor reason to pick a broker.
 - Check whether you can **decline** it. Many brokers let you open the account without one.
-- Ask whether you would trade the same way **without** it. If the volume target would change how you trade, the real price of the bonus is the extra risk.
+- Ask whether you would trade the same way **without** it. If a volume target would change how you trade, the real price of the bonus is the extra risk.
 - Never deposit more than you had planned in order to qualify.
+- Never size a position as if the credit were your own funds.
 
 ## Frequently asked questions
 
 **What is a forex bonus?**
-An incentive a broker adds to or promises for your account, most often as credit that increases the margin your account can support. It is not cash and not your capital.
+An incentive a broker adds to or promises for your account, most often as credit that boosts your margin so you can trade bigger volume, with more breathing room in volatile markets. It is not cash and not your capital. Losses are still deducted from your own funds.
 
 **Can you withdraw a forex bonus?**
-It depends on the terms. In many offers the credit itself cannot be withdrawn, while profit made with it can be, after conditions such as a trading volume are met. Some offers convert the credit to withdrawable balance after a requirement. Read the withdrawal clause.
+The bonus is not a cash gift and not free cash, so you cannot usually send it to your bank on day one. You withdraw your own funds, subject to the official T&C. Those terms may say that the credit may convert to withdrawable balance after you meet the trading conditions, and they may also reduce or cancel the credit if you withdraw your own money before that point. Read the official T&C.
 
 **Is a forex bonus real money?**
-Not in the sense that you can withdraw it as cash. It increases your equity on the platform, but equity minus credit is what you actually own.
+No. It is not cash, and it is not extra money you own. Some screens add it into a larger total labelled equity; that total is not what you can withdraw, and it does not pay for your losses.
 
 **What is the difference between balance, credit and equity?**
-Balance is deposits plus closed-trade results. Credit is the bonus amount. Equity is balance plus credit plus floating profit or loss on open trades.
+Balance is your real funds: deposits plus closed-trade results. Credit is the bonus amount, which boosts margin. Equity, as the money you own, is your balance plus floating profit or loss, without the credit.
 
-**Does withdrawing money cancel the bonus?**
-In many programmes withdrawing before the conditions are met reduces or cancels the credit, either entirely or in proportion to what you withdraw. The terms should say which.
+**Can a bonus be used to cover losses or drawdown?**
+No. The bonus cannot be used to cover losses or drawdown. Losses are deducted from your own funds. The bonus is cancelled when those funds reach zero.
+
+**What happens when my real funds reach zero?**
+In the form of bonus described here, the credit is cancelled. You cannot continue trading on the bonus alone.
 
 **What is a lot requirement on a bonus?**
-The trading volume, measured in lots, you must complete before credit or profit linked to it becomes withdrawable. The terms should say which trades count.
+A trading-volume condition, measured in lots, that some offers attach to the credit. The exact figure and which trades count are per the official T&C. Meeting those conditions may, if the official T&C say so, convert the credit to withdrawable balance.
 
 **Is a no-deposit bonus really free?**
-You do not pay to receive it, but it usually comes with limits on withdrawals and a volume requirement. The conditions are the cost.
+No. "Free" is a marketing word. If credit is added without a deposit, it still comes with conditions, it is still not cash, and losses on any trades you place are still yours if the terms put them on your funds. Read the document.
 
 **Can I refuse a bonus, or remove one I accepted?**
 Some brokers allow you to decline at the time of deposit and some allow removal on request, usually when no positions are open. Others do not. Check before you accept, and get any removal confirmed in writing.
@@ -193,18 +194,19 @@ A bonus can add complexity at the stage when you most need simplicity. Learn on 
 
 | Term | One-line definition |
 |---|---|
-| Bonus (credit) | Broker-provided amount added to the account under an offer; usually not withdrawable as cash |
-| Balance | Deposits plus closed-trade results |
-| Equity | Balance + credit + floating profit or loss |
-| Margin level | Equity ÷ used margin × 100 |
-| Lot requirement | Trading volume required by the offer's terms |
-| Full removal | Credit cancelled entirely if you withdraw before conditions are met |
-| Proportional removal | Credit reduced in line with the share of your funds withdrawn |
+| Bonus (credit) | Broker-provided amount that boosts margin; not cash, and not money you own |
+| Balance | Your real funds: deposits plus closed-trade results |
+| Equity (what you own) | Balance + floating profit or loss, without the credit |
+| Margin | The funds set aside to open and hold a position; a bonus can increase how much margin you have available |
+| Margin level | Equity ÷ used margin × 100, using your own funds, not the credit |
+| Cancellation at zero | The bonus is removed when your real funds reach zero |
+| Conversion | Some offers may convert credit to withdrawable balance after the trading conditions in the official T&C are met |
+| Volume condition | Trading volume some offers require while the bonus is active; the exact requirement is per the official T&C |
 | Cashback | Part of the trading cost returned after you trade |
 | Abuse clause | Term letting the broker cancel a bonus or profits for behaviour it defines as abusive |
 
 ## Risk warning
 
-Trading forex and CFDs on margin carries a high level of risk and may not be suitable for all investors, and you may lose all of your invested capital. A bonus does not reduce that risk, may add conditions that increase it, and does not guarantee any profit. The figures in this article are invented illustrations, not offers or forecasts. Always read the full terms of an offer before accepting it, and never trade with money you cannot afford to lose. Services may not be available in every country.
+Trading forex and CFDs on margin carries a high level of risk and may not be suitable for all investors, and you may lose all of your invested capital. A bonus does not reduce that risk, cannot be used to cover losses or drawdown, is not a cash gift, and does not guarantee any profit. Losses are still deducted from your own funds, and the bonus is cancelled when those funds reach zero. Whether credit later converts to withdrawable balance is per the official T&C of the offer. The figures in this article are invented illustrations, not offers or forecasts. Always read the full terms of an offer before accepting it, and never trade with money you cannot afford to lose. Services may not be available in every country.
 
 Tags: #WeGolden #WeGoldenMENA

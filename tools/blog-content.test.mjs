@@ -349,7 +349,11 @@ test('production build keeps the forex-bonus article and does not publish the fi
   assert.match(forex, /hreflang="x-default" href="https:\/\/wegoldenpartners.com\/en\/forex-bonus.html"/);
   assert.match(forex, /https:\/\/t\.me\/wegoldenmena/);
   assert.match(forex, /hreflang="fa"/);
-  assert.match(forex, /Can you trade with the bonus/);
+  assert.match(forex, /Does the bonus add to your margin/);
+  assert.match(forex, /20% Bonus terms/);
+  assert.match(forex, /href="https:\/\/wegolden\.com\/20-tradable-bonus\/"/);
+  assert.match(forex, /cannot be used to cover losses or drawdown/);
+  assert.doesNotMatch(forex, /tradable bonus/i);
   assert.equal(exists(join(out, 'en/how-to-read-a-spread.html')), false);
   assert.match(readFileSync(join(out, 'en/blog.html'), 'utf8'), /forex-bonus\.html/);
   const sitemap = readFileSync(join(out, 'sitemap.xml'), 'utf8');
