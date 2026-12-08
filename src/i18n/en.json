@@ -531,7 +531,7 @@
         "Request activation from Support within 48 hours of your deposit.",
         "Bonus funds may become withdrawable after meeting the trading requirements in the official terms.",
         "Use the bonus within 3 months of crediting.",
-        "A Tradable Bonus: it cannot be used to cover losses or drawdown, and it may be revoked if your own funds are fully depleted. Trading cannot continue on bonus funds alone.",
+        "A Tradable Bonus: it cannot be used to cover losses or drawdown, and it may be revoked automatically if your own funds are fully depleted, per the official T&C. Trading cannot continue on bonus funds alone.",
         "It is not a cash gift and not free cash."
       ],
       "bonus100Title": "100% Bonus",
@@ -832,7 +832,7 @@
           "The real USD 1,000 only"
         ]
       ],
-      "nonTradableNote": "Your ability to open trades is almost unchanged. This example is not a WeGolden deposit bonus. The 100% Bonus is a non-tradable margin bonus: it raises margin, it cannot be used to cover losses or drawdown, and it is cancelled when your own funds reach zero. The 20% Tradable Bonus also raises margin and cannot be used to cover losses or drawdown. It may be revoked if your own funds are fully depleted, and trading cannot continue on bonus funds alone. Other conditions are per the official T&C.",
+      "nonTradableNote": "Your ability to open trades is almost unchanged. This example is not a WeGolden deposit bonus. The 100% Bonus is a non-tradable margin bonus: it raises margin, it cannot be used to cover losses or drawdown, and it is cancelled when your own funds reach zero. The 20% Tradable Bonus also raises margin and cannot be used to cover losses or drawdown. It may be revoked automatically if your own funds are fully depleted, per the official T&C. Trading cannot continue on bonus funds alone.",
       "adviceTitle": "Practical advice",
       "adviceBody": "If the goal is serious trading, it is usually better to prefer cashback or rebate from a reputable broker — and to read the full terms first. Very large bonuses (for example 200%–500%) often come with very high volume requirements or tight restrictions on withdrawals. It cannot be used to cover losses or drawdown. It is not a cash gift and not free cash.",
       "advicePartners": "Partners can use this four-point checklist when discussing bonuses with referred traders, without presenting any example as a guaranteed result.",

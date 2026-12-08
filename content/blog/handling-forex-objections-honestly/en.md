@@ -105,7 +105,7 @@ Withdrawals are the heart of the scam fear, so answer precisely and never from m
 - Point to the written terms: the withdrawal section of the client agreement and the company's official help pages. Quote them, do not paraphrase from habit.
 - Explain the honest conditions: identity verification must usually be complete, and withdrawals normally go back to the method used to deposit. Do not state processing times unless they are in the official terms.
 - Encourage a small test withdrawal early, as in [our account-opening guide](/en/open-and-verify-trading-account.html).
-- If a bonus is involved, explain that it boosts margin, that it cannot be used to cover losses or drawdown, that it is not a cash gift, that it may convert to withdrawable balance only after the trading conditions in the official T&C, and that it is cancelled when real funds reach zero. The lead must read the official T&C (see [forex bonus credit vs equity](/en/forex-bonus-explained.html)).
+- If a bonus is involved, explain that it boosts margin, that it cannot be used to cover losses or drawdown, that it is not a cash gift, that it may convert to withdrawable balance only after the trading conditions in the official T&C, and that it may be revoked when real funds reach zero, per the official T&C. The lead must read the official T&C (see [forex bonus credit vs equity](/en/forex-bonus-explained.html)).
 - Never say "withdraw any time, no problem". Say "here is what the terms say".
 
 ## Objection 5: "Is this even legal in my country?"
