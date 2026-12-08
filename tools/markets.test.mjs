@@ -12,9 +12,9 @@ const ROOT = join(import.meta.dirname, '..');
 const DUBAI_29 = new Date('2026-11-29T10:00:00+04:00');
 
 const SENTENCE = {
-  en: '2026 promotions: $300 GoldFlash bonus · 20% non-tradable margin bonus · 100% non-tradable margin bonus · swap-free trading.',
-  ar: 'عروض 2026: بونص GoldFlash بقيمة 300$ · بونص إيداع حتى 20% · بونص هامش 100% غير قابل للتداول · تداول بدون تبييت.',
-  fa: 'پروموشن‌های ۲۰۲۶: بونوس ۳۰۰ دلاری GoldFlash · بونوس مارجین ۲۰٪ غیرقابل معامله · بونوس مارجین ۱۰۰٪ غیرقابل معامله · معامله بدون سواپ.',
+  en: '2026 promotions: $300 GoldFlash bonus · 20% Tradable Bonus · 100% non-tradable margin bonus · swap-free trading.',
+  ar: 'عروض 2026: بونص GoldFlash بقيمة 300$ · بونص 20% القابل للتداول · بونص هامش 100% غير قابل للتداول · تداول بدون تبييت.',
+  fa: 'پروموشن‌های ۲۰۲۶: بونوس ۳۰۰ دلاری GoldFlash · بونوس ۲۰٪ قابل معامله · بونوس مارجین ۱۰۰٪ غیرقابل معامله · معامله بدون سواپ.',
 };
 
 function readJson(path) {

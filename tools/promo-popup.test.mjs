@@ -97,9 +97,9 @@ test('popup copy matches the approved cash-rebate wording', () => {
   assert.equal(ar.promoPopup.bullets[5], 'يمكن الجمع بينه وبين بونص الإيداع');
   assert.equal(fa.promoPopup.bullets[3], '20 معامله بسته‌شده ظرف 30 روز، و هر معامله حداقل 120 ثانیه باز مانده باشد');
   assert.equal(fa.promoPopup.bullets[4], 'صندوق ماهانه به مبلغ USD 10,000، به ترتیب اولویت درخواست');
-  assert.equal(ar.pages.promotions.bonusTitle, 'بونص 20%');
-  assert.equal(ar.pages.promotions.bonusTermsCta, 'شروط بونص 20%');
-  assert.equal(en.pages.promotions.bonusTermsCta, '20% Bonus terms');
+  assert.equal(ar.pages.promotions.bonusTitle, 'بونص 20% القابل للتداول');
+  assert.equal(ar.pages.promotions.bonusTermsCta, 'شروط بونص 20% القابل للتداول');
+  assert.equal(en.pages.promotions.bonusTermsCta, '20% Tradable Bonus terms');
   assert.equal(ar.promos.items.goldflash.body.includes('بونص نقدي'), true);
 });
 
@@ -138,7 +138,7 @@ test('promotions page states the USDT cash rebate terms in each language', async
     assert.match(enText, /120 seconds/);
     assert.match(enText, /reserved in order of deposit/);
     assert.match(enText, /without further conditions/);
-    assert.match(enText, /20% bonus/);
+    assert.match(enText, /20% Tradable Bonus/);
     assert.match(enText, /copy trading/);
     assert.match(en, cta);
     assert.match(readFileSync(join(out, 'en/promotions.html'), 'utf8'), /Trading forex and CFDs on margin carries a high level of risk/);
@@ -150,14 +150,14 @@ test('promotions page states the USDT cash rebate terms in each language', async
     assert.equal(arText.includes('مكافأة'), false);
     assert.match(ar, cta);
     assert.match(arPage, /بونص 20%/);
-    assert.match(arPage, /شروط بونص 20%/);
+    assert.match(arPage, /شروط بونص 20% القابل للتداول/);
     assert.match(arPage, /لا يمكن استخدامه لتغطية الخسائر أو الانخفاض/);
-    assert.doesNotMatch(arPage, /القابلة للتداول/);
+    assert.match(arPage, /بونص 20% القابل للتداول/);
     const enPage = readFileSync(join(out, 'en/promotions.html'), 'utf8');
     const enVisible = visible(enPage);
     assert.match(enPage, /href="https:\/\/wegolden\.com\/20-tradable-bonus\/"/);
     assert.match(enPage, /href="https:\/\/wegolden\.com\/bonus100\/" target="_blank" rel="noopener"/);
-    assert.match(enVisible, /20% Bonus terms/);
+    assert.match(enVisible, /20% Tradable Bonus terms/);
     assert.match(enVisible, /100% Bonus terms/);
     assert.match(enVisible, /Eligibility varies by country\./);
     assert.match(arPage, /شروط بونص 100%/);
@@ -169,9 +169,10 @@ test('promotions page states the USDT cash rebate terms in each language', async
     assert.match(enVisible, /not a cash gift/);
     assert.match(enVisible, /cancelled when your own funds reach zero/);
     assert.match(enVisible, /converted to withdrawable balance/);
-    assert.doesNotMatch(enVisible, /Tradable Bonus/);
-    assert.doesNotMatch(enVisible, /tradable bonus/i);
-    assert.doesNotMatch(enPage, />[^<]*Tradable/);
+    assert.match(enVisible, /20% Tradable Bonus/);
+    assert.match(enVisible, /100% non-tradable margin bonus|Non-tradable margin bonus/);
+    assert.doesNotMatch(enVisible, /20% non-tradable/i);
+    assert.doesNotMatch(enVisible, /20% and 100% bonuses are non-tradable/i);
     assert.match(arPage, /تحذير من المخاطر/);
 
     assert.match(faPage, /<html lang="fa" dir="rtl">/);

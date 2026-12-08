@@ -22,7 +22,7 @@
     "cta": "See promotions",
     "fragments": {
       "goldflash": "$300 GoldFlash bonus",
-      "bonus": "20% non-tradable margin bonus",
+      "bonus": "20% Tradable Bonus",
       "bonus100": "100% non-tradable margin bonus",
       "freeswap": "swap-free trading"
     }
@@ -436,7 +436,7 @@
     "promotions": {
       "title": "Promotions",
       "lead": "Current programs for WeGolden clients and partners.",
-      "description": "Current 2026 WeGolden promotions for traders: GoldFlash bonus, 20% deposit bonus and swap-free accounts. Read the terms. Trading CFDs involves risk.",
+      "description": "Current 2026 WeGolden promotions for traders: GoldFlash bonus, 20% Tradable Bonus and swap-free accounts. Read the terms. Trading CFDs involves risk.",
       "swapTitle": "Swap-free accounts",
       "swapLead": "Hold positions overnight without swap charges. The bigger your qualifying deposit, the longer it lasts.",
       "swapCols": [
@@ -523,7 +523,7 @@
         "Scales with your deposit: $2,000 → 36 lots (Standard) → $600, and so on per $1,000.",
         "Copy trades, hedged positions and very short trades do not count toward the volume."
       ],
-      "bonusTitle": "20% Bonus",
+      "bonusTitle": "20% Tradable Bonus",
       "bonusLead": "Boosts your margin so you can trade bigger volume, with more breathing room in volatile markets. Losses are still deducted from your own funds.",
       "bonusPoints": [
         "Up to 20% on qualifying deposits, capped at $2,000 per client.",
@@ -531,7 +531,7 @@
         "Request activation from Support within 48 hours of your deposit.",
         "Bonus funds may become withdrawable after meeting the trading requirements in the official terms.",
         "Use the bonus within 3 months of crediting.",
-        "A non-tradable margin bonus: it cannot be used to cover losses or drawdown, and it is cancelled when your own funds reach zero.",
+        "A Tradable Bonus: it cannot be used to cover losses or drawdown, and it may be revoked automatically if your own funds are fully depleted, per the official T&C. Trading cannot continue on bonus funds alone.",
         "It is not a cash gift and not free cash."
       ],
       "bonus100Title": "100% Bonus",
@@ -544,10 +544,10 @@
         "The bonus can be converted to withdrawable balance after the trading conditions in the official T&C are met."
       ],
       "eligibility": "Eligibility varies by country.",
-      "bonusTermsCta": "20% Bonus terms",
+      "bonusTermsCta": "20% Tradable Bonus terms",
       "bonus100TermsCta": "100% Bonus terms",
       "genericTermsCta": "Read the full terms on wegolden.com",
-      "termsCta": "20% Bonus terms",
+      "termsCta": "20% Tradable Bonus terms",
       "rebateTitle": "1% Cash Rebate on USDT deposits",
       "rebateLead": "1% cash rebate (cash, not a bonus) on net USDT deposits, 4 Dec 2026 – 4 Mar 2027.",
       "rebatePoints": [
@@ -558,7 +558,7 @@
         "Monthly pool of USD 10,000, reserved in order of deposit. Opt-in closes when that month's pool is used up.",
         "Paid as cash to the account balance within 5 business days, and withdrawable without further conditions.",
         "Withdrawing the full balance before you qualify ends participation, and no rebate is paid.",
-        "This rebate can be combined with deposit bonuses, including the 20% bonus and the 100% bonus, on the same deposit. Trading volume counts for both.",
+        "This rebate can be combined with deposit bonuses, including the 20% Tradable Bonus and the 100% bonus, on the same deposit. Trading volume counts for both.",
         "Not available for copy trading, Master Trader or IB accounts.",
         "WeGolden may amend or end the promotion. Full terms are on my.wegolden.com."
       ],
@@ -832,7 +832,7 @@
           "The real USD 1,000 only"
         ]
       ],
-      "nonTradableNote": "Your ability to open trades is almost unchanged. This example is not a WeGolden deposit bonus. WeGolden’s 20% and 100% bonuses are non-tradable margin bonuses: they raise margin, they cannot be used to cover losses or drawdown, and they are cancelled when your own funds reach zero.",
+      "nonTradableNote": "Your ability to open trades is almost unchanged. This example is not a WeGolden deposit bonus. The 100% Bonus is a non-tradable margin bonus: it raises margin, it cannot be used to cover losses or drawdown, and it is cancelled when your own funds reach zero. The 20% Tradable Bonus also raises margin and cannot be used to cover losses or drawdown. It may be revoked automatically if your own funds are fully depleted, per the official T&C. Trading cannot continue on bonus funds alone.",
       "adviceTitle": "Practical advice",
       "adviceBody": "If the goal is serious trading, it is usually better to prefer cashback or rebate from a reputable broker — and to read the full terms first. Very large bonuses (for example 200%–500%) often come with very high volume requirements or tight restrictions on withdrawals. It cannot be used to cover losses or drawdown. It is not a cash gift and not free cash.",
       "advicePartners": "Partners can use this four-point checklist when discussing bonuses with referred traders, without presenting any example as a guaranteed result.",
@@ -924,9 +924,9 @@
       },
       "bonus": {
         "icon": "coins",
-        "tag": "Non-tradable margin bonus",
+        "tag": "Tradable Bonus",
         "value": "20%",
-        "title": "20% Bonus",
+        "title": "20% Tradable Bonus",
         "body": "Up to 20% on your deposit, capped at $2,000 per client. Boosts your margin so you can trade bigger volume, with more breathing room in volatile markets. Losses are still deducted from your own funds."
       },
       "bonus100": {
