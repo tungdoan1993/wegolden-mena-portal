@@ -4,7 +4,7 @@ import { articleBar } from '../templates/blog.js';
 /**
  * Blog article: "What matters most when looking at a Forex bonus" — /{lang}/forex-bonus.html
  * Copy: i18n → pages["forex-bonus"]; card on the blog index: i18n → blog.items (slug "forex-bonus").
- * General education. The 20% terms link uses the official URL and the label "20% Bonus terms".
+ * General education. The 20% terms link uses the official URL and the label "20% Tradable Bonus terms".
  */
 export default {
   title: (t) => t.pages['forex-bonus'].title,

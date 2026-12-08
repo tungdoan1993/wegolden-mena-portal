@@ -27,7 +27,7 @@ Copy stays in `src/i18n/en.json`, `ar.json`, and `fa.json`. Each promo points at
 - `copy.strip` — card fields (`icon`, `tag`, `value`, `title`, `body`), for example `promos.items.goldflash`
 - `copy.topbar` — the fragment used in the yellow bar, for example `topbar.fragments.goldflash`
 
-The bar is `prefix` + fragments joined by `separator` + `suffix` (`topbar` in each language file), in the order of the promos that are actually live. Detail sections for GoldFlash, the 20% and 100% non-tradable margin bonuses, and swap-free stay in `pages.promotions`.
+The bar is `prefix` + fragments joined by `separator` + `suffix` (`topbar` in each language file), in the order of the promos that are actually live. Detail sections for GoldFlash, the 20% Tradable Bonus, the 100% non-tradable margin bonus, and swap-free stay in `pages.promotions`.
 
 ## Add an Iran-only promo
 

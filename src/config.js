@@ -46,7 +46,8 @@ export const config = {
   // Strip and topbar copy: i18n → promos.items / topbar.fragments. Detail copy: i18n → pages.promotions.
   promoTerms: {
     goldflash: 'https://wegolden.com/goldflash',
-    // Official 20% T&C page. Do not change this URL. The visible label is i18n bonusTermsCta ("20% Bonus terms") and must not say Tradable.
+    // Official 20% Tradable Bonus T&C. Do not change this URL.
+    // Visible label is i18n bonusTermsCta: "20% Tradable Bonus terms".
     bonus: 'https://wegolden.com/20-tradable-bonus/',
     bonus100: 'https://wegolden.com/bonus100/',
     freeswap: 'https://wegolden.com/freeswap/',
