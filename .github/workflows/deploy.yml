@@ -4,9 +4,12 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  # 00:15 Asia/Dubai (UTC+4). A post dated that Dubai day is included; a later date stays unpublished.
+  # Asia/Dubai is UTC+4. A post dated that Dubai day is included; a later date stays unpublished.
+  # 00:15, plus 06:15 and 08:15 backups when GitHub delays or skips a scheduled run.
   schedule:
-    - cron: '15 20 * * *'
+    - cron: '15 20 * * *' # 00:15 Asia/Dubai
+    - cron: '15 2 * * *' # 06:15 Asia/Dubai
+    - cron: '15 4 * * *' # 08:15 Asia/Dubai
   workflow_dispatch:
 
 permissions:
@@ -14,13 +17,12 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
