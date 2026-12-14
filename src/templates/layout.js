@@ -16,7 +16,7 @@ import {
   structuredData,
 } from '../seo.js';
 
-const NO_PROMO_STRIP = ['promotions', 'partner-area'];
+const NO_PROMO_STRIP = ['promotions', 'partner-area', 'ib-weekly-cash-event'];
 
 const FONTS = {
   en: 'family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700',
@@ -33,7 +33,7 @@ const FONTS = {
 export function layout({ ctx, title, body, scripts = [], noindex = false }) {
   const { t, lang, page, config } = ctx;
   const isArticle = isArticlePage(ctx);
-  const canonical = `${config.siteUrl}/${lang}/${page}.html`;
+  const canonical = ctx.canonical || `${config.siteUrl}/${lang}/${page}.html`;
   const rawDescription = ctx.metaDescription ? decodeAttr(ctx.metaDescription) : pageDescription(t, page);
   const description = ctx.metaDescription ?? escapeAttr(rawDescription);
   const plainTitle = stripPlain(title);
@@ -53,10 +53,15 @@ export function layout({ ctx, title, body, scripts = [], noindex = false }) {
     .map((l) => `<link rel="alternate" hreflang="${l}" href="${config.siteUrl}/${l}/${page}.html">`)
     .join('\n  ');
   const locale = OG_LOCALE[lang] || OG_LOCALE[config.defaultLanguage];
-  const localeAlternates = altLanguages
-    .filter((l) => l !== lang && OG_LOCALE[l])
-    .map((l) => `\n  <meta property="og:locale:alternate" content="${OG_LOCALE[l]}">`)
-    .join('');
+  const localeAlternates = ctx.omitHreflang
+    ? ''
+    : altLanguages
+        .filter((l) => l !== lang && OG_LOCALE[l])
+        .map((l) => `\n  <meta property="og:locale:alternate" content="${OG_LOCALE[l]}">`)
+        .join('');
+  const hreflangLinks = ctx.omitHreflang
+    ? ''
+    : `${alternates}\n  <link rel="alternate" hreflang="x-default" href="${xDefault}">`;
   const imageMeta = [
     imageWidth ? `\n  <meta property="og:image:width" content="${imageWidth}">` : '',
     imageHeight ? `\n  <meta property="og:image:height" content="${imageHeight}">` : '',
@@ -88,8 +93,7 @@ export function layout({ ctx, title, body, scripts = [], noindex = false }) {
   <meta name="description" content="${description}">
   <meta name="theme-color" content="#0a0a0a">${noindex ? '\n  <meta name="robots" content="noindex, nofollow">' : ''}
   <link rel="canonical" href="${canonical}">
-  ${alternates}
-  <link rel="alternate" hreflang="x-default" href="${xDefault}">
+  ${hreflangLinks}
   <meta property="og:title" content="${ogTitle}">
   <meta property="og:description" content="${description}">
   <meta property="og:url" content="${canonical}">
@@ -117,10 +121,16 @@ ${NO_PROMO_STRIP.includes(page) ? '' : promoStrip(ctx)}
   </main>
   ${footer(ctx)}
   ${popup}
-  <script src="${ctx.asset('js/main.js')}" defer></script>${popup ? `\n  <script src="${ctx.asset('js/promo-popup.js')}" defer></script>` : ''}${scripts.map((s) => `\n  <script src="${ctx.asset(s)}" defer></script>`).join('')}
+  <script src="${ctx.asset('js/main.js')}" defer></script>${popup ? `\n  <script src="${ctx.asset('js/promo-popup.js')}" defer></script>` : ''}${scripts.map((s) => scriptTag(ctx, s)).join('')}
 </body>
 </html>
 `;
+}
+
+function scriptTag(ctx, spec) {
+  const src = typeof spec === 'string' ? spec : spec.src;
+  const type = spec && spec.module ? ' type="module"' : '';
+  return `\n  <script src="${ctx.asset(src)}"${type} defer></script>`;
 }
 
 function stripPlain(value) {

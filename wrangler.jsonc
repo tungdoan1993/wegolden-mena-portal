@@ -4,10 +4,15 @@
   // custom domain: that would take wegoldenpartners.com off GitHub Pages.
   // Assets stay at the top level. `previews` may be empty; `npx wrangler preview`
   // refuses to run without the block. https://developers.cloudflare.com/workers/previews/configuration/
+  // html_handling stays "none" so /en/page.html is not redirected. The worker
+  // rewrites only /{en,ar,fa}/ib-weekly-cash-event/ onto its index file.
+  // GitHub Pages serves that index without this worker.
   "name": "wegolden-mena-portal",
+  "main": "src/assets-worker.js",
   "compatibility_date": "2026-12-04",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "html_handling": "none",
     "not_found_handling": "404-page"
   },

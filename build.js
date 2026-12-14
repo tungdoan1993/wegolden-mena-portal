@@ -8,6 +8,7 @@
  *   content/blog/      → Markdown articles, one folder per slug, optional per language
  *   content/winners/   → approved monthly IB winner lists (YYYY-MM.json)
  *   public/            → static assets, copied as-is
+ *   public/data/ib-weekly-event/current.json → unlisted board at /{lang}/ib-weekly-cash-event/
  * Output: dist/{en,ar,fa}/*.html + dist/assets + dist/index.html (language redirect) + dist/404.html
  *
  *   node build.js                  # publishable articles only (Asia/Dubai date <= today)
@@ -29,6 +30,32 @@ import { gitLastmod, notFoundHtml, pageDescription, rootHtml, sitemapUrl } from 
 import { layout } from './src/templates/layout.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
+
+/** Not in config.pages, so it stays out of the nav, sitemap, and public hreflang. */
+async function renderUnlistedEvent({ dist, lang, t, edition, languages, now }) {
+  const page = 'ib-weekly-cash-event';
+  const { default: tpl } = await import('./src/pages/ib-weekly-cash-event.js');
+  const ctx = {
+    t,
+    lang,
+    page,
+    config,
+    languages,
+    market: edition.market,
+    promos: edition.promos,
+    topbarText: edition.topbarText,
+    href: (p) => `../${p}.html`,
+    asset: (p) => `../../assets/${p}`,
+    altLang: (l) => `../../${l}/${page}/`,
+    winners: edition.winners,
+    now,
+    canonical: `${config.siteUrl}/${lang}/${page}/`,
+    omitHreflang: true,
+  };
+  const html = layout({ ctx, title: tpl.title(t), body: tpl.render(ctx), scripts: tpl.scripts, noindex: true });
+  mkdirSync(join(dist, lang, page), { recursive: true });
+  writeFileSync(join(dist, lang, page, 'index.html'), html);
+}
 
 function argValue(flag) {
   const index = process.argv.indexOf(flag);
@@ -69,7 +96,7 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
   const { articles, skipped } = loadArticles({
     roots,
     root,
-    reservedSlugs: config.pages,
+    reservedSlugs: [...config.pages, 'ib-weekly-cash-event'],
     now,
   });
   const wRoots = winnerRoots ?? [join(root, 'content/winners'), ...(drafts ? [join(root, 'tools/fixtures/winners')] : [])];
@@ -193,6 +220,9 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
       writeFileSync(join(dist, lang, `${article.slug}.html`), html);
       count++;
     }
+
+    await renderUnlistedEvent({ dist, lang, t, edition, languages, now });
+    count++;
   }
 
   // Root: send visitors to their saved or browser language. Not listed in the sitemap.

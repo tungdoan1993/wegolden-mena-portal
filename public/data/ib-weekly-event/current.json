@@ -1,0 +1,75 @@
+{
+  "is_sample": true,
+  "provisional": true,
+  "updated_at": "2026-12-14T18:00:00+04:00",
+  "week_number": 1,
+  "week_count": 4,
+  "status": "upcoming",
+  "week_start": "2026-12-21T00:00:00+04:00",
+  "week_end": "2026-12-28T00:00:00+04:00",
+  "currency": "USD",
+  "pool_total": 1000,
+  "pool_remaining": 720,
+  "score": {
+    "label": {
+      "en": "Sample points",
+      "ar": "نقاط تجريبية",
+      "fa": "امتیاز نمونه"
+    },
+    "unit": {
+      "en": "pts",
+      "ar": "نقطة",
+      "fa": "امتیاز"
+    }
+  },
+  "milestones": [
+    {
+      "id": "sample-starter",
+      "label": {
+        "en": "Sample tier — Starter",
+        "ar": "مستوى تجريبي — البداية",
+        "fa": "سطح نمونه — شروع"
+      },
+      "threshold": 100
+    },
+    {
+      "id": "sample-builder",
+      "label": {
+        "en": "Sample tier — Builder",
+        "ar": "مستوى تجريبي — البناء",
+        "fa": "سطح نمونه — ساختن"
+      },
+      "threshold": 250
+    },
+    {
+      "id": "sample-leader",
+      "label": {
+        "en": "Sample tier — Leader",
+        "ar": "مستوى تجريبي — المتقدم",
+        "fa": "سطح نمونه — پیشرو"
+      },
+      "threshold": 500
+    },
+    {
+      "id": "sample-champion",
+      "label": {
+        "en": "Sample tier — Champion",
+        "ar": "مستوى تجريبي — الأول",
+        "fa": "سطح نمونه — نخست"
+      },
+      "threshold": 800
+    }
+  ],
+  "leaderboard": [
+    { "rank": 1, "alias": "IB · A***d", "country": "AE", "score": 860, "milestone_id": "sample-champion" },
+    { "rank": 2, "alias": "IB #1042", "country": "SA", "score": 640, "milestone_id": "sample-leader" },
+    { "rank": 3, "alias": "IB · M***r", "country": "EG", "score": 510, "milestone_id": "sample-leader" },
+    { "rank": 4, "alias": "IB #2207", "country": "QA", "score": 430, "milestone_id": "sample-builder" },
+    { "rank": 5, "alias": "IB · L***a", "country": "KW", "score": 260, "milestone_id": "sample-builder" },
+    { "rank": 6, "alias": "IB #3188", "country": "OM", "score": 180, "milestone_id": "sample-starter" },
+    { "rank": 7, "alias": "IB · S***h", "country": "BH", "score": 120, "milestone_id": "sample-starter" },
+    { "rank": 8, "alias": "IB #4410", "country": "JO", "score": 90 },
+    { "rank": 9, "alias": "IB · N***i", "country": "IQ", "score": 40 },
+    { "rank": 10, "alias": "IB #5096", "country": "LB", "score": 15 }
+  ]
+}

@@ -687,6 +687,69 @@
       "tgBody": "Daily market notes, program news and direct support from the regional team.",
       "tgCta": "Open Telegram"
     },
+    "ib-weekly-cash-event": {
+      "title": "WeGolden IB Weekly Cash Event",
+      "lead": "A four-week cash pool for introducing brokers. The rules and reward tiers are not final, and the figures on this page load from the weekly data file.",
+      "description": "Prototype board for the WeGolden IB weekly cash event. Sample figures only until the rules are final. Trading involves risk.",
+      "loading": "Loading the weekly figures…",
+      "noscript": "Turn on JavaScript to load the weekly figures.",
+      "weekOf": "Week {n} of {total}",
+      "updated": "Last updated",
+      "zone": "Dubai time (UTC+4)",
+      "status": {
+        "upcoming": "Upcoming",
+        "live": "Live",
+        "closed": "Closed"
+      },
+      "countdown": {
+        "title": "This week's clock",
+        "opens": "This week opens in",
+        "closes": "This week closes in",
+        "closed": "This week is closed",
+        "closeAt": "Weekly close: {time}",
+        "unavailable": "The close time is not in the data file yet.",
+        "days": "Days",
+        "hours": "Hours",
+        "minutes": "Minutes",
+        "seconds": "Seconds"
+      },
+      "pool": {
+        "title": "Pool remaining this week",
+        "of": "{remaining} of {total}",
+        "bar": "Share of this week's pool still remaining",
+        "note": "This is the amount of the weekly pool still shown as available. It is not a payment to any partner."
+      },
+      "milestones": {
+        "title": "Reward milestones",
+        "sub": "Names and thresholds come from the weekly data file. They stay samples until the terms are final.",
+        "at": "{score} {unit}",
+        "reached": "{count} on this board",
+        "empty": "No milestones in this data file."
+      },
+      "board": {
+        "title": "This week's board",
+        "sub": "Aliases only. The score is the qualifying figure named in the data file.",
+        "rank": "Rank",
+        "partner": "Partner",
+        "country": "Country",
+        "milestone": "Milestone reached",
+        "none": "—",
+        "noneLabel": "No milestone yet",
+        "empty": "No rows for this week yet.",
+        "scoreFallback": "Score"
+      },
+      "sample": "Sample data. The aliases, scores and milestone names on this page are fictional. This is not a live result.",
+      "delayed": "These figures may be delayed. The last update is more than 24 hours old.",
+      "error": "The figures could not be loaded. This page will try again in a few minutes.",
+      "errorKeep": "The latest refresh failed. The figures below are from the last successful load.",
+      "provisional": "Provisional. These results are not verified yet.",
+      "refresh": "This page reloads the data file about every 5 minutes.",
+      "how": {
+        "title": "How this works",
+        "tag": "Placeholder — pending final terms",
+        "body": "This note is a placeholder. The final rules and reward tiers are not decided. The page shows one weekly cash pool, a qualifying score, and the milestones supplied in the data file. Taking part in a week does not pay anyone merely for signing up, and nothing here is a promise of profit. When the official terms are published, this note will be replaced with those rules."
+      }
+    },
     "brochure": {
       "title": "Partner brochure",
       "lead": "Flip through the WeGolden partner catalogue — rebates, rewards, conditions and how to join.",
