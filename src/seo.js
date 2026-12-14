@@ -161,7 +161,7 @@ export function structuredData({ ctx, title, description, canonical, image }) {
       url: config.siteUrl,
       logo: {
         '@type': 'ImageObject',
-        url: `${config.siteUrl}/assets/img/logo/wegolden-mena-logo-yellow.png`,
+        url: `${config.siteUrl}/assets/img/logo/wegolden-tm-logo-yellow-1200w.png`,
       },
       email: config.contact.support,
       sameAs: sameAs(config),
