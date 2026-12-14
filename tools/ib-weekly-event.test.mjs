@@ -7,7 +7,8 @@ import { build } from '../build.js';
 import { containsConfidential } from '../src/blog/confidential.js';
 import { config } from '../src/config.js';
 import { eventRequest } from '../src/assets-worker.js';
-import { findWeek, goldenHour, isStale, poolRemaining } from '../public/assets/js/ib-weekly-event-logic.js';
+import { findWeek, goldenHour, isStale, poolRemaining, publicAlias } from '../public/assets/js/ib-weekly-event-logic.js';
+import { sanitizeLeaderboard } from './sanitize-ib-weekly-leaderboard.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const SAMPLE_PATH = join(ROOT, 'public/data/ib-weekly-event/current.json');
@@ -16,6 +17,52 @@ function keys(value, prefix = '') {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return prefix ? [prefix] : [];
   return Object.entries(value).flatMap(([key, child]) => keys(child, prefix ? `${prefix}.${key}` : key));
 }
+
+test('public aliases are only WG- event codes', () => {
+  assert.equal(publicAlias(' wg-7k3p '), 'WG-7K3P');
+  assert.equal(publicAlias('WG-7K3PQ'), 'WG-7K3PQ');
+  assert.equal(publicAlias('WG-7K3PQR'), '');
+  assert.equal(publicAlias('WG-ILOU'), '');
+  assert.equal(publicAlias('XY****12'), '');
+  assert.equal(publicAlias('IB12345'), '');
+  assert.equal(publicAlias('partner@example.com'), '');
+});
+
+test('the leaderboard script keeps aliases and drops staff and private fields', () => {
+  const out = sanitizeLeaderboard({
+    snapshot: { status: 'provisional', generated_at: '2026-12-15T10:30:00+04:00' },
+    ibs: [
+      {
+        ib_code_masked: 'wg-7k3p',
+        market: 'EG',
+        qualified_clients_week: 2,
+        rank_week: 1,
+        rank_tied: false,
+        meets_top_prize_minimum: true,
+        record_status: 'provisional',
+        net_qualifying_week_usd: 1500,
+        ib_key: 'secret',
+        golden_hour: { deposit_usd: 400 },
+      },
+      { ib_code_masked: 'IB9981', staff: true, market: 'IR' },
+      { ib_code_masked: 'XY****12', market: 'SY' },
+    ],
+  });
+  assert.deepEqual(out.ibs, [
+    {
+      ib_code_masked: 'WG-7K3P',
+      market: 'EG',
+      qualified_clients_week: 2,
+      rank_week: 1,
+      rank_tied: false,
+      meets_top_prize_minimum: true,
+      record_status: 'provisional',
+    },
+  ]);
+  assert.equal(JSON.stringify(out).includes('net_qualifying_week_usd'), false);
+  assert.equal(JSON.stringify(out).includes('deposit_usd'), false);
+  assert.equal(JSON.stringify(out).includes('ib_key'), false);
+});
 
 test('public fund file is sample aggregates only', () => {
   const raw = readFileSync(SAMPLE_PATH, 'utf8');
@@ -68,6 +115,7 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.match(html, clocks[lang]);
       assert.match(terms, clocks[lang]);
       assert.match(html, /SAMPLE DATA|بيانات تجريبية|داده نمونه/);
+      assert.match(html, /WG-7K3P/);
       assert.match(html, /10:30/);
       assert.match(html, /1–2 business days \(Dubai working days\)|خلال يوم إلى يومَي عمل \(حسب أيام العمل في دبي\)|۱ تا ۲ روز کاری \(روزهای کاری دبی\)/);
       assert.match(html, /18:00–19:00/);

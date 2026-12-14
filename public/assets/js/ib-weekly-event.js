@@ -1,6 +1,6 @@
 /**
  * Fills the public event page from /data/ib-weekly-event/current.json.
- * Aggregates and masked codes only. No client names and no Net figures.
+ * Aggregates and IB aliases only. No client names and no Net figures.
  */
 import {
   REFRESH_MS,

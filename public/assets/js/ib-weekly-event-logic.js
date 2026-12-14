@@ -117,12 +117,12 @@ export function formatRange(start, end, lang) {
   return `${a} – ${b}`;
 }
 
+/** Fixed per-event alias. Letters that look like digits (I, L, O, U) are left out. */
+export const PUBLIC_ALIAS = /^WG-[0-9A-HJKMNP-TV-Z]{4,5}$/;
+
 export function publicAlias(value) {
-  const alias = String(value ?? '').replace(/\s+/g, ' ').trim();
-  if (alias.length < 2 || alias.length > 32) return '';
-  if (/[@]|https?:|www\./i.test(alias)) return '';
-  if (/\d{7,}/.test(alias)) return '';
-  return alias;
+  const alias = String(value ?? '').trim().toUpperCase();
+  return PUBLIC_ALIAS.test(alias) ? alias : '';
 }
 
 export function tickerMinutes(item, now) {

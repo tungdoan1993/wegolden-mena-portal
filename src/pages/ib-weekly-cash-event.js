@@ -119,6 +119,7 @@ export default {
       <section class="section section--tight" aria-labelledby="ib-ticker-title">
         <div class="container">
           <h2 id="ib-ticker-title" class="section-title">${escapeHtml(p.tickerTitle)}</h2>
+          <p class="section-sub">${escapeHtml(p.tickerNote)}</p>
           <div class="ib-marquee" data-ticker><p>${escapeHtml(p.loading)}</p></div>
         </div>
       </section>
