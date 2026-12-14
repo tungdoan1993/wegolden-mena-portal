@@ -2,15 +2,22 @@ import { icon } from '../components.js';
 
 const NAV = ['index', 'guides', 'blog', 'promotions', 'partners', 'about', 'activities'];
 
+const LOGO_WIDTHS = [440, 600, 1200];
+
 export function brand(ctx, { lazy = false } = {}) {
   const extra = lazy ? ' loading="lazy" decoding="async"' : ' decoding="async"';
-  const png = ctx.asset('img/logo/wegolden-mena-logo-white.png');
-  const webp = ctx.asset('img/logo/wegolden-mena-logo-white.webp');
+  const png = (width) => ctx.asset(`img/logo/wegolden-tm-logo-white-${width}w.png`);
+  const webp = (width) => ctx.asset(`img/logo/wegolden-tm-logo-white-${width}w.webp`);
+  const pngSet = LOGO_WIDTHS.map((width) => `${png(width)} ${width}w`).join(', ');
+  const webpSet = LOGO_WIDTHS.map((width) => `${webp(width)} ${width}w`).join(', ');
+  const sizes = lazy
+    ? '160px'
+    : '(max-width: 600px) 110px, (max-width: 1023px) 110px, (max-width: 1279px) 100px, (max-width: 1479px) 115px, 130px';
   return `
-    <a class="brand" href="${ctx.href('index')}" aria-label="WeGolden MENA">
+    <a class="brand" href="${ctx.href('index')}" aria-label="WeGolden">
       <picture>
-        <source srcset="${webp} 400w" sizes="(max-width: 600px) 105px, 160px" type="image/webp">
-        <img src="${png}" alt="WeGolden MENA" width="660" height="288"${extra}>
+        <source srcset="${webpSet}" sizes="${sizes}" type="image/webp">
+        <img src="${png(600)}" srcset="${pngSet}" sizes="${sizes}" alt="WeGolden" width="440" height="195"${extra}>
       </picture>
     </a>`;
 }
