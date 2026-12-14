@@ -1,4 +1,5 @@
 import { escapeAttr, escapeHtml } from '../seo.js';
+import { ghTable } from '../ib-weekly-event/clocks.js';
 
 function clock(prefix, labels) {
   const unit = (key, label) =>
@@ -9,9 +10,10 @@ function clock(prefix, labels) {
 function tiers(p, show) {
   if (!show) return `<p>${escapeHtml(p.amountsHidden)}</p>`;
     const golden = /golden hour|الساعة الذهبية|ساعت طلایی/i;
+    const table = ghTable(p.ghMarkets);
     return `
     <p>${escapeHtml(p.tiersIntro)}</p>
-    <ul class="ib-tiers">${p.tiers.map((item) => `<li class="card ib-tier"><h3>${escapeHtml(item.title)}</h3>${golden.test(item.title) ? `<p class="ib-gh-clocks" dir="ltr">${escapeHtml(p.ghClocks)}</p>` : ''}<p>${escapeHtml(item.body)}</p></li>`).join('')}</ul>`;
+    <ul class="ib-tiers">${p.tiers.map((item) => `<li class="card ib-tier"><h3>${escapeHtml(item.title)}</h3>${golden.test(item.title) ? table : ''}<p>${escapeHtml(item.body)}</p></li>`).join('')}</ul>`;
 }
 
 /** Public event page. Not in the nav, sitemap, or hreflang cluster. */
@@ -60,14 +62,19 @@ export default {
             <p class="lead">${escapeHtml(p.lead)}</p>
             <p class="ib-chip" data-week>${escapeHtml(p.loading)}</p>
             <div class="btn-row ib-cta">
-              <a class="btn btn-primary" href="${ctx.href('partners')}#partner-form">${escapeHtml(p.cta)}</a>
+              <a class="btn btn-primary" href="https://wegolden.com/ib/" target="_blank" rel="noopener">${escapeHtml(p.cta)}</a>
               <a class="btn btn-outline" href="${ctx.termsHref}">${escapeHtml(p.termsCta)}</a>
             </div>
           </div>
           <div class="ib-jar">
             <div class="ib-tank__neck" aria-hidden="true"></div>
-            <div class="ib-tank" data-meter role="meter" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0" aria-label="${escapeAttr(p.remainingLabel)}">
-              <div class="ib-tank__liquid" data-liquid></div>
+            <div class="ib-tank" data-meter role="meter" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="1000" aria-label="${escapeAttr(p.remainingLabel)}">
+              <div class="ib-tank__liquid" data-liquid>
+                <span class="ib-tank__wave" aria-hidden="true"></span>
+              </div>
+              <span class="ib-coin" aria-hidden="true"></span>
+              <span class="ib-coin ib-coin--b" aria-hidden="true"></span>
+              <span class="ib-coin ib-coin--c" aria-hidden="true"></span>
             </div>
             <p class="ib-jar__kicker">${escapeHtml(p.remainingLabel)}</p>
             <p class="ib-jar__value" data-remaining dir="ltr">—</p>
@@ -94,7 +101,7 @@ export default {
               <p class="footnote" data-gh-dubai></p>
               <p class="footnote" data-gh-tehran hidden></p>
               <p class="footnote" data-gh-local></p>
-              <p class="ib-gh-clocks" dir="ltr">${escapeHtml(p.ghClocks)}</p>
+              ${ghTable(p.ghMarkets)}
               <p class="footnote">${escapeHtml(p.ghNote)}</p>
             </article>
             <article class="card">

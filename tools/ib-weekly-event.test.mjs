@@ -28,14 +28,15 @@ test('public fund file is sample aggregates only', () => {
   assert.equal(data.weeks[0].buckets.find((b) => b.id === 'golden_hour').total, 120);
   assert.equal(data.weeks[0].buckets.find((b) => b.id === 'reserve').total, 130);
   assert.equal(data.weeks[1].buckets.find((b) => b.id === 'golden_hour').total, 140);
-  assert.equal(poolRemaining(data.buckets), 800);
+  assert.equal(poolRemaining(data.buckets), 1000);
+  assert.equal(data.buckets.reduce((sum, item) => sum + item.total, 0), 1000);
+  assert.deepEqual(data.ticker, []);
   assert.equal(findWeek(data.weeks, new Date('2026-12-14T22:00:00+04:00')).phase, 'upcoming');
   assert.equal(findWeek(data.weeks, new Date('2026-12-16T12:00:00+04:00')).week.number, 1);
   assert.equal(goldenHour(new Date('2026-12-16T20:30:00+04:00'), data.golden_hour).live, true);
   assert.equal(goldenHour(new Date('2026-12-16T19:00:00+04:00'), data.golden_hour).live, false);
   assert.equal(isStale(data.generated_at, new Date('2026-12-16T00:00:00+04:00')), true);
   assert.equal(/net_qualifying|deposit_usd|ib_key|email/i.test(raw), false);
-  for (const item of data.ticker) assert.match(item.ib_code_masked, /^[A-Z0-9]{2}\*{4}[A-Z0-9]{2}$/);
 });
 
 test('event and terms pages stay unlisted and show the public rules', async () => {
@@ -53,9 +54,9 @@ test('event and terms pages stay unlisted and show the public rules', async () =
     assert.doesNotMatch(sitemap, /ib-weekly-cash-event/);
     assert.doesNotMatch(readFileSync(join(out, 'en/index.html'), 'utf8'), /ib-weekly-cash-event/);
     const clocks = {
-      en: /Cairo 18:00–19:00/,
-      ar: /القاهرة 18:00–19:00/,
-      fa: /تهران ۱۹:۳۰–۲۰:۳۰/,
+      en: /Cairo/,
+      ar: /القاهرة/,
+      fa: /تهران/,
     };
     for (const lang of ['en', 'ar', 'fa']) {
       const html = readFileSync(join(out, lang, 'ib-weekly-cash-event/index.html'), 'utf8');
@@ -68,7 +69,11 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.match(terms, clocks[lang]);
       assert.match(html, /SAMPLE DATA|بيانات تجريبية|داده نمونه/);
       assert.match(html, /10:30/);
-      assert.match(html, /business hours|ساعة عمل|ساعت کاری/);
+      assert.match(html, /1–2 business days \(Dubai working days\)|خلال يوم إلى يومَي عمل \(حسب أيام العمل في دبي\)|۱ تا ۲ روز کاری \(روزهای کاری دبی\)/);
+      assert.match(html, /18:00–19:00/);
+      assert.match(html, /19:30–20:30/);
+      assert.match(html, /data-gh-table/);
+      assert.match(html, /https:\/\/wegolden\.com\/ib\//);
       assert.doesNotMatch(html, /Iraq not included|لم يُدرج العراق|عراق شامل نمی‌شود/);
       const nav = html.match(/<nav class="main-nav"[\s\S]*?<\/ul>/)[0];
       assert.doesNotMatch(nav, /ib-weekly-cash-event/);

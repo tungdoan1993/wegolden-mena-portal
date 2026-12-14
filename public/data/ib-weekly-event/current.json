@@ -54,15 +54,10 @@
     }
   ],
   "buckets": [
-    { "id": "milestones", "total": 500, "remaining": 340 },
-    { "id": "golden_hour", "total": 120, "remaining": 80 },
+    { "id": "milestones", "total": 500, "remaining": 500 },
+    { "id": "golden_hour", "total": 120, "remaining": 120 },
     { "id": "top3", "total": 250, "remaining": 250 },
     { "id": "reserve", "total": 130, "remaining": 130 }
   ],
-  "ticker": [
-    { "ib_code_masked": "AB****17", "reward_type": "milestone", "amount": 15, "at": "2026-12-14T23:01:00+04:00", "minutes_ago": 12 },
-    { "ib_code_masked": "CD****42", "reward_type": "golden_hour", "amount": 20, "at": "2026-12-14T22:25:00+04:00", "minutes_ago": 48 },
-    { "ib_code_masked": "EF****81", "reward_type": "milestone", "amount": 10, "at": "2026-12-14T21:38:00+04:00", "minutes_ago": 95 },
-    { "ib_code_masked": "GH****03", "reward_type": "milestone", "amount": 30, "at": "2026-12-14T20:13:00+04:00", "minutes_ago": 180 }
-  ]
+  "ticker": []
 }

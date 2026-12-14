@@ -1,4 +1,5 @@
 import { escapeHtml } from '../seo.js';
+import { ghTable } from '../ib-weekly-event/clocks.js';
 import { formatMoney, formatRange } from '../../public/assets/js/ib-weekly-event-logic.js';
 
 function schedule(ctx) {
@@ -17,10 +18,10 @@ function schedule(ctx) {
     .join('');
 }
 
-function section(block, showAmounts, clocks) {
+function section(block, showAmounts, markets) {
   if (block.amounts && !showAmounts) return '';
   const golden = /golden hour|الساعة الذهبية|ساعت طلایی/i.test(block.title);
-  const clockLine = golden && clocks ? `<p class="ib-gh-clocks" dir="ltr">${escapeHtml(clocks)}</p>` : '';
+  const clockLine = golden ? ghTable(markets) : '';
   const paragraphs = (block.paragraphs || []).map((text) => `<p>${escapeHtml(text)}</p>`).join('');
   const bullets = block.bullets?.length
     ? `<ul class="note-list">${block.bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`
@@ -30,6 +31,7 @@ function section(block, showAmounts, clocks) {
 
 /** Public terms. Amounts render only when showRewardAmountsPublic is true. */
 export default {
+  scripts: [{ src: 'js/ib-weekly-event.js', module: true }],
   title: (t) => t.pages['ib-weekly-cash-event-terms'].title,
   render(ctx) {
     const p = ctx.t.pages['ib-weekly-cash-event-terms'];
@@ -52,7 +54,7 @@ export default {
         <ol class="ib-schedule">${schedule(ctx)}</ol>
         <p class="footnote">${escapeHtml(p.scheduleNote)}</p>
         ${hidden}
-        ${(p.sections || []).map((block) => section(block, show, ctx.t.pages['ib-weekly-cash-event'].ghClocks)).join('')}
+        ${(p.sections || []).map((block) => section(block, show, ctx.t.pages['ib-weekly-cash-event'].ghMarkets)).join('')}
         <p class="risk">${escapeHtml(p.risk)}</p>
         <p><strong>${escapeHtml(p.perTc)}</strong></p>
       </div>

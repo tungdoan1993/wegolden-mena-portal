@@ -270,6 +270,7 @@ function boot() {
       paint(new Date(), true);
     } catch {
       show(nodes.error, true);
+      show(nodes.sample, true);
     }
   }
 
@@ -280,4 +281,26 @@ function boot() {
   }, 1000);
 }
 
+function highlightGhTables() {
+  let tz = '';
+  try {
+    tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    tz = '';
+  }
+  const lang = document.documentElement.lang;
+  const fallback = lang === 'fa' ? 'Asia/Tehran' : lang === 'ar' ? 'Africa/Cairo' : 'Asia/Dubai';
+  document.querySelectorAll('[data-gh-table]').forEach((table) => {
+    const body = table.tBodies[0];
+    if (!body) return;
+    const rows = [...body.querySelectorAll('tr[data-zone]')];
+    const match = rows.find((row) => row.dataset.zone === tz) || rows.find((row) => row.dataset.zone === fallback);
+    if (!match) return;
+    rows.forEach((row) => row.classList.remove('is-local'));
+    match.classList.add('is-local');
+    body.prepend(match);
+  });
+}
+
+highlightGhTables();
 boot();
