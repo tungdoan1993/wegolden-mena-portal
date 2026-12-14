@@ -110,3 +110,10 @@
 .form-status { font-size: var(--fs-sm); min-block-size: 1.4em; }
 .form-status.is-success { color: var(--success); }
 .form-status.is-error { color: var(--danger); }
+.form-status.is-unavailable { color: var(--text); }
+.lead-actions { display: grid; gap: var(--space-3); }
+.lead-actions .btn { white-space: normal; text-align: center; }
+.lead-actions__secondary { display: grid; gap: var(--space-3); }
+@media (min-width: 640px) {
+  .lead-actions__secondary { grid-template-columns: 1fr 1fr; }
+}

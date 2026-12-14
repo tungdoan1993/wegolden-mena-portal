@@ -39,7 +39,7 @@ wegolden-portal/
 | Links, Telegram, emails, domain | `src/config.js` |
 | Show the mascot on Farsi pages | add `'fa'` to `mascot.languages` in `src/config.js` |
 | Add an Arabic/Farsi brochure | put the file in `public/brochure/`, add it to `brochures` in `src/config.js` |
-| Connect lead form to HubSpot | `leadFormEndpoint` in `src/config.js` |
+| Connect the IB form to HubSpot | `hubspotForm.portalId` and `hubspotForm.formGuid` in `src/config.js` (both required). `leadFormEndpoint` is used only when those are empty |
 | Brand colours / fonts | `public/assets/css/tokens.css` (source: brand-assets/brand.json → mena) |
 | Add a blog post | `content/blog/<slug>/` — see [Adding a blog post](#adding-a-blog-post) |
 | Publish IB winners | `content/winners/YYYY-MM.json` — see [Latest winners](#latest-winners) |
