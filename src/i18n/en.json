@@ -689,66 +689,215 @@
     },
     "ib-weekly-cash-event": {
       "title": "WeGolden IB Weekly Cash Event",
-      "lead": "A four-week cash pool for introducing brokers. The rules and reward tiers are not final, and the figures on this page load from the weekly data file.",
-      "description": "Prototype board for the WeGolden IB weekly cash event. Sample figures only until the rules are final. Trading involves risk.",
-      "loading": "Loading the weekly figures…",
-      "noscript": "Turn on JavaScript to load the weekly figures.",
-      "weekOf": "Week {n} of {total}",
-      "updated": "Last updated",
-      "zone": "Dubai time (UTC+4)",
-      "status": {
-        "upcoming": "Upcoming",
-        "live": "Live",
-        "closed": "Closed"
-      },
-      "countdown": {
-        "title": "This week's clock",
-        "opens": "This week opens in",
-        "closes": "This week closes in",
-        "closed": "This week is closed",
-        "closeAt": "Weekly close: {time}",
-        "unavailable": "The close time is not in the data file yet.",
-        "days": "Days",
-        "hours": "Hours",
-        "minutes": "Minutes",
-        "seconds": "Seconds"
-      },
-      "pool": {
-        "title": "Pool remaining this week",
-        "of": "{remaining} of {total}",
-        "bar": "Share of this week's pool still remaining",
-        "note": "This is the amount of the weekly pool still shown as available. It is not a payment to any partner."
-      },
-      "milestones": {
-        "title": "Reward milestones",
-        "sub": "Names and thresholds come from the weekly data file. They stay samples until the terms are final.",
-        "at": "{score} {unit}",
-        "reached": "{count} on this board",
-        "empty": "No milestones in this data file."
-      },
-      "board": {
-        "title": "This week's board",
-        "sub": "Aliases only. The score is the qualifying figure named in the data file.",
-        "rank": "Rank",
-        "partner": "Partner",
-        "country": "Country",
-        "milestone": "Milestone reached",
-        "none": "—",
-        "noneLabel": "No milestone yet",
-        "empty": "No rows for this week yet.",
-        "scoreFallback": "Score"
-      },
-      "sample": "Sample data. The aliases, scores and milestone names on this page are fictional. This is not a live result.",
+      "lead": "Cash rewards for active IB partners in Egypt, Syria, Iran and Iraq. Four cycles, from 15 December 2026 to 10 January 2027, Dubai time. The jar shows how much of this cycle’s fund is still available.",
+      "description": "WeGolden IB Weekly Cash Event for Egypt, Syria, Iran and Iraq, 15 Dec 2026 to 10 Jan 2027. Trading on leverage involves risk.",
+      "loading": "Loading this cycle’s fund…",
+      "noscript": "Turn on JavaScript to load the weekly fund.",
+      "sample": "SAMPLE DATA. The fund levels and masked codes on this page are fictional. This is not a live result.",
       "delayed": "These figures may be delayed. The last update is more than 24 hours old.",
-      "error": "The figures could not be loaded. This page will try again in a few minutes.",
-      "errorKeep": "The latest refresh failed. The figures below are from the last successful load.",
-      "provisional": "Provisional. These results are not verified yet.",
-      "refresh": "This page reloads the data file about every 5 minutes.",
-      "how": {
-        "title": "How this works",
-        "tag": "Placeholder — pending final terms",
-        "body": "This note is a placeholder. The final rules and reward tiers are not decided. The page shows one weekly cash pool, a qualifying score, and the milestones supplied in the data file. Taking part in a week does not pay anyone merely for signing up, and nothing here is a promise of profit. When the official terms are published, this note will be replaced with those rules."
-      }
+      "error": "The fund figures could not be loaded. This page will try again in a few minutes.",
+      "weekOf": "Cycle {n} of {total}",
+      "remainingLabel": "Remaining this week",
+      "ofTotal": "{remaining} of {total}",
+      "bucketOf": "{remaining} of {total}",
+      "bucketsTitle": "This cycle’s fund",
+      "buckets": {
+        "milestones": "Milestones",
+        "golden_hour": "Golden Hour",
+        "top3": "Weekly top 3",
+        "reserve": "Reserve"
+      },
+      "clocksTitle": "Countdowns",
+      "ghTitle": "Golden Hour",
+      "ghLive": "Golden Hour is live now",
+      "ghOpens": "Next Golden Hour opens in",
+      "ghClocks": "20:00–21:00 Dubai · Cairo 18:00–19:00 · Damascus 19:00–20:00 · Baghdad/Erbil 19:00–20:00 · Tehran 19:30–20:30",
+      "ghNote": "The $20 is held in full for 14 days and paid only if the winning deposit stays with no withdrawal.",
+      "weekTitle": "Weekly close",
+      "weekCloses": "This cycle closes in",
+      "weekClosed": "This cycle is closed",
+      "weekUpcoming": "This cycle has not opened yet",
+      "dubaiTime": "Dubai time",
+      "localTime": "Your local time",
+      "tehranTime": "",
+      "days": "Days",
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "seconds": "Seconds",
+      "tickerTitle": "Just rewarded",
+      "tickerItem": "{alias} · {kind} {amount} · {ago}",
+      "ago": "{n} min ago",
+      "tickerEmpty": "No rewards in this file yet.",
+      "kinds": {
+        "milestone": "Milestone",
+        "golden_hour": "Golden Hour",
+        "top3": "Weekly top 3"
+      },
+      "cycleFunds": "Golden Hour fund {gh} · Reserve {reserve}",
+      "tiersTitle": "Reward tiers",
+      "tiersIntro": "Milestone rewards are first come, first served until that part of the weekly fund is used.",
+      "amountsHidden": "Reward amounts are shown to registered partners in the Partner Area.",
+      "tiers": [
+        {
+          "title": "Qualifying new client",
+          "body": "$10 per qualifying new client, up to 3 a week."
+        },
+        {
+          "title": "Qualifying Net",
+          "body": "$500 of qualifying Net pays $15. $1,000 pays an extra $30. $3,000 pays an extra $100. Each Net tier is paid once per IB per cycle."
+        },
+        {
+          "title": "Golden Hour",
+          "body": "$20 a day to the IB with the highest qualifying deposits in the window (20:00–21:00 Dubai · Cairo 18:00–19:00 · Damascus 19:00–20:00 · Baghdad/Erbil 19:00–20:00 · Tehran 19:30–20:30). Minimum $200, and at most 2 wins per IB per cycle. The prize is held in full for 14 days and paid only if the winning deposit stays with no withdrawal."
+        },
+        {
+          "title": "Weekly top 3",
+          "body": "$120, $80 and $50. Minimum qualifying Net $1,000 and 2 qualifying clients. Maximum $300 per IB per cycle across all of these rewards."
+        }
+      ],
+      "qualifyTitle": "Qualifying client",
+      "qualifyBody": "All of the following must be true. Net means deposits Done minus withdrawals Done.",
+      "qualifyBullets": [
+        "Registered through the IB’s link or ID",
+        "No previous WeGolden account",
+        "KYC completed",
+        "First deposit of $200 or more (Done) during the event",
+        "At least 1 standard lot traded on a closed trade. Trades under 3 pips do not count. Hedged volume does not count; only the net lots count",
+        "A client transferred from another IB does not count"
+      ],
+      "excludedLead": "Excluded:",
+      "excludedBullets": [
+        "Test, SP, internal and fund accounts",
+        "Self-referral"
+      ],
+      "payTitle": "Payment",
+      "payBody": "Paid to the IB wallet. IBs in Iran receive USDT. Milestones and the weekly top 3: 60% within 24–48 business hours after verification, and 40% after a 14-day hold. Golden Hour is held in full for 14 days. If the client withdraws during the hold, the held part may be cancelled.",
+      "cta": "Become a WeGolden IB",
+      "termsCta": "Event terms",
+      "perTc": "All rewards are per official T&C.",
+      "scheduleTitle": "The four cycles",
+      "updated": "Last updated:",
+      "zone": "(Dubai)",
+      "refresh": "Updates at 10:30, 20:00, 21:05 (Golden Hour close) and 22:00 Dubai time, plus a weekly final on Monday morning.",
+      "hashtags": "#WeGolden #WeGoldenMENA",
+      "siteLabel": "wegoldenpartners.com",
+      "dashboardNote": "The live progress dashboard is for registered IBs after they log in.",
+      "risk": "Trading forex and CFDs on leverage involves a high level of risk and you may lose all of your capital. Rewards depend on real client activity and are not guaranteed income.",
+      "reviewNote": ""
+    },
+    "ib-weekly-cash-event-terms": {
+      "title": "IB Weekly Cash Event terms",
+      "lead": "Terms for the WeGolden IB Weekly Cash Event. Markets: Egypt, Syria, Iran and Iraq. Dubai time.",
+      "description": "Terms for the WeGolden IB Weekly Cash Event in Egypt, Syria, Iran and Iraq. Rewards follow the official T&C. Trading on leverage involves risk.",
+      "back": "Back to the event",
+      "scheduleTitle": "Schedule",
+      "scheduleNote": "Cycle 1 runs Tuesday 15 December 2026 00:00 through Sunday 20 December 23:59 Dubai time. Later cycles run Monday 00:00 through Sunday 23:59 Dubai time. Each cycle still has a $1,000 fund. The Golden Hour and reserve amounts above come from the event data file.",
+      "amountsHidden": "Reward amounts are shown to registered partners in the Partner Area.",
+      "reviewNote": "",
+      "perTc": "All rewards are per official T&C.",
+      "risk": "Trading forex and CFDs on leverage involves a high level of risk and you may lose all of your capital. Rewards depend on real client activity and are not guaranteed income.",
+      "sections": [
+        {
+          "title": "Who can join",
+          "paragraphs": [
+            "Approved IB and MIB partners in Egypt, Syria, Iran and Iraq. One person, one IB."
+          ],
+          "bullets": [
+            "WeGolden staff are not eligible, including staff using a personal email, nor their direct family.",
+            "Test, SP, internal and fund accounts are excluded."
+          ]
+        },
+        {
+          "title": "Qualifying client",
+          "paragraphs": [
+            "A qualifying client must meet every condition below. Net means deposits Done minus withdrawals Done. Bonus credit is not a deposit."
+          ],
+          "bullets": [
+            "Registered through the IB’s link or ID",
+            "No previous WeGolden account",
+            "KYC completed",
+            "First deposit of $200 or more (Done) during the event",
+            "At least 1 standard lot traded on a closed trade. Trades under 3 pips do not count. Hedged volume does not count; only the net lots count",
+            "A client transferred from another IB does not count"
+          ]
+        },
+        {
+          "title": "Excluded",
+          "paragraphs": [
+            "The following do not count and are not paid."
+          ],
+          "bullets": [
+            "Test, SP, internal and fund accounts",
+            "Self-referral, including the same KYC, device, IP, payment name, wallet or phone number",
+            "Duplicate IB accounts"
+          ]
+        },
+        {
+          "amounts": true,
+          "title": "Weekly fund",
+          "paragraphs": [
+            "Each cycle has a $1,000 fund in four parts: milestones $500, Golden Hour, weekly top 3 $250, and a reserve. Cycle 1 has six Golden Hour days, so that part is $120 and the reserve is $130. Cycles 2 to 4 have seven Golden Hour days, so that part is $140 and the reserve is $110. The schedule on this page prints those two amounts from the event data file. Unused money does not roll into the next cycle. When the milestone part is used up, new milestone rewards close for that cycle. Golden Hour and the top 3 are not closed by that."
+          ]
+        },
+        {
+          "amounts": true,
+          "title": "Milestones",
+          "paragraphs": [
+            "First come, first served, once per IB per cycle. $10 per qualifying new client, up to 3 ($30). Qualifying Net of $500 pays $15. $1,000 pays an extra $30. $3,000 pays an extra $100. Example: 3 qualifying clients and qualifying Net of $1,000 pays $30 + $15 + $30 = $75."
+          ]
+        },
+        {
+          "amounts": true,
+          "title": "Golden Hour",
+          "paragraphs": [
+            "Every day 20:00–21:00 Dubai, Cairo 18:00–19:00, Damascus 19:00–20:00, Baghdad/Erbil 19:00–20:00, and Tehran 19:30–20:30, $20 goes to the one IB with the highest qualifying deposits in the window, minimum $200. A tie goes to the IB with more qualifying clients. An IB can win at most twice per cycle. If nobody meets the minimum, that day is not paid. The prize is confirmed when the client has traded 1 standard lot within 48 hours; otherwise the next IB is considered. Golden Hour is held in full for 14 days. There is no 60% instant part. It is paid on the next business day after those 14 days only if the winning deposit is still there with no withdrawal. If it is withdrawn, there is no payout and the $20 stays in that day’s Golden Hour fund. It is not passed to the next IB and it does not roll forward."
+          ]
+        },
+        {
+          "amounts": true,
+          "title": "Weekly top 3",
+          "paragraphs": [
+            "$120, $80 and $50, ranked by qualifying Net for the cycle. Minimum qualifying Net $1,000 and 2 qualifying clients. A tie goes to the IB with more qualifying clients. 60% is paid on the Wednesday after the Sunday close, within the business-hour rule below, and 40% 14 days after the close."
+          ]
+        },
+        {
+          "amounts": true,
+          "title": "Cap",
+          "paragraphs": [
+            "Maximum $300 per IB per cycle across milestones, Golden Hour and the top 3. The cycle fund does not exceed $1,000 because each part has its own limit."
+          ]
+        },
+        {
+          "title": "Payment",
+          "paragraphs": [
+            "Paid to the IB wallet. IBs in Iran receive USDT. Milestones and the weekly top 3: 60% within 24–48 business hours after verification, and 40% after a 14-day hold, released only if withdrawals have not taken qualifying Net below the rewarded level. Golden Hour: 100% held for 14 days, as above. If a client withdraws during a hold and the condition is lost, the held part is cancelled first."
+          ]
+        },
+        {
+          "title": "Anti-abuse",
+          "paragraphs": [
+            "WeGolden may refuse, hold or cancel a reward if abuse is suspected. Deposit-and-withdraw cycling can cancel the held part."
+          ]
+        },
+        {
+          "title": "Standard IB program",
+          "paragraphs": [
+            "This event is in addition to the standard IB program. It does not replace that program and it does not reduce it. One client counts toward only one weekly cash reward in a cycle."
+          ]
+        },
+        {
+          "title": "Changes",
+          "paragraphs": [
+            "WeGolden may change or stop the event if there is abuse or a legal or budget change, and will tell participating IBs."
+          ]
+        },
+        {
+          "title": "Dashboard",
+          "paragraphs": [
+            "The live progress dashboard is for registered IBs after they log in. This public page does not show a client’s name, a client’s deposit, or an IB’s Net."
+          ]
+        }
+      ]
     },
     "brochure": {
       "title": "Partner brochure",

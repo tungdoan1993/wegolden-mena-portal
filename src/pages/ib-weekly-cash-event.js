@@ -1,132 +1,160 @@
 import { escapeAttr, escapeHtml } from '../seo.js';
-import { mascot } from '../templates/components.js';
 
-/** Unlisted prototype. Not in the nav, sitemap, or public hreflang cluster. */
+function clock(prefix, labels) {
+  const unit = (key, label) =>
+    `<span class="ib-clock__unit"><b data-${prefix}${key} dir="ltr">—</b><small>${escapeHtml(label)}</small></span>`;
+  return `<div class="ib-clock">${unit('dd', labels.days)}${unit('hh', labels.hours)}${unit('mm', labels.minutes)}${unit('ss', labels.seconds)}</div>`;
+}
+
+function tiers(p, show) {
+  if (!show) return `<p>${escapeHtml(p.amountsHidden)}</p>`;
+    const golden = /golden hour|الساعة الذهبية|ساعت طلایی/i;
+    return `
+    <p>${escapeHtml(p.tiersIntro)}</p>
+    <ul class="ib-tiers">${p.tiers.map((item) => `<li class="card ib-tier"><h3>${escapeHtml(item.title)}</h3>${golden.test(item.title) ? `<p class="ib-gh-clocks" dir="ltr">${escapeHtml(p.ghClocks)}</p>` : ''}<p>${escapeHtml(item.body)}</p></li>`).join('')}</ul>`;
+}
+
+/** Public event page. Not in the nav, sitemap, or hreflang cluster. */
 export default {
-  noindex: true,
   scripts: [{ src: 'js/ib-weekly-event.js', module: true }],
   title: (t) => t.pages['ib-weekly-cash-event'].title,
   render(ctx) {
     const p = ctx.t.pages['ib-weekly-cash-event'];
-    const c = p.countdown;
+    const show = ctx.config.showRewardAmountsPublic === true;
     const cfg = {
       lang: ctx.lang,
       dataUrl: '/data/ib-weekly-event/current.json',
       weekOf: p.weekOf,
-      status: p.status,
-      countdown: {
-        opens: c.opens,
-        closes: c.closes,
-        closed: c.closed,
-        closeAt: c.closeAt,
-        unavailable: c.unavailable,
-      },
-      poolOf: p.pool.of,
-      milestoneAt: p.milestones.at,
-      milestoneReached: p.milestones.reached,
-      milestonesEmpty: p.milestones.empty,
-      boardEmpty: p.board.empty,
-      none: p.board.none,
-      noneLabel: p.board.noneLabel,
-      scoreFallback: p.board.scoreFallback,
+      weekCount: 4,
+      ofTotal: p.ofTotal,
+      bucketOf: p.bucketOf,
+      buckets: p.buckets,
+      kinds: p.kinds,
+      tickerItem: p.tickerItem,
+      ago: p.ago,
+      tickerEmpty: p.tickerEmpty,
+      ghLive: p.ghLive,
+      ghOpens: p.ghOpens,
+      weekCloses: p.weekCloses,
+      weekClosed: p.weekClosed,
+      weekUpcoming: p.weekUpcoming,
+      dubaiTime: p.dubaiTime,
+      localTime: p.localTime,
+      tehranTime: p.tehranTime,
+      cycleFunds: p.cycleFunds,
     };
     const cfgJson = JSON.stringify(cfg).replace(/</g, '\\u003c');
-    const clockUnit = (key, label) =>
-      `<span class="ib-clock__unit"><b data-${key} dir="ltr">—</b><small>${escapeHtml(label)}</small></span>`;
-
+    const review = p.reviewNote ? `<p class="ib-notice" role="note">${escapeHtml(p.reviewNote)}</p>` : '';
     return `
-    <div data-ib-root aria-busy="true">
-      <p class="ib-sample" data-sample role="status" hidden>${escapeHtml(p.sample)}</p>
+    <div data-ib-root>
+      <p class="ib-sample" data-sample role="status"${ctx.eventData?.is_sample ? '' : ' hidden'}>${escapeHtml(p.sample)}</p>
+      ${review}
       <p class="ib-notice" data-delayed role="status" hidden>${escapeHtml(p.delayed)}</p>
       <p class="ib-notice ib-notice--error" data-error role="alert" hidden>${escapeHtml(p.error)}</p>
-      <p class="ib-notice ib-notice--error" data-error-keep role="status" hidden>${escapeHtml(p.errorKeep)}</p>
-      <p class="ib-notice" data-provisional role="status" hidden>${escapeHtml(p.provisional)}</p>
 
-      <section class="page-hero">
-        <div class="container page-hero__inner">
+      <section class="ib-hero">
+        <div class="container ib-hero__grid">
           <div>
             <p class="eyebrow">${escapeHtml(ctx.t.meta.siteName)}</p>
             <h1>${escapeHtml(p.title)}</h1>
             <p class="lead">${escapeHtml(p.lead)}</p>
-            <div class="ib-hero__meta">
-              <span class="ib-chip" data-week>—</span>
-              <span class="ib-chip ib-status" data-status>—</span>
+            <p class="ib-chip" data-week>${escapeHtml(p.loading)}</p>
+            <div class="btn-row ib-cta">
+              <a class="btn btn-primary" href="${ctx.href('partners')}#partner-form">${escapeHtml(p.cta)}</a>
+              <a class="btn btn-outline" href="${ctx.termsHref}">${escapeHtml(p.termsCta)}</a>
             </div>
-            <p class="ib-updated">${escapeHtml(p.updated)} <time data-updated dir="ltr">—</time> <span>${escapeHtml(p.zone)}</span></p>
           </div>
-          ${mascot(ctx, { cls: 'page-hero__mascot', alt: ctx.t.hero.mascotAlt, width: 150, lazy: false, sizes: '(max-width: 600px) 84px, 120px' })}
-        </div>
-      </section>
-
-      <section class="section section--tight" aria-labelledby="ib-clock-title">
-        <div class="container ib-stats">
-          <article class="card ib-card">
-            <h2 id="ib-clock-title">${escapeHtml(c.title)}</h2>
-            <p class="ib-count__label" data-countdown-label>${escapeHtml(p.loading)}</p>
-            <div class="ib-clock" data-countdown-grid>
-              ${clockUnit('dd', c.days)}
-              ${clockUnit('hh', c.hours)}
-              ${clockUnit('mm', c.minutes)}
-              ${clockUnit('ss', c.seconds)}
+          <div class="ib-jar">
+            <div class="ib-tank__neck" aria-hidden="true"></div>
+            <div class="ib-tank" data-meter role="meter" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0" aria-label="${escapeAttr(p.remainingLabel)}">
+              <div class="ib-tank__liquid" data-liquid></div>
             </div>
-            <p class="ib-count__closed" data-countdown-closed hidden>${escapeHtml(c.closed)}</p>
-            <p class="footnote" data-close-at></p>
-          </article>
-          <article class="card ib-card">
-            <h2>${escapeHtml(p.pool.title)}</h2>
-            <p class="ib-pool__value" data-pool-value dir="ltr">—</p>
-            <div class="ib-pool__track" data-pool-bar role="progressbar" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-label="${escapeAttr(p.pool.bar)}">
-              <span class="ib-pool__fill" data-pool-fill></span>
-            </div>
-            <p class="footnote">${escapeHtml(p.pool.note)}</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section section--alt section--tight" aria-labelledby="ib-miles-title">
-        <div class="container">
-          <header class="section-head">
-            <h2 class="section-title" id="ib-miles-title">${escapeHtml(p.milestones.title)}</h2>
-            <p class="section-sub">${escapeHtml(p.milestones.sub)}</p>
-          </header>
-          <ol class="ib-steps" data-milestones>
-            <li class="ib-step ib-step--empty">${escapeHtml(p.loading)}</li>
-          </ol>
-        </div>
-      </section>
-
-      <section class="section section--tight" aria-labelledby="ib-board-title">
-        <div class="container">
-          <header class="section-head">
-            <h2 class="section-title" id="ib-board-title">${escapeHtml(p.board.title)}</h2>
-            <p class="section-sub">${escapeHtml(p.board.sub)}</p>
-          </header>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="${escapeAttr(p.board.title)}">
-            <table class="data-table ib-board">
-              <thead>
-                <tr>
-                  <th scope="col">${escapeHtml(p.board.rank)}</th>
-                  <th scope="col">${escapeHtml(p.board.partner)}</th>
-                  <th scope="col">${escapeHtml(p.board.country)}</th>
-                  <th scope="col" data-score-head>${escapeHtml(p.board.scoreFallback)}</th>
-                  <th scope="col">${escapeHtml(p.board.milestone)}</th>
-                </tr>
-              </thead>
-              <tbody data-board>
-                <tr><td colspan="5">${escapeHtml(p.loading)}</td></tr>
-              </tbody>
-            </table>
+            <p class="ib-jar__kicker">${escapeHtml(p.remainingLabel)}</p>
+            <p class="ib-jar__value" data-remaining dir="ltr">—</p>
+            <p class="ib-jar__of" data-of dir="ltr"></p>
           </div>
+        </div>
+      </section>
+
+      <section class="section section--tight" aria-labelledby="ib-buckets-title">
+        <div class="container">
+          <h2 id="ib-buckets-title" class="section-title">${escapeHtml(p.bucketsTitle)}</h2>
+          <div class="ib-buckets" data-buckets></div>
+        </div>
+      </section>
+
+      <section class="section section--alt section--tight" aria-labelledby="ib-clocks-title">
+        <div class="container">
+          <h2 id="ib-clocks-title" class="sr-only">${escapeHtml(p.clocksTitle)}</h2>
+          <div class="ib-clocks">
+            <article class="card">
+              <h3>${escapeHtml(p.ghTitle)}</h3>
+              <p class="ib-count__label" data-gh-label>${escapeHtml(p.loading)}</p>
+              <div data-gh-clock>${clock('g', p)}</div>
+              <p class="footnote" data-gh-dubai></p>
+              <p class="footnote" data-gh-tehran hidden></p>
+              <p class="footnote" data-gh-local></p>
+              <p class="ib-gh-clocks" dir="ltr">${escapeHtml(p.ghClocks)}</p>
+              <p class="footnote">${escapeHtml(p.ghNote)}</p>
+            </article>
+            <article class="card">
+              <h3>${escapeHtml(p.weekTitle)}</h3>
+              <p class="ib-count__label" data-week-label>${escapeHtml(p.loading)}</p>
+              <div data-week-clock>${clock('', p)}</div>
+              <p class="footnote" data-week-dubai></p>
+              <p class="footnote" data-week-tehran hidden></p>
+              <p class="footnote" data-week-local></p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tight" aria-labelledby="ib-ticker-title">
+        <div class="container">
+          <h2 id="ib-ticker-title" class="section-title">${escapeHtml(p.tickerTitle)}</h2>
+          <div class="ib-marquee" data-ticker><p>${escapeHtml(p.loading)}</p></div>
+        </div>
+      </section>
+
+      <section class="section section--alt section--tight" aria-labelledby="ib-tiers-title">
+        <div class="container">
+          <h2 id="ib-tiers-title" class="section-title">${escapeHtml(p.tiersTitle)}</h2>
+          ${tiers(p, show)}
+        </div>
+      </section>
+
+      <section class="section section--tight">
+        <div class="container ib-split">
+          <article>
+            <h2>${escapeHtml(p.qualifyTitle)}</h2>
+            <p>${escapeHtml(p.qualifyBody)}</p>
+            <ul class="note-list">${(p.qualifyBullets || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+            <p>${escapeHtml(p.excludedLead)}</p>
+            <ul class="note-list">${(p.excludedBullets || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+          </article>
+          <article>
+            <h2>${escapeHtml(p.payTitle)}</h2>
+            <p>${escapeHtml(p.payBody)}</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section section--alt section--tight" aria-labelledby="ib-schedule-title">
+        <div class="container">
+          <h2 id="ib-schedule-title" class="section-title">${escapeHtml(p.scheduleTitle)}</h2>
+          <ol class="ib-schedule" data-schedule></ol>
+          <p class="footnote">${escapeHtml(p.updated)} <time data-updated dir="ltr">—</time> <span>${escapeHtml(p.zone)}</span></p>
           <p class="footnote">${escapeHtml(p.refresh)}</p>
         </div>
       </section>
 
-      <section class="section section--alt section--tight" aria-labelledby="ib-how-title">
+      <section class="section section--tight">
         <div class="container ib-notes">
-          <span class="tag">${escapeHtml(p.how.tag)}</span>
-          <h2 id="ib-how-title">${escapeHtml(p.how.title)}</h2>
-          <p>${escapeHtml(p.how.body)}</p>
-          <p class="risk">${escapeHtml(ctx.t.footer.risk)}</p>
+          <p>${escapeHtml(p.dashboardNote)}</p>
+          <p><strong>${escapeHtml(p.perTc)}</strong> <a class="ib-terms-link" href="${ctx.termsHref}">${escapeHtml(p.termsCta)}</a></p>
+          <p class="risk">${escapeHtml(p.risk)}</p>
+          <p class="ib-tags" dir="ltr">${escapeHtml(p.hashtags)}</p>
+          <p><a href="${ctx.config.siteUrl}/">${escapeHtml(p.siteLabel)}</a></p>
         </div>
       </section>
       <noscript><p class="ib-notice ib-notice--error">${escapeHtml(p.noscript)}</p></noscript>

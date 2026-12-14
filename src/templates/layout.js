@@ -16,7 +16,7 @@ import {
   structuredData,
 } from '../seo.js';
 
-const NO_PROMO_STRIP = ['promotions', 'partner-area', 'ib-weekly-cash-event'];
+const NO_PROMO_STRIP = ['promotions', 'partner-area', 'ib-weekly-cash-event', 'ib-weekly-cash-event-terms'];
 
 const FONTS = {
   en: 'family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700',

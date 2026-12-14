@@ -1,48 +1,37 @@
 /**
- * Pure helpers for the IB weekly cash event board.
- * The browser script imports this file. It does not touch the DOM.
- * Qualification rules are not decided: a row's milestone is the id in the
- * file, and this module does not infer a tier from the score.
+ * Schedule and fund helpers for the public IB weekly cash event page.
+ * Dates and the Golden Hour window come from the JSON. No DOM.
  */
 
-export const STALE_MS = 24 * 60 * 60 * 1000;
 export const REFRESH_MS = 5 * 60 * 1000;
+export const STALE_MS = 24 * 60 * 60 * 1000;
+const ZONE = 'Asia/Dubai';
 
 export function applyTemplate(template, vars) {
   return String(template ?? '').replace(/\{(\w+)\}/g, (_, key) => (vars[key] == null ? '' : String(vars[key])));
 }
 
-export function localeText(value, lang) {
-  if (typeof value === 'string') return value.trim();
-  if (value && typeof value === 'object') {
-    const pick = value[lang] ?? value.en;
-    return typeof pick === 'string' ? pick.trim() : '';
-  }
-  return '';
+export function formatMoney(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return '—';
+  return `$${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0, numberingSystem: 'latn' }).format(n)}`;
 }
 
-/** Closed wins when the file says so, or when week_end has passed. */
-export function phase(data, now) {
-  const start = Date.parse(data?.week_start ?? '');
-  const end = Date.parse(data?.week_end ?? '');
-  const t = now.getTime();
-  if (data?.status === 'closed') return 'closed';
-  if (Number.isFinite(end) && t >= end) return 'closed';
-  if (Number.isFinite(start) && t < start) return 'upcoming';
-  if (data?.status === 'upcoming' && !Number.isFinite(start)) return 'upcoming';
-  if (Number.isFinite(end) && t < end) return 'live';
-  if (data?.status === 'live' || data?.status === 'upcoming') return data.status;
-  return 'upcoming';
+export function poolRemaining(buckets) {
+  return (Array.isArray(buckets) ? buckets : []).reduce((sum, item) => sum + (Number(item?.remaining) || 0), 0);
 }
 
-export function countdownTarget(data, phaseName) {
-  if (phaseName === 'closed') return null;
-  if (phaseName === 'upcoming') {
-    const start = Date.parse(data?.week_start ?? '');
-    return Number.isFinite(start) ? start : null;
-  }
-  const end = Date.parse(data?.week_end ?? '');
-  return Number.isFinite(end) ? end : null;
+export function share(part, total) {
+  const p = Number(part);
+  const t = Number(total);
+  if (!Number.isFinite(p) || !Number.isFinite(t) || t <= 0) return 0;
+  return Math.min(1, Math.max(0, p / t));
+}
+
+export function isStale(updatedAt, now) {
+  const t = Date.parse(updatedAt ?? '');
+  if (!Number.isFinite(t)) return true;
+  return now.getTime() - t > STALE_MS;
 }
 
 export function splitDuration(ms) {
@@ -55,58 +44,79 @@ export function splitDuration(ms) {
   };
 }
 
-export function isStale(updatedAt, now) {
-  const t = Date.parse(updatedAt ?? '');
-  if (!Number.isFinite(t)) return true;
-  return now.getTime() - t > STALE_MS;
+function dubaiDate(now) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
 }
 
-export function formatDubai(iso, lang) {
-  const t = Date.parse(iso ?? '');
-  if (!Number.isFinite(t)) return '';
-  const locale = lang === 'fa' ? 'fa-IR' : lang === 'ar' ? 'ar' : 'en-GB';
-  return new Intl.DateTimeFormat(locale, {
-    timeZone: 'Asia/Dubai',
-    year: 'numeric',
-    month: 'short',
+function addDubaiDay(isoDate) {
+  const next = Date.parse(`${isoDate}T12:00:00+04:00`) + 24 * 60 * 60 * 1000;
+  return dubaiDate(new Date(next));
+}
+
+function clockOn(isoDate, hhmm) {
+  const [hour, minute] = String(hhmm || '00:00').split(':');
+  return Date.parse(`${isoDate}T${hour.padStart(2, '0')}:${String(minute || '0').padStart(2, '0')}:00+04:00`);
+}
+
+/** live during the window; otherwise the next opening instant. */
+export function goldenHour(now, window) {
+  const day = dubaiDate(now);
+  const start = clockOn(day, window?.start || '20:00');
+  const end = clockOn(day, window?.end || '21:00');
+  const t = now.getTime();
+  if (Number.isFinite(start) && Number.isFinite(end) && t >= start && t < end) {
+    return { live: true, target: end };
+  }
+  if (Number.isFinite(start) && t < start) return { live: false, target: start };
+  const tomorrow = clockOn(addDubaiDay(day), window?.start || '20:00');
+  return { live: false, target: Number.isFinite(tomorrow) ? tomorrow : null };
+}
+
+export function findWeek(weeks, now) {
+  const list = Array.isArray(weeks) ? weeks : [];
+  const t = now.getTime();
+  for (const week of list) {
+    const start = Date.parse(week.start);
+    const end = Date.parse(week.end);
+    if (Number.isFinite(start) && Number.isFinite(end) && t >= start && t <= end) {
+      return { week, phase: 'live' };
+    }
+  }
+  if (list.length && t < Date.parse(list[0].start)) return { week: list[0], phase: 'upcoming' };
+  if (list.length && t > Date.parse(list[list.length - 1].end)) return { week: list[list.length - 1], phase: 'closed' };
+  return { week: list[0] || null, phase: 'upcoming' };
+}
+
+const LOCALES = { en: 'en-GB', ar: 'ar', fa: 'fa-IR' };
+
+export function formatWhen(date, lang, timeZone) {
+  const t = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(t.getTime())) return '';
+  const options = {
+    weekday: 'short',
     day: 'numeric',
+    month: 'short',
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
     numberingSystem: 'latn',
-  }).format(t);
+  };
+  if (timeZone) options.timeZone = timeZone;
+  return new Intl.DateTimeFormat(LOCALES[lang] || 'en-GB', options).format(t);
 }
 
-export function formatMoney(value, currency) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return '—';
-  const digits = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0, numberingSystem: 'latn' }).format(n);
-  if (currency === 'USD') return `$${digits}`;
-  return currency ? `${digits} ${currency}` : digits;
+export function formatRange(start, end, lang) {
+  const a = formatWhen(start, lang, ZONE);
+  const b = formatWhen(end, lang, ZONE);
+  if (!a || !b) return '';
+  return `${a} – ${b}`;
 }
 
-export function formatScore(value, unit) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return '—';
-  const digits = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2, numberingSystem: 'latn' }).format(n);
-  return unit ? `${digits} ${unit}` : digits;
-}
-
-export function poolRemainingRatio(remaining, total) {
-  const left = Number(remaining);
-  const cap = Number(total);
-  if (!Number.isFinite(left) || !Number.isFinite(cap) || cap <= 0) return 0;
-  return Math.min(1, Math.max(0, left / cap));
-}
-
-export function thresholdShare(threshold, max) {
-  const t = Number(threshold);
-  const m = Number(max);
-  if (!Number.isFinite(t) || !Number.isFinite(m) || m <= 0) return 0;
-  return Math.min(1, Math.max(0, t / m));
-}
-
-/** Drop an alias that could be an email, a URL, or a long account-style number. */
 export function publicAlias(value) {
   const alias = String(value ?? '').replace(/\s+/g, ' ').trim();
   if (alias.length < 2 || alias.length > 32) return '';
@@ -115,25 +125,9 @@ export function publicAlias(value) {
   return alias;
 }
 
-export function orderedMilestones(list) {
-  return [...(Array.isArray(list) ? list : [])].sort((a, b) => Number(a?.threshold) - Number(b?.threshold));
-}
-
-export function orderedRows(list) {
-  const rank = (row) => {
-    const n = Number(row?.rank);
-    return Number.isFinite(n) ? n : Number.POSITIVE_INFINITY;
-  };
-  return [...(Array.isArray(list) ? list : [])].sort((a, b) => rank(a) - rank(b));
-}
-
-export function markedAt(rows, id) {
-  if (!id || !Array.isArray(rows)) return 0;
-  return rows.filter((row) => row && row.milestone_id === id && publicAlias(row.alias)).length;
-}
-
-export function milestoneLabel(milestones, id, lang) {
-  if (!id) return '';
-  const found = (Array.isArray(milestones) ? milestones : []).find((item) => item && item.id === id);
-  return found ? localeText(found.label, lang) : '';
+export function tickerMinutes(item, now) {
+  if (Number.isFinite(Number(item?.minutes_ago))) return Math.max(0, Math.round(Number(item.minutes_ago)));
+  const t = Date.parse(item?.at ?? '');
+  if (!Number.isFinite(t)) return null;
+  return Math.max(0, Math.round((now.getTime() - t) / 60000));
 }

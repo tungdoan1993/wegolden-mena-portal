@@ -31,30 +31,58 @@ import { layout } from './src/templates/layout.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 
-/** Not in config.pages, so it stays out of the nav, sitemap, and public hreflang. */
-async function renderUnlistedEvent({ dist, lang, t, edition, languages, now }) {
-  const page = 'ib-weekly-cash-event';
-  const { default: tpl } = await import('./src/pages/ib-weekly-cash-event.js');
-  const ctx = {
-    t,
-    lang,
-    page,
-    config,
-    languages,
-    market: edition.market,
-    promos: edition.promos,
-    topbarText: edition.topbarText,
-    href: (p) => `../${p}.html`,
-    asset: (p) => `../../assets/${p}`,
-    altLang: (l) => `../../${l}/${page}/`,
-    winners: edition.winners,
-    now,
-    canonical: `${config.siteUrl}/${lang}/${page}/`,
-    omitHreflang: true,
-  };
-  const html = layout({ ctx, title: tpl.title(t), body: tpl.render(ctx), scripts: tpl.scripts, noindex: true });
-  mkdirSync(join(dist, lang, page), { recursive: true });
-  writeFileSync(join(dist, lang, page, 'index.html'), html);
+/** Not in config.pages, so both URLs stay out of the nav, sitemap, and public hreflang. */
+async function renderUnlistedEvent({ dist, lang, t, edition, languages, now, eventData }) {
+  const specs = [
+    {
+      file: './src/pages/ib-weekly-cash-event.js',
+      page: 'ib-weekly-cash-event',
+      out: join(dist, lang, 'ib-weekly-cash-event', 'index.html'),
+      href: (p) => `../${p}.html`,
+      asset: (p) => `../../assets/${p}`,
+      altLang: (code) => `../../${code}/ib-weekly-cash-event/`,
+      canonical: `${config.siteUrl}/${lang}/ib-weekly-cash-event/`,
+      termsHref: 'terms/',
+      eventHref: './',
+    },
+    {
+      file: './src/pages/ib-weekly-cash-event-terms.js',
+      page: 'ib-weekly-cash-event-terms',
+      out: join(dist, lang, 'ib-weekly-cash-event', 'terms', 'index.html'),
+      href: (p) => `../../${p}.html`,
+      asset: (p) => `../../../assets/${p}`,
+      altLang: (code) => `../../../${code}/ib-weekly-cash-event/terms/`,
+      canonical: `${config.siteUrl}/${lang}/ib-weekly-cash-event/terms/`,
+      termsHref: './',
+      eventHref: '../',
+    },
+  ];
+  for (const spec of specs) {
+    const { default: tpl } = await import(spec.file);
+    const ctx = {
+      t,
+      lang,
+      page: spec.page,
+      config,
+      languages,
+      market: edition.market,
+      promos: edition.promos,
+      topbarText: edition.topbarText,
+      href: spec.href,
+      asset: spec.asset,
+      altLang: spec.altLang,
+      winners: edition.winners,
+      now,
+      eventData,
+      termsHref: spec.termsHref,
+      eventHref: spec.eventHref,
+      canonical: spec.canonical,
+      omitHreflang: true,
+    };
+    const html = layout({ ctx, title: tpl.title(t), body: tpl.render(ctx), scripts: tpl.scripts, noindex: true });
+    mkdirSync(dirname(spec.out), { recursive: true });
+    writeFileSync(spec.out, html);
+  }
 }
 
 function argValue(flag) {
@@ -101,6 +129,7 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
   });
   const wRoots = winnerRoots ?? [join(root, 'content/winners'), ...(drafts ? [join(root, 'tools/fixtures/winners')] : [])];
   const winners = loadWinners({ roots: wRoots, root, drafts });
+  const eventData = JSON.parse(readFileSync(join(root, 'public/data/ib-weekly-event/current.json'), 'utf8'));
 
   function marketContext(lang) {
     const market = config.editions?.[lang];
@@ -221,8 +250,8 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
       count++;
     }
 
-    await renderUnlistedEvent({ dist, lang, t, edition, languages, now });
-    count++;
+    await renderUnlistedEvent({ dist, lang, t, edition, languages, now, eventData });
+    count += 2;
   }
 
   // Root: send visitors to their saved or browser language. Not listed in the sitemap.

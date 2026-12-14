@@ -1,46 +1,22 @@
 /**
- * Renders /data/ib-weekly-event/current.json into the weekly cash-event board.
- * Reloads every 5 minutes. Numbers are text nodes; only flag artwork is ours.
+ * Fills the public event page from /data/ib-weekly-event/current.json.
+ * Aggregates and masked codes only. No client names and no Net figures.
  */
 import {
   REFRESH_MS,
   applyTemplate,
-  countdownTarget,
-  formatDubai,
+  findWeek,
   formatMoney,
-  formatScore,
+  formatRange,
+  formatWhen,
+  goldenHour,
   isStale,
-  localeText,
-  markedAt,
-  milestoneLabel,
-  orderedMilestones,
-  orderedRows,
-  phase,
-  poolRemainingRatio,
+  poolRemaining,
   publicAlias,
+  share,
   splitDuration,
-  thresholdShare,
+  tickerMinutes,
 } from './ib-weekly-event-logic.js';
-
-const FLAGS = {
-  EG: stripes(['#ce1126', '#fff', '#000']),
-  SA: '<rect width="24" height="16" fill="#006c35"/>',
-  AE: `${stripes(['#00732f', '#fff', '#000'])}<rect width="6" height="16" fill="#ff0000"/>`,
-  IQ: stripes(['#ce1126', '#fff', '#000']),
-  JO: `${stripes(['#000', '#fff', '#007a3d'])}<polygon points="0,0 9,8 0,16" fill="#ce1126"/>`,
-  KW: `${stripes(['#007a3d', '#fff', '#ce1126'])}<polygon points="0,0 7,5 7,11 0,16" fill="#000"/>`,
-  QA: '<rect width="9" height="16" fill="#fff"/><rect x="9" width="15" height="16" fill="#8d1b3d"/>',
-  BH: '<rect width="9" height="16" fill="#fff"/><rect x="9" width="15" height="16" fill="#ce1126"/>',
-  OM: `${stripes(['#fff', '#db161b', '#008000'])}<rect width="6" height="16" fill="#db161b"/>`,
-  LB: stripes(['#ee161f', '#fff', '#ee161f']),
-};
-
-function stripes(colors) {
-  const height = 16 / colors.length;
-  return colors
-    .map((color, index) => `<rect x="0" y="${(index * height).toFixed(2)}" width="24" height="${height.toFixed(2)}" fill="${color}"/>`)
-    .join('');
-}
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -50,15 +26,7 @@ function el(tag, className, text) {
 }
 
 function show(node, on) {
-  if (!node) return;
-  node.hidden = !on;
-}
-
-function flagIcon(code) {
-  if (!/^[A-Z]{2}$/.test(code) || !FLAGS[code]) return null;
-  const wrap = document.createElement('span');
-  wrap.innerHTML = `<svg class="winner-flag" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" focusable="false">${FLAGS[code]}</svg>`;
-  return wrap.firstElementChild;
+  if (node) node.hidden = !on;
 }
 
 function boot() {
@@ -70,7 +38,6 @@ function boot() {
     cfg = JSON.parse(cfgNode.textContent);
   } catch {
     show(root.querySelector('[data-error]'), true);
-    root.setAttribute('aria-busy', 'false');
     return;
   }
 
@@ -78,192 +45,217 @@ function boot() {
     sample: root.querySelector('[data-sample]'),
     delayed: root.querySelector('[data-delayed]'),
     error: root.querySelector('[data-error]'),
-    errorKeep: root.querySelector('[data-error-keep]'),
-    provisional: root.querySelector('[data-provisional]'),
     week: root.querySelector('[data-week]'),
-    status: root.querySelector('[data-status]'),
+    schedule: root.querySelector('[data-schedule]'),
+    liquid: root.querySelector('[data-liquid]'),
+    meter: root.querySelector('[data-meter]'),
+    remaining: root.querySelector('[data-remaining]'),
+    of: root.querySelector('[data-of]'),
+    buckets: root.querySelector('[data-buckets]'),
+    ghLabel: root.querySelector('[data-gh-label]'),
+    ghClock: root.querySelector('[data-gh-clock]'),
+    ghDubai: root.querySelector('[data-gh-dubai]'),
+    ghLocal: root.querySelector('[data-gh-local]'),
+    ghTehran: root.querySelector('[data-gh-tehran]'),
+    weekLabel: root.querySelector('[data-week-label]'),
+    weekClock: root.querySelector('[data-week-clock]'),
+    weekDubai: root.querySelector('[data-week-dubai]'),
+    weekLocal: root.querySelector('[data-week-local]'),
+    weekTehran: root.querySelector('[data-week-tehran]'),
+    ticker: root.querySelector('[data-ticker]'),
     updated: root.querySelector('[data-updated]'),
-    countLabel: root.querySelector('[data-countdown-label]'),
-    clock: root.querySelector('[data-countdown-grid]'),
-    closed: root.querySelector('[data-countdown-closed]'),
-    closeAt: root.querySelector('[data-close-at]'),
-    days: root.querySelector('[data-dd]'),
-    hours: root.querySelector('[data-hh]'),
-    minutes: root.querySelector('[data-mm]'),
-    seconds: root.querySelector('[data-ss]'),
-    pool: root.querySelector('[data-pool-value]'),
-    poolBar: root.querySelector('[data-pool-bar]'),
-    poolFill: root.querySelector('[data-pool-fill]'),
-    milestones: root.querySelector('[data-milestones]'),
-    scoreHead: root.querySelector('[data-score-head]'),
-    board: root.querySelector('[data-board]'),
+    dd: root.querySelector('[data-dd]'),
+    hh: root.querySelector('[data-hh]'),
+    mm: root.querySelector('[data-mm]'),
+    ss: root.querySelector('[data-ss]'),
+    gdd: root.querySelector('[data-gdd]'),
+    ghh: root.querySelector('[data-ghh]'),
+    gmm: root.querySelector('[data-gmm]'),
+    gss: root.querySelector('[data-gss]'),
   };
-  const state = { data: null, failed: false };
+  const state = { data: null };
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let counted = false;
 
-  function paintBanners(now) {
-    const data = state.data;
-    show(nodes.error, state.failed && !data);
-    show(nodes.errorKeep, state.failed && !!data);
-    show(nodes.sample, !!data && data.is_sample === true);
-    show(nodes.provisional, !!data && data.provisional === true);
-    show(nodes.delayed, !!data && isStale(data.updated_at, now));
+  function setClock(prefix, target, now) {
+    const parts = splitDuration(target == null ? 0 : target - now.getTime());
+    const map = { dd: parts.days, hh: parts.hours, mm: parts.minutes, ss: parts.seconds };
+    for (const [key, value] of Object.entries(map)) {
+      const node = nodes[prefix + key] || nodes[key];
+      const slot = prefix ? nodes[prefix + key] : nodes[key];
+      if (!slot) continue;
+      slot.textContent = key === 'dd' ? String(value) : String(value).padStart(2, '0');
+    }
+    return map;
   }
 
-  function paintPhase(data, now) {
-    const name = phase(data, now);
-    if (nodes.status) {
-      nodes.status.className = `ib-chip ib-status ib-status--${name}`;
-      nodes.status.textContent = cfg.status?.[name] || name;
-    }
-    if (nodes.week) {
-      const n = Number(data.week_number);
-      const total = Number(data.week_count);
-      nodes.week.textContent =
-        Number.isFinite(n) && Number.isFinite(total) ? applyTemplate(cfg.weekOf, { n, total }) : '—';
-    }
-    if (nodes.updated) {
-      const formatted = formatDubai(data.updated_at, cfg.lang);
-      nodes.updated.textContent = formatted || '—';
-      if (formatted && data.updated_at) nodes.updated.setAttribute('datetime', data.updated_at);
-      else nodes.updated.removeAttribute('datetime');
-    }
-    const target = countdownTarget(data, name);
-    const ticking = target != null && name !== 'closed';
-    show(nodes.clock, ticking);
-    show(nodes.closed, name === 'closed');
-    if (nodes.countLabel) {
-      if (name === 'closed') nodes.countLabel.textContent = cfg.countdown?.closed || '';
-      else if (!ticking) nodes.countLabel.textContent = cfg.countdown?.unavailable || '';
-      else nodes.countLabel.textContent = name === 'upcoming' ? cfg.countdown?.opens || '' : cfg.countdown?.closes || '';
-    }
-    if (ticking) {
-      const parts = splitDuration(target - now.getTime());
-      if (nodes.days) nodes.days.textContent = String(parts.days);
-      if (nodes.hours) nodes.hours.textContent = String(parts.hours).padStart(2, '0');
-      if (nodes.minutes) nodes.minutes.textContent = String(parts.minutes).padStart(2, '0');
-      if (nodes.seconds) nodes.seconds.textContent = String(parts.seconds).padStart(2, '0');
-    }
-    if (nodes.closeAt) {
-      const when = formatDubai(data.week_end, cfg.lang);
-      nodes.closeAt.textContent = when ? applyTemplate(cfg.countdown?.closeAt, { time: when }) : '';
+  function cycleFunds(week) {
+    const buckets = week?.buckets || [];
+    const pick = (id) => buckets.find((item) => item.id === id);
+    const gh = pick('golden_hour');
+    const reserve = pick('reserve');
+    if (!gh || !reserve || !cfg.cycleFunds) return '';
+    return applyTemplate(cfg.cycleFunds, { gh: formatMoney(gh.total), reserve: formatMoney(reserve.total) });
+  }
+
+  function paintSchedule(data) {
+    if (!nodes.schedule) return;
+    nodes.schedule.replaceChildren();
+    for (const week of data.weeks || []) {
+      const li = el('li', 'ib-week');
+      const funds = cycleFunds(week);
+      li.append(
+        el('span', 'ib-week__n', applyTemplate(cfg.weekOf, { n: week.number, total: (data.weeks || []).length })),
+        el('span', 'ib-week__when', formatRange(week.start, week.end, cfg.lang)),
+      );
+      if (funds) li.append(el('span', 'ib-week__funds', funds));
+      nodes.schedule.append(li);
     }
   }
 
-  function paintPool(data) {
-    if (!nodes.pool) return;
-    const text = applyTemplate(cfg.poolOf, {
-      remaining: formatMoney(data.pool_remaining, data.currency),
-      total: formatMoney(data.pool_total, data.currency),
-    });
-    nodes.pool.textContent = text;
-    const ratio = poolRemainingRatio(data.pool_remaining, data.pool_total);
-    if (nodes.poolFill) nodes.poolFill.style.width = `${Math.round(ratio * 1000) / 10}%`;
-    if (nodes.poolBar) {
-      const remaining = Number(data.pool_remaining);
-      const total = Number(data.pool_total);
-      nodes.poolBar.setAttribute('aria-valuenow', String(Number.isFinite(remaining) ? remaining : 0));
-      nodes.poolBar.setAttribute('aria-valuemax', String(Number.isFinite(total) && total > 0 ? total : 0));
-      nodes.poolBar.setAttribute('aria-valuetext', text);
+  function paintFund(data, animate) {
+    const total = Number(data.pool_total);
+    const left = poolRemaining(data.buckets);
+    const ratio = share(left, total);
+    const text = formatMoney(left);
+    if (nodes.liquid) nodes.liquid.style.height = `${Math.round(ratio * 1000) / 10}%`;
+    if (nodes.meter) {
+      nodes.meter.setAttribute('aria-valuenow', String(Number.isFinite(left) ? left : 0));
+      nodes.meter.setAttribute('aria-valuemax', String(Number.isFinite(total) ? total : 0));
+      nodes.meter.setAttribute('aria-valuetext', text);
     }
-  }
-
-  function paintMilestones(data) {
-    const list = nodes.milestones;
-    if (!list) return;
-    list.replaceChildren();
-    const milestones = orderedMilestones(data.milestones);
-    if (!milestones.length) {
-      list.append(el('li', 'ib-step ib-step--empty', cfg.milestonesEmpty || '—'));
-      return;
-    }
-    const max = Math.max(...milestones.map((item) => Number(item.threshold) || 0), 0);
-    const unit = localeText(data.score?.unit, cfg.lang);
-    for (const item of milestones) {
-      const li = el('li', 'ib-step');
-      const top = el('div', 'ib-step__top');
-      top.append(el('span', 'ib-step__index', ''));
-      top.append(el('span', 'ib-step__label', localeText(item.label, cfg.lang) || '—'));
-      const threshold = el('span', 'ib-step__threshold');
-      threshold.dir = 'ltr';
-      threshold.textContent = applyTemplate(cfg.milestoneAt, {
-        score: formatScore(item.threshold, ''),
-        unit,
-      }).trim();
-      top.append(threshold);
-      const track = el('div', 'ib-step__track');
-      const fill = el('span', 'ib-step__fill');
-      fill.style.width = `${Math.round(thresholdShare(item.threshold, max) * 1000) / 10}%`;
-      track.append(fill);
-      const count = markedAt(data.leaderboard, item.id);
-      li.append(top, track, el('p', 'ib-step__count', applyTemplate(cfg.milestoneReached, { count })));
-      list.append(li);
-    }
-  }
-
-  function paintBoard(data) {
-    const body = nodes.board;
-    if (!body) return;
-    if (nodes.scoreHead) {
-      nodes.scoreHead.textContent = localeText(data.score?.label, cfg.lang) || cfg.scoreFallback || 'Score';
-    }
-    body.replaceChildren();
-    const unit = localeText(data.score?.unit, cfg.lang);
-    const rows = orderedRows(data.leaderboard).filter((row) => publicAlias(row?.alias));
-    if (!rows.length) {
-      const tr = document.createElement('tr');
-      const td = el('td', '', cfg.boardEmpty || '—');
-      td.colSpan = 5;
-      tr.append(td);
-      body.append(tr);
-      return;
-    }
-    for (const row of rows) {
-      const tr = document.createElement('tr');
-      const rank = el('td', 'ib-num');
-      rank.dir = 'ltr';
-      rank.textContent = Number.isFinite(Number(row.rank)) ? String(row.rank) : '—';
-      const partner = el('td', 'ib-alias', publicAlias(row.alias));
-      const country = el('td', 'ib-country');
-      const code = typeof row.country === 'string' ? row.country : '';
-      if (/^[A-Z]{2}$/.test(code)) {
-        const icon = flagIcon(code);
-        if (icon) country.append(icon);
-        country.append(el('span', 'sr-only', code));
-        if (!icon) {
-          const letters = el('span', 'ib-country__code', code);
-          letters.dir = 'ltr';
-          country.append(letters);
-        }
+    if (nodes.of) nodes.of.textContent = applyTemplate(cfg.ofTotal, { remaining: text, total: formatMoney(total) });
+    if (nodes.remaining) {
+      if (!animate || reduce) {
+        nodes.remaining.textContent = text;
       } else {
-        country.textContent = '—';
+        const from = 0;
+        const start = performance.now();
+        const step = (t) => {
+          const p = Math.min(1, (t - start) / 900);
+          nodes.remaining.textContent = formatMoney(Math.round(from + (left - from) * p));
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
       }
-      const score = el('td', 'ib-num');
-      score.dir = 'ltr';
-      score.textContent = formatScore(row.score, unit);
-      const milestone = document.createElement('td');
-      const label = milestoneLabel(data.milestones, row.milestone_id, cfg.lang);
-      if (label) milestone.textContent = label;
-      else {
-        milestone.append(el('span', '', cfg.none || '—'), el('span', 'sr-only', cfg.noneLabel || ''));
-      }
-      tr.append(rank, partner, country, score, milestone);
-      body.append(tr);
+    }
+    if (!nodes.buckets) return;
+    nodes.buckets.replaceChildren();
+    for (const bucket of data.buckets || []) {
+      const card = el('article', 'ib-bucket');
+      const name = cfg.buckets?.[bucket.id] || bucket.id;
+      card.append(el('h3', 'ib-bucket__name', name));
+      const value = el('p', 'ib-bucket__value');
+      value.dir = 'ltr';
+      value.textContent = applyTemplate(cfg.bucketOf, {
+        remaining: formatMoney(bucket.remaining),
+        total: formatMoney(bucket.total),
+      });
+      const track = el('div', 'ib-bucket__track');
+      const fill = el('span', 'ib-bucket__fill');
+      fill.style.width = `${Math.round(share(bucket.remaining, bucket.total) * 1000) / 10}%`;
+      track.append(fill);
+      card.append(value, track);
+      nodes.buckets.append(card);
     }
   }
 
-  function paint(now) {
-    paintBanners(now);
-    if (!state.data) {
-      if (state.failed) {
-        if (nodes.milestones) nodes.milestones.replaceChildren();
-        if (nodes.board) nodes.board.replaceChildren();
-      }
+  function paintTicker(data, now) {
+    if (!nodes.ticker) return;
+    nodes.ticker.replaceChildren();
+    const items = (data.ticker || [])
+      .map((item) => {
+        const alias = publicAlias(item.ib_code_masked || item.alias);
+        const minutes = tickerMinutes(item, now);
+        if (!alias || minutes == null) return '';
+        const kind = cfg.kinds?.[item.reward_type || item.kind] || '';
+        return applyTemplate(cfg.tickerItem, {
+          alias,
+          kind,
+          amount: formatMoney(item.amount),
+          ago: applyTemplate(cfg.ago, { n: minutes }),
+        });
+      })
+      .filter(Boolean);
+    if (!items.length) {
+      nodes.ticker.append(el('p', 'footnote', cfg.tickerEmpty || ''));
       return;
     }
-    paintPhase(state.data, now);
-    paintPool(state.data);
-    paintMilestones(state.data);
-    paintBoard(state.data);
+    const track = el('div', reduce ? 'ib-ticker__list' : 'ib-marquee__track');
+    const paint = (hidden) => {
+      const list = el('ul', 'ib-ticker__row');
+      if (hidden) list.setAttribute('aria-hidden', 'true');
+      for (const line of items) list.append(el('li', '', line));
+      return list;
+    };
+    track.append(paint(false));
+    if (!reduce) track.append(paint(true));
+    nodes.ticker.append(track);
+  }
+
+  function paintClocks(data, now) {
+    const found = findWeek(data.weeks, now);
+    if (nodes.week && found.week) {
+      nodes.week.textContent = applyTemplate(cfg.weekOf, {
+        n: found.week.number,
+        total: (data.weeks || []).length || cfg.weekCount,
+      });
+    }
+    const end = found.week ? Date.parse(found.week.end) : NaN;
+    const weekTarget = Number.isFinite(end) ? end : null;
+    if (nodes.weekLabel) {
+      nodes.weekLabel.textContent =
+        found.phase === 'closed' ? cfg.weekClosed : found.phase === 'upcoming' ? cfg.weekUpcoming : cfg.weekCloses;
+    }
+    show(nodes.weekClock, found.phase !== 'closed' && weekTarget != null);
+    if (found.phase !== 'closed') setClock('', weekTarget, now);
+    const gh = goldenHour(now, data.golden_hour);
+    if (nodes.ghLabel) nodes.ghLabel.textContent = gh.live ? cfg.ghLive : cfg.ghOpens;
+    show(nodes.ghClock, !gh.live);
+    if (!gh.live) {
+      const parts = splitDuration((gh.target || now.getTime()) - now.getTime());
+      if (nodes.gdd) nodes.gdd.textContent = String(parts.days);
+      if (nodes.ghh) nodes.ghh.textContent = String(parts.hours).padStart(2, '0');
+      if (nodes.gmm) nodes.gmm.textContent = String(parts.minutes).padStart(2, '0');
+      if (nodes.gss) nodes.gss.textContent = String(parts.seconds).padStart(2, '0');
+    }
+    const ghWhen = gh.target ? new Date(gh.target) : null;
+    const weekWhen = weekTarget ? new Date(weekTarget) : null;
+    const place = (node, label, when, zone) => {
+      if (!node) return;
+      if (!label || !when) {
+        node.hidden = true;
+        return;
+      }
+      node.hidden = false;
+      node.textContent = `${label}: ${formatWhen(when, cfg.lang, zone)}`;
+    };
+    place(nodes.ghDubai, cfg.dubaiTime, ghWhen, 'Asia/Dubai');
+    place(nodes.ghLocal, cfg.localTime, ghWhen);
+    place(nodes.ghTehran, cfg.tehranTime, ghWhen, 'Asia/Tehran');
+    place(nodes.weekDubai, cfg.dubaiTime, weekWhen, 'Asia/Dubai');
+    place(nodes.weekLocal, cfg.localTime, weekWhen);
+    place(nodes.weekTehran, cfg.tehranTime, weekWhen, 'Asia/Tehran');
+    if (nodes.updated) {
+      const stamp = data.generated_at || data.updated_at;
+      const formatted = formatWhen(stamp, cfg.lang, 'Asia/Dubai');
+      nodes.updated.textContent = formatted || '—';
+      if (formatted && stamp) nodes.updated.setAttribute('datetime', stamp);
+    }
+  }
+
+  function paint(now, first) {
+    const data = state.data;
+    if (!data) return;
+    show(nodes.sample, data.is_sample === true);
+    show(nodes.delayed, isStale(data.generated_at || data.updated_at, now));
+    if (first) {
+      paintSchedule(data);
+      paintFund(data, !counted);
+      paintTicker(data, now);
+      counted = true;
+    }
+    paintClocks(data, now);
   }
 
   async function load() {
@@ -273,21 +265,18 @@ function boot() {
       const res = await fetch(url, { cache: 'no-store' });
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
-      if (!data || typeof data !== 'object') throw new Error('shape');
       state.data = data;
-      state.failed = false;
+      show(nodes.error, false);
+      paint(new Date(), true);
     } catch {
-      state.failed = true;
+      show(nodes.error, true);
     }
-    paint(new Date());
-    root.setAttribute('aria-busy', 'false');
   }
 
   load();
   setInterval(load, REFRESH_MS);
   setInterval(() => {
-    if (state.data) paintPhase(state.data, new Date());
-    paintBanners(new Date());
+    if (state.data) paintClocks(state.data, new Date());
   }, 1000);
 }
 

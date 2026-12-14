@@ -6,9 +6,9 @@
  */
 
 export function eventRequest(pathname) {
-  const bare = pathname.match(/^\/(en|ar|fa)\/ib-weekly-cash-event$/);
+  const bare = pathname.match(/^\/(en|ar|fa)\/ib-weekly-cash-event(\/terms)?$/);
   if (bare) return { redirect: `${pathname}/` };
-  const dir = pathname.match(/^\/(en|ar|fa)\/ib-weekly-cash-event\/$/);
+  const dir = pathname.match(/^\/(en|ar|fa)\/ib-weekly-cash-event(\/terms)?\/$/);
   if (dir) return { pathname: `${pathname}index.html` };
   return null;
 }

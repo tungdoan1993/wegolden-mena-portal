@@ -101,5 +101,10 @@ export const config = {
   // HubSpot: https://api.hsforms.com/submissions/v3/integration/submit/<portalId>/<formGuid>
   leadFormEndpoint: '',
 
+  // Reward figures on the public event page and its terms.
+  // The owner set this true for the 15 Dec 2026 preview. Set false to replace
+  // those figures with a line that points partners to the Partner Area.
+  showRewardAmountsPublic: true,
+
   pages: ['index', 'guides', 'blog', 'forex-bonus', 'promotions', 'partners', 'brochure', 'about', 'activities', 'partner-area'],
 };
