@@ -113,13 +113,20 @@ function boot() {
 
   const dateLocale = { en: 'en-GB', ar: 'ar', fa: 'fa-IR' };
 
+  function localDigits(value, lang) {
+    return new Intl.NumberFormat('en-US', {
+      maximumFractionDigits: 0,
+      numberingSystem: lang === 'fa' ? 'arabext' : 'latn',
+    }).format(Number(value));
+  }
+
   function dubaiPart(value, lang, options) {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return '';
     return new Intl.DateTimeFormat(dateLocale[lang] || 'en-GB', {
       ...options,
       timeZone: 'Asia/Dubai',
-      numberingSystem: 'latn',
+      numberingSystem: lang === 'fa' ? 'arabext' : 'latn',
     })
       .format(date)
       .replace(/[,،]/g, '')
@@ -145,7 +152,10 @@ function boot() {
       times.append(clocks);
       if (cfg.dubaiTime) times.append(document.createTextNode(` ${cfg.dubaiTime}`));
       li.append(
-        el('span', 'ib-week__n', applyTemplate(cfg.weekOf, { n: week.number, total: (data.weeks || []).length })),
+        el('span', 'ib-week__n', applyTemplate(cfg.weekOf, {
+          n: localDigits(week.number, cfg.lang),
+          total: localDigits((data.weeks || []).length, cfg.lang),
+        })),
         dates,
         times,
       );
@@ -154,7 +164,7 @@ function boot() {
       const reserve = buckets.find((item) => item.id === 'reserve');
       if (gh && reserve && cfg.cycleFunds) {
         const line = el('span', 'ib-week__funds');
-        fill(line, cfg.cycleFunds, { gh: formatMoney(gh.total), reserve: formatMoney(reserve.total) });
+        fill(line, cfg.cycleFunds, { gh: formatMoney(gh.total, cfg.lang), reserve: formatMoney(reserve.total, cfg.lang) });
         li.append(line);
       }
       nodes.schedule.append(li);
@@ -165,7 +175,7 @@ function boot() {
     const total = Number(data.pool_total);
     const left = poolRemaining(data.buckets);
     const ratio = share(left, total);
-    const text = formatMoney(left);
+    const text = formatMoney(left, cfg.lang);
     if (nodes.liquid) {
       nodes.liquid.style.width = `${Math.round(ratio * 1000) / 10}%`;
       nodes.liquid.style.height = '100%';
@@ -175,7 +185,7 @@ function boot() {
       nodes.meter.setAttribute('aria-valuemax', String(Number.isFinite(total) ? total : 0));
       nodes.meter.setAttribute('aria-valuetext', text);
     }
-    if (nodes.of) fill(nodes.of, cfg.ofTotal, { remaining: text, total: formatMoney(total) });
+    if (nodes.of) fill(nodes.of, cfg.ofTotal, { remaining: text, total: formatMoney(total, cfg.lang) });
     if (nodes.remaining) nodes.remaining.textContent = text;
     if (!nodes.buckets) return;
     nodes.buckets.replaceChildren();
@@ -185,8 +195,8 @@ function boot() {
       card.append(el('h3', 'ib-bucket__name', name));
       const value = el('p', 'ib-bucket__value');
       fill(value, cfg.bucketOf, {
-        remaining: formatMoney(bucket.remaining),
-        total: formatMoney(bucket.total),
+        remaining: formatMoney(bucket.remaining, cfg.lang),
+        total: formatMoney(bucket.total, cfg.lang),
       });
       const track = el('div', 'ib-bucket__track');
       const bar = el('span', 'ib-bucket__fill');
@@ -208,8 +218,8 @@ function boot() {
         return {
           alias,
           kind: cfg.kinds?.[item.reward_type || item.kind] || '',
-          amount: formatMoney(item.amount),
-          ago: applyTemplate(cfg.ago, { n: minutes }),
+          amount: formatMoney(item.amount, cfg.lang),
+          ago: applyTemplate(cfg.ago, { n: localDigits(minutes, cfg.lang) }),
         };
       })
       .filter(Boolean);
@@ -237,8 +247,8 @@ function boot() {
     const found = findWeek(data.weeks, now);
     if (nodes.week && found.week) {
       nodes.week.textContent = applyTemplate(cfg.weekOf, {
-        n: found.week.number,
-        total: (data.weeks || []).length || cfg.weekCount,
+        n: localDigits(found.week.number, cfg.lang),
+        total: localDigits((data.weeks || []).length || cfg.weekCount, cfg.lang),
       });
     }
     const end = found.week ? Date.parse(found.week.end) : NaN;

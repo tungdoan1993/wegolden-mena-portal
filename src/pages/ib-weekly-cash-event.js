@@ -31,7 +31,7 @@ function aliasNote(text) {
 /** EN uses the word LIVE. AR and FA keep the approved nav strings. */
 function livePill(ctx) {
   const word = ctx.lang === 'en' ? 'LIVE' : ctx.t.nav.partnerLeagueLive;
-  return `<p class="live-pill"><span class="live-pill__dot" aria-hidden="true"></span><span class="live-pill__word">${escapeHtml(word)}</span></p>`;
+  return `<p class="live-pill live-pill--lg"><span class="live-pill__dot" aria-hidden="true"></span><span class="live-pill__word">${escapeHtml(word)}</span></p>`;
 }
 
 function rewardCards(p, show) {

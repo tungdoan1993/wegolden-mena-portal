@@ -385,6 +385,105 @@
   border-block-end: 1px solid var(--yellow-700);
 }
 .ib-notice--error { color: #ffb089; border-block-end-color: var(--danger); }
+.home-league {
+  display: grid;
+  gap: 16px;
+  margin-block-end: var(--space-6);
+  padding: 16px;
+  min-inline-size: 0;
+  border: 1px solid var(--ink-600);
+  border-inline-start: 3px solid var(--yellow-500);
+  border-radius: var(--radius);
+  background: var(--ink-800);
+}
+.home-league__body { display: flex; align-items: center; gap: var(--space-4); min-inline-size: 0; }
+.home-league__copy { min-inline-size: 0; flex: 1 1 auto; }
+.home-league .btn { max-inline-size: 100%; white-space: normal; text-align: center; }
+.home-league .mascot-frame { flex: 0 0 auto; inline-size: 96px; }
+.home-league .mascot { inline-size: 100%; block-size: auto; height: auto; }
+.home-league h3 { margin-block: 0 8px; color: var(--yellow-300); font-weight: 600; overflow-wrap: anywhere; }
+.home-league__motto { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.home-league .footnote { margin-block: var(--space-2) var(--space-4); }
+@media (min-width: 720px) { .home-league .mascot-frame { inline-size: 112px; } }
+@media (max-width: 599px) { .home-league__body { align-items: flex-start; } }
+.promo-tabs { display: none; gap: 8px; margin-block-end: 16px; }
+.promo-switch.is-ready .promo-tabs { display: flex; }
+html.js-ready .promo-switch.is-ready .promo-tabs[hidden] { display: flex !important; }
+.promo-tabs [role='tab'] {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-inline-size: 0;
+  padding-block: 10px;
+  padding-inline: 12px;
+  border: 1px solid var(--ink-600);
+  border-radius: var(--radius);
+  background: var(--ink-800);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.promo-tabs [role='tab'][aria-selected='true'] {
+  border-color: var(--yellow-500);
+  color: var(--yellow-300);
+}
+.promo-sides { display: grid; gap: var(--space-8); align-items: start; }
+.promo-side { min-inline-size: 0; }
+@media (min-width: 900px) {
+  .promo-tabs,
+  .promo-switch.is-ready .promo-tabs,
+  html.js-ready .promo-switch.is-ready .promo-tabs[hidden] { display: none !important; }
+  .promo-sides { grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.72fr); }
+}
+.league-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  background: var(--ink-800);
+  border: 1px solid var(--ink-600);
+  border-inline-start: 3px solid var(--yellow-500);
+  border-radius: var(--radius);
+}
+.league-card__art { display: flex; align-items: flex-end; justify-content: center; gap: var(--space-3); }
+.league-card .mascot-frame { inline-size: 120px; }
+.league-card .mascot { inline-size: 100%; block-size: auto; height: auto; }
+.league-card__mark { inline-size: 64px; block-size: auto; height: auto; }
+.league-card > * { max-inline-size: 100%; min-inline-size: 0; }
+.league-card h3 { margin: 0; color: var(--yellow-300); font-weight: 600; overflow-wrap: anywhere; }
+.league-card__motto { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.league-card .btn-row { flex-wrap: wrap; justify-content: center; }
+.league-card .footnote,
+.league-card .risk {
+  justify-self: stretch;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin-inline: 0;
+  padding-inline: var(--space-4);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.league-card .risk { font-size: var(--fs-sm); }
+.live-badge {
+  display: inline-flex;
+  justify-self: start;
+  inline-size: max-content;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--yellow-700);
+  border-radius: 999px;
+  color: var(--yellow-300);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0;
+}
 /* Partner League campaign page. Scoped so nav, home and promotions keep their own styles. */
 .pl-hero {
   padding-block: 32px 0;
@@ -457,7 +556,7 @@
 .pl-meta { margin: 0; color: var(--text-muted); }
 .pl-meta + .pl-meta { margin-block-start: 8px; }
 .pl-cta { margin-block-start: 24px; }
-.page-ib-weekly-cash-event .btn {
+.page-ib-weekly-cash-event main .btn {
   border-radius: 8px;
   padding: 16px 24px;
   white-space: normal;
@@ -465,7 +564,7 @@
   max-inline-size: 100%;
   transition: background .15s, color .15s, border-color .15s;
 }
-.page-ib-weekly-cash-event .btn:hover { transform: none; }
+.page-ib-weekly-cash-event main .btn:hover { transform: none; }
 .pl-hero__art { display: flex; flex: 0 0 auto; align-items: flex-end; justify-content: flex-start; }
 @media (max-width: 859px) {
   .pl-hero__art { flex-basis: 100%; justify-content: center; }

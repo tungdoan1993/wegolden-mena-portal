@@ -169,11 +169,11 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.doesNotMatch(terms, /ib-weekly-cash-event\.webp/);
       assert.doesNotMatch(terms, /mascot-hamed-/);
       assert.doesNotMatch(html, /scaleX\(-1\)/);
-      assert.match(html, /class="live-pill"/);
+      assert.match(html, /class="live-pill live-pill--lg"/);
       assert.match(html, /<details class="pl-rules">/);
       assert.match(html, /KYC|التوثيق \(KYC\)|احراز هویت \(KYC\)/);
       if (lang === 'en') {
-        assert.match(html, /class="pl-season">Partner League — Season 1<\/p>\s*<p class="live-pill">/);
+        assert.match(html, /class="pl-season">Partner League — Season 1<\/p>\s*<p class="live-pill live-pill--lg">/);
         assert.match(html, /class="live-pill__word">LIVE</);
         assert.match(html, /\$4,000/);
         assert.match(html, /Self-referral/);

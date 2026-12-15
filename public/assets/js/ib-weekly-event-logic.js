@@ -11,10 +11,11 @@ export function applyTemplate(template, vars) {
   return String(template ?? '').replace(/\{(\w+)\}/g, (_, key) => (vars[key] == null ? '' : String(vars[key])));
 }
 
-export function formatMoney(value) {
+export function formatMoney(value, lang) {
   const n = Number(value);
   if (!Number.isFinite(n)) return '—';
-  return `$${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0, numberingSystem: 'latn' }).format(n)}`;
+  const numberingSystem = lang === 'fa' ? 'arabext' : 'latn';
+  return `$${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0, numberingSystem }).format(n)}`;
 }
 
 export function poolRemaining(buckets) {
@@ -104,7 +105,7 @@ export function formatWhen(date, lang, timeZone) {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
-    numberingSystem: 'latn',
+    numberingSystem: lang === 'fa' ? 'arabext' : 'latn',
   };
   if (timeZone) options.timeZone = timeZone;
   return new Intl.DateTimeFormat(LOCALES[lang] || 'en-GB', options).format(t);
