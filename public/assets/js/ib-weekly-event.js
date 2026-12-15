@@ -7,7 +7,6 @@ import {
   applyTemplate,
   findWeek,
   formatMoney,
-  formatRange,
   formatWhen,
   goldenHour,
   isStale,
@@ -112,14 +111,43 @@ function boot() {
     return map;
   }
 
+  const dateLocale = { en: 'en-GB', ar: 'ar', fa: 'fa-IR' };
+
+  function dubaiPart(value, lang, options) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat(dateLocale[lang] || 'en-GB', {
+      ...options,
+      timeZone: 'Asia/Dubai',
+      numberingSystem: 'latn',
+    })
+      .format(date)
+      .replace(/[,،]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   function paintSchedule(data) {
     if (!nodes.schedule) return;
     nodes.schedule.replaceChildren();
     for (const week of data.weeks || []) {
       const li = el('li', 'ib-week');
+      const dates = el('span', 'ib-week__dates');
+      const startDate = el('bdi');
+      startDate.textContent = dubaiPart(week.start, cfg.lang, { weekday: 'short', day: 'numeric', month: 'short' });
+      const endDate = el('bdi');
+      endDate.textContent = dubaiPart(week.end, cfg.lang, { weekday: 'short', day: 'numeric', month: 'short' });
+      dates.append(startDate, ' – ', endDate);
+      const times = el('span', 'ib-week__times');
+      const clocks = el('bdi');
+      clocks.dir = 'ltr';
+      clocks.textContent = `${dubaiPart(week.start, cfg.lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })} – ${dubaiPart(week.end, cfg.lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`;
+      times.append(clocks);
+      if (cfg.dubaiTime) times.append(document.createTextNode(` ${cfg.dubaiTime}`));
       li.append(
         el('span', 'ib-week__n', applyTemplate(cfg.weekOf, { n: week.number, total: (data.weeks || []).length })),
-        el('span', 'ib-week__when', formatRange(week.start, week.end, cfg.lang)),
+        dates,
+        times,
       );
       const buckets = week.buckets || [];
       const gh = buckets.find((item) => item.id === 'golden_hour');
@@ -138,7 +166,10 @@ function boot() {
     const left = poolRemaining(data.buckets);
     const ratio = share(left, total);
     const text = formatMoney(left);
-    if (nodes.liquid) nodes.liquid.style.height = `${Math.round(ratio * 1000) / 10}%`;
+    if (nodes.liquid) {
+      nodes.liquid.style.width = `${Math.round(ratio * 1000) / 10}%`;
+      nodes.liquid.style.height = '100%';
+    }
     if (nodes.meter) {
       nodes.meter.setAttribute('aria-valuenow', String(Number.isFinite(left) ? left : 0));
       nodes.meter.setAttribute('aria-valuemax', String(Number.isFinite(total) ? total : 0));

@@ -116,7 +116,7 @@
 .live-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 0;
   margin: 0;
   overflow: visible;
   padding: 8px 16px;
@@ -137,6 +137,7 @@
   flex: none;
   inline-size: 8px;
   block-size: 8px;
+  margin-inline-end: 8px;
   border-radius: 50%;
   background: #e5372b;
 }
@@ -152,8 +153,8 @@
 }
 @keyframes live-pill-ping {
   0% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(3.5); opacity: 0.75; }
-  100% { transform: scale(4); opacity: 0; }
+  45% { transform: scale(1.8); opacity: 0.7; }
+  100% { transform: scale(1.8); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .live-pill__dot,

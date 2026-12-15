@@ -107,7 +107,9 @@ export default {
       <p class="ib-notice ib-notice--error" data-error role="alert" hidden>${escapeHtml(p.error)}</p>
 
       <section class="pl-hero">
-        <div class="container pl-hero__grid">
+        <div class="container">
+        <div class="pl-hero__card">
+        <div class="pl-hero__grid">
           <div class="pl-hero__copy">
             ${eventLogo(ctx)}
             <div class="pl-name">
@@ -123,6 +125,8 @@ export default {
             </div>
           </div>
           ${art ? `<div class="pl-hero__art">${art}</div>` : ''}
+        </div>
+        </div>
         </div>
       </section>
 
@@ -146,15 +150,19 @@ export default {
           <p class="pl-week" data-week>${escapeHtml(p.loading)}</p>
           <div class="pl-fund">
             <div class="pl-fund__head">
-              <div>
-                <p class="ib-jar__kicker">${escapeHtml(p.remainingLabel)}</p>
-                <p class="ib-jar__value" data-remaining dir="ltr">—</p>
-                <p class="ib-jar__of" data-of></p>
+              <div class="pl-fund__figure">
+                <div class="pl-fund__row">
+                  <div>
+                    <p class="ib-jar__kicker">${escapeHtml(p.remainingLabel)}</p>
+                    <p class="ib-jar__value" data-remaining dir="ltr">—</p>
+                    <p class="ib-jar__of" data-of></p>
+                  </div>
+                  ${jarMark(ctx)}
+                </div>
+                <div class="pl-meter" data-meter role="meter" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="1000" aria-label="${escapeAttr(p.remainingLabel)}">
+                  <span class="pl-meter__fill" data-liquid></span>
+                </div>
               </div>
-              <div class="pl-meter" data-meter role="meter" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="1000" aria-label="${escapeAttr(p.remainingLabel)}">
-                <span class="pl-meter__fill" data-liquid></span>
-              </div>
-              ${jarMark(ctx)}
             </div>
             <div class="ib-buckets" data-buckets></div>
           </div>
@@ -181,7 +189,7 @@ export default {
       <section class="section section--tight">
         <div class="container ib-notes">
           <p class="risk">${escapeHtml(p.risk)}</p>
-          <p class="ib-tags" dir="ltr">${escapeHtml(p.hashtags)}</p>
+          <p class="ib-tags"><bdi dir="ltr">${escapeHtml(p.hashtags)}</bdi></p>
           <p><a href="${ctx.config.siteUrl}/">${escapeHtml(p.siteLabel)}</a></p>
         </div>
       </section>
