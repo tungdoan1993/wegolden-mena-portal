@@ -693,9 +693,14 @@
     },
     "ib-weekly-cash-event": {
       "title": "Partner League — Season 1",
-      "motto": "Weekly hot cash rewards for IBs",
+      "motto": "Weekly cash rewards for IBs",
+      "prizeAmount": "$4,000",
+      "prizeSpan": "over 4 weeks",
+      "heroWhen": "15 December 2026 to 10 January 2027, Dubai time",
+      "heroWhere": "Egypt, Syria, Iran and Iraq",
+      "rulesTitle": "Terms and conditions",
       "lead": "Cash rewards for active IB partners in Egypt, Syria, Iran and Iraq. Four cycles, from 15 December 2026 to 10 January 2027, Dubai time. The jar shows how much of this cycle’s fund is still available.",
-      "description": "Weekly hot cash rewards for IBs. Partner League — Season 1 for Egypt, Syria, Iran and Iraq, 15 Dec 2026 to 10 Jan 2027. Trading on leverage involves risk.",
+      "description": "Weekly cash rewards for IBs. Partner League — Season 1 for Egypt, Syria, Iran and Iraq, 15 Dec 2026 to 10 Jan 2027. Trading on leverage involves risk.",
       "loading": "Loading this cycle’s fund…",
       "noscript": "Turn on JavaScript to load the weekly fund.",
       "sample": "SAMPLE DATA. The fund levels and IB aliases on this page are fictional. This is not a live result.",
@@ -741,6 +746,15 @@
       "tickerItem": "{alias} · {kind} {amount} · {ago}",
       "ago": "{n} min ago",
       "tickerEmpty": "No rewards in this file yet.",
+      "winnersTitle": "Winners",
+      "winnersEmpty": "Week {n} winners announced on {date}",
+      "winnersRank": "Rank {rank}",
+      "countries": {
+        "EG": "Egypt",
+        "SY": "Syria",
+        "IR": "Iran",
+        "IQ": "Iraq"
+      },
       "kinds": {
         "milestone": "Milestone",
         "golden_hour": "Golden Hour",
@@ -753,18 +767,26 @@
       "tiers": [
         {
           "title": "Qualifying new client",
+          "figure": "$10",
+          "summary": "Up to 3 a week.",
           "body": "$10 per qualifying new client, up to 3 a week."
         },
         {
           "title": "Qualifying Net",
+          "figure": "$15 · $30 · $100",
+          "summary": "$500, $1,000 and $3,000 of qualifying Net. Once each per cycle.",
           "body": "$500 of qualifying Net pays $15. $1,000 pays an extra $30. $3,000 pays an extra $100. Each Net tier is paid once per IB per cycle."
         },
         {
           "title": "Golden Hour",
+          "figure": "$20",
+          "summary": "Daily window. Minimum $200. At most 2 wins.",
           "body": "$20 a day to the IB with the highest qualifying deposits in the window. Minimum $200, and at most 2 wins per IB per cycle. The prize is held in full for 14 days and paid only if the winning deposit stays with no withdrawal."
         },
         {
           "title": "Weekly top 3",
+          "figure": "$120 · $80 · $50",
+          "summary": "Minimum Net $1,000 and 2 clients. Maximum $300.",
           "body": "$120, $80 and $50. Minimum qualifying Net $1,000 and 2 qualifying clients. Maximum $300 per IB per cycle across all of these rewards."
         }
       ],
@@ -784,7 +806,7 @@
         "Self-referral"
       ],
       "payTitle": "Payment",
-      "payBody": "Paid to the IB wallet. IBs in Iran receive USDT. Details of the transfer network, fees and minimum amount will be announced in the official terms and conditions. Milestones and the weekly top 3: 60% within 1–2 business days (Dubai working days) after verification, and 40% after a 14-day hold. Golden Hour is held in full for 14 days. If the client withdraws during the hold, the held part may be cancelled.",
+      "payBody": "Rewards are paid outside the IB wallet. After the weekly winners are confirmed, our sales team will contact each winner to collect payment details, and the reward is presented by WeGolden MENA management. IBs in Iran are paid in USDT. Details of the transfer network, fees and minimum amount will be announced in the official terms and conditions. Milestones and the weekly top 3: 60% within 1–2 business days (Dubai) after we receive your payment details, and 40% after a 14-day hold. Golden Hour is held in full for 14 days. If the client withdraws during the hold, the held part may be cancelled.",
       "cta": "Become a WeGolden IB",
       "termsCta": "Season terms",
       "perTc": "All rewards are per official T&C.",
@@ -801,7 +823,7 @@
     "ib-weekly-cash-event-terms": {
       "title": "Partner League — Season 1 terms",
       "lead": "Terms for WeGolden Partner League — Season 1. Markets: Egypt, Syria, Iran and Iraq. Dubai time.",
-      "description": "Weekly hot cash rewards for IBs. Terms for Partner League — Season 1. Rewards follow the official T&C. Trading on leverage involves risk.",
+      "description": "Weekly cash rewards for IBs. Terms for Partner League — Season 1. Rewards follow the official T&C. Trading on leverage involves risk.",
       "back": "Back to Partner League",
       "scheduleTitle": "Schedule",
       "scheduleNote": "Cycle 1 runs Tuesday 15 December 2026 00:00 through Sunday 20 December 23:59 Dubai time. Later cycles run Monday 00:00 through Sunday 23:59 Dubai time. Each cycle still has a $1,000 fund. The Golden Hour and reserve amounts above come from the event data file.",
@@ -870,7 +892,7 @@
           "amounts": true,
           "title": "Weekly top 3",
           "paragraphs": [
-            "$120, $80 and $50, ranked by qualifying Net for the cycle. Minimum qualifying Net $1,000 and 2 qualifying clients. A tie goes to the IB with more qualifying clients. 60% is paid on the Wednesday after the Sunday close, within the business-hour rule below, and 40% 14 days after the close."
+            "$120, $80 and $50, ranked by qualifying Net for the cycle. Minimum qualifying Net $1,000 and 2 qualifying clients. A tie goes to the IB with more qualifying clients. 60% within 1–2 business days (Dubai) after we receive your payment details, and 40% 14 days after the close."
           ]
         },
         {
@@ -883,7 +905,7 @@
         {
           "title": "Payment",
           "paragraphs": [
-            "Paid to the IB wallet. IBs in Iran receive USDT. Details of the transfer network, fees and minimum amount will be announced in the official terms and conditions. Milestones and the weekly top 3: 60% within 1–2 business days (Dubai working days) after verification, and 40% after a 14-day hold, released only if withdrawals have not taken qualifying Net below the rewarded level. Golden Hour: 100% held for 14 days, as above. If a client withdraws during a hold and the condition is lost, the held part is cancelled first."
+            "Rewards are paid outside the IB wallet. After the weekly winners are confirmed, our sales team will contact each winner to collect payment details, and the reward is presented by WeGolden MENA management. IBs in Iran are paid in USDT. Details of the transfer network, fees and minimum amount will be announced in the official terms and conditions. Milestones and the weekly top 3: 60% within 1–2 business days (Dubai) after we receive your payment details, and 40% after a 14-day hold, released only if withdrawals have not taken qualifying Net below the rewarded level. Golden Hour: 100% held for 14 days, as above. If a client withdraws during a hold and the condition is lost, the held part is cancelled first."
           ]
         },
         {
