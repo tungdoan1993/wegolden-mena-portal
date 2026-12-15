@@ -4,7 +4,7 @@
       "id": "goldflash",
       "enabled": true,
       "start": "2026-01-01",
-      "end": "2026-12-31",
+      "end": null,
       "markets": ["global", "ir"],
       "copy": {
         "strip": "promos.items.goldflash",
@@ -15,7 +15,7 @@
       "id": "bonus",
       "enabled": true,
       "start": "2026-01-01",
-      "end": "2026-12-31",
+      "end": null,
       "markets": ["global", "ir"],
       "copy": {
         "strip": "promos.items.bonus",
@@ -26,7 +26,7 @@
       "id": "bonus100",
       "enabled": true,
       "start": "2026-01-01",
-      "end": "2026-12-31",
+      "end": null,
       "markets": ["global", "ir"],
       "copy": {
         "strip": "promos.items.bonus100",
@@ -37,7 +37,7 @@
       "id": "freeswap",
       "enabled": true,
       "start": "2026-01-01",
-      "end": "2026-12-31",
+      "end": null,
       "markets": ["global", "ir"],
       "copy": {
         "strip": "promos.items.freeswap",
