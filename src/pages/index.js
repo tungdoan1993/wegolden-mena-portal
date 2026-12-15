@@ -1,4 +1,29 @@
+import { escapeHtml } from '../seo.js';
 import { button, sectionHead, featureCard, statList, updateCards, leadForm, icon, mascot } from '../templates/components.js';
+
+function homeLeague(ctx) {
+  const event = ctx.t.pages['ib-weekly-cash-event'];
+  const art = mascot(ctx, {
+    pose: 'celebrating',
+    cls: 'home-league__mascot',
+    decorative: true,
+    width: 140,
+    sizes: '(max-width: 600px) 96px, 140px',
+  });
+  return `
+    <article class="home-league">
+      <p class="live-badge"><span class="live-dot" aria-hidden="true"></span>${escapeHtml(ctx.t.nav.partnerLeagueLive)}</p>
+      <div class="home-league__body">
+        ${art}
+        <div class="home-league__copy">
+          <h3>${escapeHtml(event.title)}</h3>
+          <p class="home-league__motto">${escapeHtml(event.motto)}</p>
+          <p class="footnote">${escapeHtml(event.perTc)}</p>
+          <a class="btn btn-primary" href="${ctx.eventHref}">${escapeHtml(event.title)}</a>
+        </div>
+      </div>
+    </article>`;
+}
 
 /** Home page. Section order mirrors the portal blueprint: hero → intro → trust → accounts → markets → why → IB → updates → form. */
 export default {
@@ -131,6 +156,7 @@ export default {
     <section class="section">
       <div class="container">
         ${sectionHead(t.updates)}
+        ${homeLeague(ctx)}
         ${updateCards(t.updates.items)}
         <div class="center">${button(t.updates.more, ctx.href('activities'), 'link', { arrow: true })}</div>
       </div>

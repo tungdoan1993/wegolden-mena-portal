@@ -433,6 +433,29 @@
 }
 .ib-hero h1 { font-size: var(--fs-hero); margin-block: var(--space-2) var(--space-3); }
 .ib-motto { margin-block: 0 var(--space-4); color: var(--yellow-300); font-weight: 800; font-size: var(--fs-lg); }
+.home-league {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-end: var(--space-6);
+  padding-block: var(--space-6);
+  padding-inline: var(--space-6);
+  min-inline-size: 0;
+  border: 1px solid var(--yellow-700);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(70% 80% at 100% 0%, rgb(255 196 0 / 0.14), transparent 60%),
+    linear-gradient(180deg, var(--ink-800), var(--ink-900));
+}
+.home-league__body { display: flex; align-items: center; gap: var(--space-4); min-inline-size: 0; }
+.home-league__copy { min-inline-size: 0; flex: 1 1 auto; }
+.home-league .btn { max-inline-size: 100%; white-space: normal; text-align: center; }
+.home-league .mascot-frame { flex: 0 0 auto; inline-size: 96px; }
+.home-league .mascot { inline-size: 100%; block-size: auto; height: auto; }
+.home-league h3 { margin-block: 0 var(--space-2); color: var(--yellow-300); overflow-wrap: anywhere; }
+.home-league__motto { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.home-league .footnote { margin-block: var(--space-2) var(--space-4); }
+@media (min-width: 720px) { .home-league .mascot-frame { inline-size: 140px; } }
+@media (max-width: 599px) { .home-league__body { align-items: flex-start; } }
 .promo-tabs { display: none; gap: var(--space-2); margin-block-end: var(--space-4); }
 .promo-switch.is-ready .promo-tabs { display: flex; }
 .promo-tabs [role='tab'] {

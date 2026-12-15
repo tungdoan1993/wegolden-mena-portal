@@ -103,6 +103,15 @@ test('event and terms pages stay unlisted and show the public rules', async () =
     const home = readFileSync(join(out, 'en/index.html'), 'utf8');
     assert.doesNotMatch(home, /ib-weekly-cash-event/);
     assert.match(home, /partner-league\//);
+    assert.match(home, /Partner League — Season 1/);
+    assert.match(home, /Weekly hot cash rewards for IBs/);
+    assert.match(home, /All rewards are per official T&amp;C\./);
+    assert.match(home, /class="live-dot"/);
+    assert.doesNotMatch(home, /four-month|Season dates will be announced/);
+    assert.doesNotMatch(readFileSync(join(out, 'ar/index.html'), 'utf8'), /أربعة أشهر|سيتم الإعلان عن مواعيد الموسم/);
+    assert.match(readFileSync(join(out, 'ar/index.html'), 'utf8'), /دوري الشركاء — الموسم الأول/);
+    assert.match(readFileSync(join(out, 'fa/index.html'), 'utf8'), /لیگ شرکا — فصل اول/);
+    assert.doesNotMatch(readFileSync(join(out, 'fa/index.html'), 'utf8'), /چهارماهه|mascot-hamed-/);
     const clocks = {
       en: /Cairo/,
       ar: /القاهرة/,
