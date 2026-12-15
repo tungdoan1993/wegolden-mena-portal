@@ -339,7 +339,7 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.match(html, new RegExp(`<html lang="${lang}" dir="${dir}">`));
       assert.match(html, /noindex, nofollow/);
       assert.match(terms, /noindex, nofollow/);
-      assert.match(html, /Weekly hot cash rewards for IBs|مكافآت نقدية أسبوعية مجزية لشركاء IB|هر هفته، پاداش‌های نقدی داغ برای IBها/);
+      assert.match(html, /Weekly hot cash rewards for IBs|مكافآت نقدية أسبوعية مجزية لشركاء IB|هر هفته، پاداش‌های نقدی برای IBها/);
       assert.match(html, /Partner League — Season 1|دوري الشركاء — الموسم الأول|لیگ شرکا — فصل اول/);
       assert.doesNotMatch(html, /فورية|IB Weekly Cash Event|الحدث النقدي الأسبوعي|رویداد پاداش نقدی هفتگی/);
       assert.match(old, /noindex, nofollow/);
@@ -419,7 +419,7 @@ test('event and terms pages stay unlisted and show the public rules', async () =
         assert.match(html, /class="live-pill__word">زنده</);
         assert.match(html, /IBهای برتر هفتهٔ ۱ در/);
         for (const page of [html, terms]) {
-          assert.doesNotMatch(page, /آی‌بی|برنده|صندوق|چهارشنبه|داده نمونه/);
+          assert.doesNotMatch(page, /آی‌بی|برنده|صندوق|چهارشنبه|داده نمونه|داغ/);
           assert.doesNotMatch(page.replace(/برداشت/g, '').replace(/کاربرد/g, ''), /برد/);
           assert.equal((page.match(/کیف پول/g) || []).length, 1);
           assert.match(page, /پاداش‌ها به کیف پول IB واریز نمی‌شوند/);
@@ -460,7 +460,7 @@ test('event and terms pages stay unlisted and show the public rules', async () =
     assert.doesNotMatch(arPromo, /فورية/);
     assert.match(faPromo, /پروموشن‌های ویژه‌ی تریدرها/);
     assert.match(faPromo, /پروموشن‌های ویژه‌ی IBها/);
-    assert.match(faPromo, /هر هفته، پاداش‌های نقدی داغ برای IBها/);
+    assert.match(faPromo, /هر هفته، پاداش‌های نقدی برای IBها/);
     assert.match(enPromo, /mascot-hamed-celebrating/);
     assert.doesNotMatch(faPromo, /mascot-hamed-/);
     const pages = [];
