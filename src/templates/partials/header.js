@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../seo.js';
 import { icon } from '../components.js';
 
 const NAV = ['index', 'guides', 'blog', 'promotions', 'partners', 'about', 'activities'];
@@ -37,6 +38,64 @@ function languageSwitch(ctx) {
     </nav>`;
 }
 
+function bdiLatin(text) {
+  return escapeHtml(text).replace(/[A-Za-z0-9][A-Za-z0-9 .%+/-]*/g, (word) => `<bdi dir="ltr">${word}</bdi>`);
+}
+
+function hqProgrammeUrl(config, lang, path) {
+  const locale = config.hqLocales?.[lang] ?? '';
+  const prefix = locale ? `/${locale}` : '';
+  return `${config.links.mainSite}${prefix}/${path}/`;
+}
+
+function promoMenu(ctx) {
+  const { t, config, lang } = ctx;
+  const items = t.promos.items;
+  const event = t.pages['ib-weekly-cash-event'];
+  const promo = (id) => `${ctx.href('promotions')}#${id}`;
+  const traders = [
+    ['goldflash', items.goldflash.title],
+    ['bonus100', items.bonus100.title],
+    ['bonus', items.bonus.title],
+    ['freeswap', items.freeswap.title],
+  ];
+  const labels = {
+    'welcome-ib-reward': t.nav.welcomeIb,
+    'ib-power-rewards': t.nav.powerRewards,
+  };
+  const external = (programme) => {
+    const href = hqProgrammeUrl(config, lang, programme.path);
+    const label = labels[programme.id] || programme.id;
+    return `<a class="nav-drop__out" href="${href}" target="_blank" rel="noopener">${bdiLatin(label)}${icon('arrow')}<span class="sr-only"> ${escapeHtml(t.nav.opensNewTab)}</span></a>`;
+  };
+  const onLeague = ctx.page === 'ib-weekly-cash-event' || ctx.page === 'ib-weekly-cash-event-terms';
+  const here = ctx.page === 'promotions' ? ' aria-current="page"' : '';
+  return `<li class="nav-drop" data-nav-drop>
+    <a class="nav-drop__link" href="${ctx.href('promotions')}"${here}>${t.nav.promotions}</a>
+    <button type="button" class="nav-drop__btn" data-nav-drop-btn aria-expanded="false" aria-controls="promo-menu">
+      <span class="sr-only">${escapeHtml(t.nav.promoMenu)}</span>${icon('arrow')}
+    </button>
+    <div class="nav-drop__panel" id="promo-menu" data-nav-drop-panel>
+      <div class="nav-drop__group">
+        <p class="nav-drop__label">${escapeHtml(t.nav.menuTraders)}</p>
+        ${traders.map(([id, label]) => `<a href="${promo(id)}">${escapeHtml(label)}</a>`).join('')}
+      </div>
+      <div class="nav-drop__group">
+        <p class="nav-drop__label">${escapeHtml(t.nav.menuIb)}</p>
+        <a class="nav-drop__live" href="${ctx.eventHref}"${onLeague ? ' aria-current="page"' : ''}>${escapeHtml(event.title)}<span class="live-badge"><span class="live-dot" aria-hidden="true"></span>${escapeHtml(t.nav.partnerLeagueLive)}</span></a>
+        ${(config.ibProgrammes || []).map(external).join('')}
+      </div>
+      <a class="nav-drop__all" href="${ctx.href('promotions')}">${escapeHtml(t.promos.more)}</a>
+    </div>
+  </li>`;
+}
+
+function navItem(ctx, p) {
+  const current = p === ctx.page || (p === 'blog' && (ctx.isArticle || ctx.t.blog.items.some((i) => i.slug === ctx.page)));
+  if (p === 'promotions') return promoMenu(ctx);
+  return `<li><a href="${ctx.href(p)}"${current ? ' aria-current="page"' : ''}>${ctx.t.nav[p]}</a></li>`;
+}
+
 export function header(ctx) {
   const { t, page, config, lang } = ctx;
   const telegram = (config.links.social[lang] || config.links.social[config.defaultLanguage]).telegram;
@@ -67,9 +126,7 @@ export function header(ctx) {
       </button>
       <nav class="main-nav" id="main-nav" data-nav aria-label="${t.common.menu}">
         <ul>
-          ${NAV.map(
-            (p) => `<li><a href="${ctx.href(p)}"${p === page || (p === 'blog' && (ctx.isArticle || ctx.t.blog.items.some((i) => i.slug === page))) ? ' aria-current="page"' : ''}>${t.nav[p]}</a></li>`,
-          ).join('')}
+          ${NAV.map((p) => navItem(ctx, p)).join('')}
         </ul>
         <div class="main-nav__actions">
           <a class="btn btn-ghost btn-partner" href="${ctx.href('partner-area')}"${page === 'partner-area' ? ' aria-current="page"' : ''}>${icon('shield')}${t.nav.partnerArea}</a>

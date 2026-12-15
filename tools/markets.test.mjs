@@ -193,7 +193,7 @@ test('production build keeps /fa/, the live promos, and omits draft fixtures', a
     assert.match(promos, new RegExp(SENTENCE[lang].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     assert.doesNotMatch(partner, /section--promos/);
     assert.match(partner, new RegExp(SENTENCE[lang].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-    assert.doesNotMatch(home, /\/ir\//);
+    assert.doesNotMatch(home, /wegoldenpartners\.com\/ir\//);
   }
   assert.equal(existsSync(join(out, 'ckb')), false);
   const en = readFileSync(join(out, 'en/index.html'), 'utf8');
