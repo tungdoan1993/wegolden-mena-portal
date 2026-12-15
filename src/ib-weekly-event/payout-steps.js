@@ -1,6 +1,6 @@
 /** Three-step payout sequence on the Partner League page. */
 export const PAYOUT_STEPS = {
-  en: ['Winners confirmed', 'our team contacts you', 'reward presented'],
+  en: ['Winners confirmed', 'Our team contacts you', 'Reward presented'],
   // PROVISIONAL – awaiting IB Recruitment approved AR/FA text
   ar: ['تم تأكيد الفائزين', 'فريقنا يتواصل معك', 'تُقدَّم المكافأة'],
   // PROVISIONAL – awaiting IB Recruitment approved AR/FA text
