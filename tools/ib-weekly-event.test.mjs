@@ -348,8 +348,10 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.match(oldTerms, new RegExp(`url=https://wegoldenpartners.com/${lang}/partner-league/terms/`));
       assert.match(html, clocks[lang]);
       assert.match(terms, clocks[lang]);
-      assert.match(html, /SAMPLE DATA|بيانات تجريبية|داده نمونه/);
-      assert.match(html, /Week 1 winners announced on 21 December 2026|يُعلَن فائزو الأسبوع 1 في|برندگان هفتهٔ ۱ در/);
+      assert.doesNotMatch(html, /data-sample|SAMPLE DATA|بيانات تجريبية|داده نمونه/);
+      assert.doesNotMatch(terms, /data-sample|SAMPLE DATA|بيانات تجريبية|داده نمونه/);
+      assert.doesNotMatch(`${html}\n${terms}`, /Wednesday|الأربعاء|چهارشنبه/);
+      assert.match(html, /Week 1 winners announced on 21 December 2026|يُعلَن فائزو الأسبوع 1 في|IBهای برتر هفتهٔ ۱ در/);
       assert.match(terms, /<bdi dir="ltr">\$120<\/bdi>/);
       assert.match(terms, /<bdi dir="ltr">\$1[13]0<\/bdi>/);
       assert.match(html, /10:30/);
@@ -415,7 +417,13 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       }
       if (lang === 'fa') {
         assert.match(html, /class="live-pill__word">زنده</);
-        assert.match(html, /برندگان هفتهٔ ۱ در/);
+        assert.match(html, /IBهای برتر هفتهٔ ۱ در/);
+        for (const page of [html, terms]) {
+          assert.doesNotMatch(page, /آی‌بی|برنده|صندوق|چهارشنبه|داده نمونه/);
+          assert.doesNotMatch(page.replace(/برداشت/g, '').replace(/کاربرد/g, ''), /برد/);
+          assert.equal((page.match(/کیف پول/g) || []).length, 1);
+          assert.match(page, /پاداش‌ها به کیف پول IB واریز نمی‌شوند/);
+        }
         assert.match(html, /۴٬۰۰۰ دلار/);
         assert.match(html, /معرفی خود/);
       }
@@ -476,6 +484,18 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       const page = readFileSync(join(ROOT, 'public/brochure', file), 'utf8');
       assert.doesNotMatch(page, paidToWallet, file);
     }
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test('a drafts build may show the sample banner that production omits', async () => {
+  const out = mkdtempSync(join(tmpdir(), 'wg-ib-draft-'));
+  try {
+    await build({ out, root: ROOT, drafts: true, now: new Date('2026-12-14T22:00:00+04:00') });
+    const html = readFileSync(join(out, 'en/partner-league/index.html'), 'utf8');
+    assert.match(html, /data-sample/);
+    assert.match(html, /SAMPLE DATA/);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }

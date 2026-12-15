@@ -121,7 +121,7 @@ export default {
     const art = eventMascot(ctx);
     return `
     <div data-ib-root>
-      <p class="ib-sample" data-sample role="status"${ctx.eventData?.is_sample ? '' : ' hidden'}>${escapeHtml(p.sample)}</p>
+      ${ctx.drafts ? `<p class="ib-sample" data-sample role="status"${ctx.eventData?.is_sample ? '' : ' hidden'}>${escapeHtml(p.sample)}</p>` : ''}
       ${review}
       <p class="ib-notice" data-delayed role="status" hidden>${escapeHtml(p.delayed)}</p>
       <p class="ib-notice ib-notice--error" data-error role="alert" hidden>${escapeHtml(p.error)}</p>
