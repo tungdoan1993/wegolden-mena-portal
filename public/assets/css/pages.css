@@ -591,7 +591,6 @@
 .page-ib-weekly-cash-event .ib-jar__of { margin: 8px 0 0; }
 .page-ib-weekly-cash-event .ib-bucket__value { color: #cf9b21; font-weight: 700; }
 .page-ib-weekly-cash-event .ib-bucket__fill { background: #cf9b21; }
-.pl-ticker-title { margin-block-start: 48px; }
 .page-ib-weekly-cash-event .ib-marquee { overflow: hidden; max-inline-size: 100%; }
 .page-ib-weekly-cash-event .ib-marquee__track {
   display: flex;
@@ -646,6 +645,7 @@
 .page-ib-weekly-cash-event .section--tight { padding-block: 48px 0; }
 .page-ib-weekly-cash-event .section--tight:last-of-type { padding-block-end: 48px; }
 .page-ib-weekly-cash-event .section-title { margin: 0 0 32px; font-weight: 600; }
+.page-ib-weekly-cash-event h2.pl-ticker-title { margin-block-start: 48px; }
 .page-ib-weekly-cash-event .footnote,
 .page-ib-weekly-cash-event .ib-ticker__list {
   font-size: 14px;

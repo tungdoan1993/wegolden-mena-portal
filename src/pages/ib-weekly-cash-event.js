@@ -17,10 +17,15 @@ function eventMascot(ctx) {
 
 function aliasNote(text) {
   const alias = 'WG-7K3P';
-  return String(text)
-    .split(alias)
-    .map((part) => escapeHtml(part))
-    .join(`<bdi dir="ltr">${alias}</bdi>`);
+  const raw = String(text);
+  const at = raw.indexOf(alias);
+  if (at < 0) return escapeHtml(raw);
+  const openParen = raw.lastIndexOf('(', at);
+  const closeParen = raw.indexOf(')', at);
+  const open = openParen !== -1 && at - openParen < 24 ? openParen : at;
+  const close = closeParen !== -1 && closeParen - at < 24 ? closeParen + 1 : at + alias.length;
+  const code = `<bdi dir="ltr">${alias}</bdi>`;
+  return `${escapeHtml(raw.slice(0, open))}<bdi>${escapeHtml(raw.slice(open, at))}${code}${escapeHtml(raw.slice(at + alias.length, close))}</bdi>${escapeHtml(raw.slice(close))}`;
 }
 
 /** EN uses the word LIVE. AR and FA keep the approved nav strings. */
@@ -187,10 +192,12 @@ export default {
       </section>
 
       <section class="section section--tight">
-        <div class="container ib-notes">
-          <p class="risk">${escapeHtml(p.risk)}</p>
-          <p class="ib-tags"><bdi dir="ltr">${escapeHtml(p.hashtags)}</bdi></p>
-          <p><a href="${ctx.config.siteUrl}/">${escapeHtml(p.siteLabel)}</a></p>
+        <div class="container">
+          <div class="ib-notes">
+            <p class="risk">${escapeHtml(p.risk)}</p>
+            <p class="ib-tags"><bdi dir="ltr">${escapeHtml(p.hashtags)}</bdi></p>
+            <p><a href="${ctx.config.siteUrl}/">${escapeHtml(p.siteLabel)}</a></p>
+          </div>
         </div>
       </section>
       <noscript><p class="ib-notice ib-notice--error">${escapeHtml(p.noscript)}</p></noscript>

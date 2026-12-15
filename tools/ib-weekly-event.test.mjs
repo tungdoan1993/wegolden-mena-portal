@@ -181,11 +181,13 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       }
       if (lang === 'ar') {
         assert.match(html, /class="live-pill__word">مباشر</);
+        assert.match(html, /<bdi>\(مثل <bdi dir="ltr">WG-7K3P<\/bdi>\)<\/bdi>/);
         assert.match(html, /4,000 دولار/);
         assert.match(html, /الإحالة الذاتية/);
       }
       if (lang === 'fa') {
         assert.match(html, /class="live-pill__word">زنده</);
+        assert.match(html, /<bdi>\(مثلاً <bdi dir="ltr">WG-7K3P<\/bdi>\)<\/bdi>/);
         assert.match(html, /۴٬۰۰۰ دلار/);
         assert.match(html, /معرفی خود/);
       }
