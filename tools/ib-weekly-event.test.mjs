@@ -427,18 +427,46 @@ test('event and terms pages stay unlisted and show the public rules', async () =
         assert.match(html, /۴٬۰۰۰ دلار/);
         assert.match(html, /معرفی خود/);
       }
-      if (lang === 'fa') {
-        assert.doesNotMatch(html, /mascot-hamed-/);
-      } else {
+      if (lang === 'en') {
         assert.match(html, /mascot-hamed-celebrating-240\.webp/);
         assert.doesNotMatch(html, /mascot-hamed-star-eyes/);
         assert.doesNotMatch(html, /mascot-hamed-standing/);
         assert.match(html, /class="mascot ib-hero__mascot"[^>]*alt=""[^>]*aria-hidden="true"/);
         assert.doesNotMatch(html.match(/mascot-hamed-celebrating\.png"[\s\S]{0,180}/)[0], /loading="lazy"/);
+        assert.doesNotMatch(html, /pl-s1-/);
+      }
+      if (lang === 'fa') {
+        assert.doesNotMatch(html, /mascot-hamed-/);
+        assert.doesNotMatch(html, /pl-s1-/);
+      }
+      if (lang === 'ar') {
+        assert.doesNotMatch(html, /mascot-hamed-/);
+        assert.match(html, /pl-s1-hero-ar-600\.webp 600w, [^"]*pl-s1-hero-ar\.webp 1200w/);
+        assert.match(html, /pl-s1-post-ar-540\.webp 540w, [^"]*pl-s1-post-ar\.webp 1080w/);
+        assert.match(html, /class="pl-s1-hero"[\s\S]*fetchpriority="high"/);
+        assert.match(html, /class="pl-s1-post"[\s\S]*loading="lazy"/);
+        assert.match(html, /لافتة دوري الشركاء – الموسم الأول من WeGolden/);
+        assert.match(html, /منشور دوري الشركاء – الموسم الأول من WeGolden/);
+        assert.doesNotMatch(readFileSync(join(out, 'ar/partner-league/terms/index.html'), 'utf8'), /pl-s1-/);
       }
     }
     assert.match(readFileSync(join(out, 'en/index.html'), 'utf8'), /rel="icon" href="[^"]*wegolden-mark-yellow\.png"/);
     assert.ok(statSync(join(ROOT, 'public/assets/img/mascot/mascot-hamed-celebrating-240.webp')).size < 60 * 1024);
+    for (const file of ['pl-s1-hero-ar.webp', 'pl-s1-hero-ar-600.webp', 'pl-s1-post-ar.webp', 'pl-s1-post-ar-540.webp']) {
+      assert.ok(statSync(join(ROOT, 'public/assets/img/partner-league', file)).size < 250 * 1024, file);
+    }
+    for (const lang of ['en', 'ar', 'fa']) {
+      for (const rel of ['partner-league/index.html', 'partner-league/terms/index.html']) {
+        const page = readFileSync(join(out, lang, rel), 'utf8');
+        if (lang !== 'ar') assert.doesNotMatch(page, /pl-s1-/);
+        for (const tag of page.matchAll(/<img\b[^>]*>/g)) {
+          const el = tag[0];
+          if (/aria-hidden="true"/.test(el)) continue;
+          const alt = el.match(/\balt="([^"]*)"/);
+          assert.ok(alt && alt[1].trim(), `${lang}/${rel} img missing alt`);
+        }
+      }
+    }
     assert.match(readFileSync(join(out, 'fa/partner-league/index.html'), 'utf8'), /تتر \(USDT\)/);
     assert.match(readFileSync(join(out, 'ar/partner-league/terms/index.html'), 'utf8'), /الحسابات التسويقية الداخلية/);
     assert.match(readFileSync(join(out, 'ar/partner-league/terms/index.html'), 'utf8'), /فترة حجز مدتها 14 يوماً/);

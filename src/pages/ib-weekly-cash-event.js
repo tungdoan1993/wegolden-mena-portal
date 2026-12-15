@@ -17,6 +17,26 @@ function eventMascot(ctx) {
   });
 }
 
+const AR_HERO_ALT = 'لافتة دوري الشركاء – الموسم الأول من WeGolden: كأس ذهبية على خلفية رخامية، مع مكافآت نقدية أسبوعية لشركاء IB، والساعة الذهبية، وجوائز أفضل 3 كل أسبوع.';
+const AR_POST_ALT = 'منشور دوري الشركاء – الموسم الأول من WeGolden: كأس ذهبية وتفاصيل المكافآت الأسبوعية لشركاء IB، مع تنبيه بأن التداول ينطوي على مخاطر عالية.';
+
+function arCampaignPicture(ctx, kind) {
+  const dir = ctx.asset('img/partner-league');
+  const hero = kind === 'hero';
+  const file = hero ? 'pl-s1-hero-ar' : 'pl-s1-post-ar';
+  const small = hero ? 600 : 540;
+  const large = hero ? 1200 : 1080;
+  const height = hero ? 628 : 1350;
+  const sizes = hero ? '(max-width: 859px) 100vw, 420px' : '280px';
+  const srcset = `${dir}/${file}-${small}.webp ${small}w, ${dir}/${file}.webp ${large}w`;
+  const alt = escapeAttr(hero ? AR_HERO_ALT : AR_POST_ALT);
+  const loading = hero ? ' fetchpriority="high"' : ' loading="lazy"';
+  return `<picture class="${hero ? 'pl-s1-hero' : 'pl-s1-post'}">
+    <source srcset="${srcset}" sizes="${sizes}" type="image/webp">
+    <img src="${dir}/${file}.webp" srcset="${srcset}" sizes="${sizes}" alt="${alt}" width="${large}" height="${height}" decoding="async"${loading}>
+  </picture>`;
+}
+
 function winnersEmptyText(ctx) {
   const copy = ctx.t.pages['ib-weekly-cash-event'];
   const weeks = ctx.eventData?.weeks || [];
@@ -36,12 +56,25 @@ function livePill(ctx) {
 function payoutSteps(ctx) {
   const steps = PAYOUT_STEPS[ctx.lang] || PAYOUT_STEPS.en;
   const title = ctx.t.pages['ib-weekly-cash-event'].payTitle;
-  return `<section class="section section--tight" aria-labelledby="pl-payout-steps-title">
-        <div class="container">
-          <h2 id="pl-payout-steps-title" class="section-title">${escapeHtml(title)}</h2>
+  const list = `<h2 id="pl-payout-steps-title" class="section-title">${escapeHtml(title)}</h2>
           <ol class="steps" id="pl-payout-steps">
             ${steps.map((step) => `<li class="card step"><h3>${escapeHtml(step)}</h3></li>`).join('')}
-          </ol>
+          </ol>`;
+  if (ctx.lang !== 'ar') {
+    return `<section class="section section--tight" aria-labelledby="pl-payout-steps-title">
+        <div class="container">
+          ${list}
+        </div>
+      </section>`;
+  }
+  return `<section class="section section--tight" aria-labelledby="pl-payout-steps-title">
+        <div class="container">
+          <div class="pl-s1-follow">
+            <div>
+          ${list}
+            </div>
+            ${arCampaignPicture(ctx, 'post')}
+          </div>
         </div>
       </section>`;
 }
@@ -118,7 +151,7 @@ export default {
     };
     const cfgJson = JSON.stringify(cfg).replace(/</g, '\\u003c');
     const review = p.reviewNote ? `<p class="ib-notice" role="note">${escapeHtml(p.reviewNote)}</p>` : '';
-    const art = eventMascot(ctx);
+    const art = ctx.lang === 'ar' ? arCampaignPicture(ctx, 'hero') : eventMascot(ctx);
     return `
     <div data-ib-root>
       ${ctx.drafts ? `<p class="ib-sample" data-sample role="status"${ctx.eventData?.is_sample ? '' : ' hidden'}>${escapeHtml(p.sample)}</p>` : ''}

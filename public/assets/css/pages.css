@@ -569,6 +569,33 @@ html.js-ready .promo-switch.is-ready .promo-tabs[hidden] { display: flex !import
 @media (max-width: 859px) {
   .pl-hero__art { flex-basis: 100%; justify-content: center; }
 }
+.pl-hero__art .pl-s1-hero { inline-size: min(100%, 28rem); }
+@media (min-width: 1024px) {
+  .pl-hero__grid:has(.pl-s1-hero) { flex-wrap: nowrap; align-items: center; }
+  .pl-hero__grid:has(.pl-s1-hero) .pl-hero__copy { flex: 1 1 16rem; max-inline-size: none; }
+  .pl-hero__art:has(.pl-s1-hero) { flex: 0 1 24rem; max-inline-size: 24rem; }
+}
+.pl-s1-hero img,
+.pl-s1-post img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  height: auto;
+  border-radius: 8px;
+}
+.pl-s1-follow { min-inline-size: 0; }
+@media (max-width: 859px) {
+  .pl-s1-post { display: none; }
+}
+@media (min-width: 860px) {
+  .pl-s1-follow {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+  .pl-s1-follow > div { flex: 1 1 auto; min-inline-size: 0; }
+  .pl-s1-post { flex: 0 0 17.5rem; }
+}
 .pl-hero__art .mascot-frame { inline-size: 88px; }
 .pl-hero__art .mascot { inline-size: 100%; block-size: auto; height: auto; }
 @media (min-width: 860px) {
