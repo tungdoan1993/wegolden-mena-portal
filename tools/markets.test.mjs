@@ -144,7 +144,7 @@ test('open-ended promos stay on the site after 2026-12-31', async () => {
   await build({ out, root: ROOT, now: after });
   const ended = ['31 December 2026', '31 ديسمبر 2026', '۳۱ دسامبر ۲۰۲۶', '2099'];
   const strip = {
-    en: 'Valid 1 January 2026 on MT5 Standard and ECN accounts.',
+    en: 'Valid from 1 January 2026 on MT5 Standard and ECN accounts.',
     ar: 'سارية من 1 يناير 2026 على حسابات MT5 Standard وECN.',
     fa: 'معتبر از ۱ ژانویه ۲۰۲۶ برای حساب‌های MT5 Standard و ECN.',
   };
