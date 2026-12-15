@@ -1,0 +1,63 @@
+{
+  "is_sample": true,
+  "generated_at": "2026-12-14T22:30:00+04:00",
+  "pool_total": 1000,
+  "golden_hour": {
+    "start": "20:00",
+    "end": "21:00",
+    "time_zone": "Asia/Dubai"
+  },
+  "weeks": [
+    {
+      "number": 1,
+      "start": "2026-12-15T00:00:00+04:00",
+      "end": "2026-12-20T23:59:59+04:00",
+      "buckets": [
+        { "id": "milestones", "total": 500 },
+        { "id": "golden_hour", "total": 120 },
+        { "id": "top3", "total": 250 },
+        { "id": "reserve", "total": 130 }
+      ]
+    },
+    {
+      "number": 2,
+      "start": "2026-12-21T00:00:00+04:00",
+      "end": "2026-12-27T23:59:59+04:00",
+      "buckets": [
+        { "id": "milestones", "total": 500 },
+        { "id": "golden_hour", "total": 140 },
+        { "id": "top3", "total": 250 },
+        { "id": "reserve", "total": 110 }
+      ]
+    },
+    {
+      "number": 3,
+      "start": "2026-12-28T00:00:00+04:00",
+      "end": "2027-01-03T23:59:59+04:00",
+      "buckets": [
+        { "id": "milestones", "total": 500 },
+        { "id": "golden_hour", "total": 140 },
+        { "id": "top3", "total": 250 },
+        { "id": "reserve", "total": 110 }
+      ]
+    },
+    {
+      "number": 4,
+      "start": "2027-01-04T00:00:00+04:00",
+      "end": "2027-01-10T23:59:59+04:00",
+      "buckets": [
+        { "id": "milestones", "total": 500 },
+        { "id": "golden_hour", "total": 140 },
+        { "id": "top3", "total": 250 },
+        { "id": "reserve", "total": 110 }
+      ]
+    }
+  ],
+  "buckets": [
+    { "id": "milestones", "total": 500, "remaining": 500 },
+    { "id": "golden_hour", "total": 120, "remaining": 120 },
+    { "id": "top3", "total": 250, "remaining": 250 },
+    { "id": "reserve", "total": 130, "remaining": 130 }
+  ],
+  "ticker": []
+}

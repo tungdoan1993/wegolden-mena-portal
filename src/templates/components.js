@@ -42,22 +42,24 @@ export function icon(name, cls = '') {
   return `<svg class="icon icon-${name} ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 }
 
-/** Official MENA mascot (brand-assets/mena/mascot). Returns '' where config hides it for a language. */
-export function mascot(ctx, { cls = '', alt = '', width = 300, lazy = true, priority = false, sizes = '' } = {}) {
+/** Official MENA mascot. Returns '' where config.mascot.languages hides it (Farsi stays off). */
+export function mascot(ctx, { cls = '', alt = '', width = 300, lazy = true, priority = false, sizes = '', pose = '', decorative = false } = {}) {
   if (!ctx.config.mascot.languages.includes(ctx.lang)) return '';
-  const height = Math.round(width / ctx.config.mascot.ratio);
-  const png = ctx.asset(ctx.config.mascot.src);
+  const source = pose ? ctx.config.mascot.poses?.[pose] : ctx.config.mascot;
+  if (!source?.src) return '';
+  const height = Math.round(width / (source.ratio || ctx.config.mascot.ratio));
+  const png = ctx.asset(source.src);
   const lazyAttr = lazy ? ' loading="lazy" decoding="async"' : ' decoding="async"';
   const priorityAttr = priority ? ' fetchpriority="high"' : '';
-  const img = `<img class="mascot ${cls}" src="${png}" alt="${escapeAttr(alt)}" width="${width}" height="${height}"${lazyAttr}${priorityAttr}>`;
-  const mascotCfg = ctx.config.mascot;
-  if (!mascotCfg.webp) return img;
+  const hidden = decorative ? ' aria-hidden="true"' : '';
+  const img = `<img class="mascot ${cls}" src="${png}" alt="${decorative ? '' : escapeAttr(alt)}" width="${width}" height="${height}"${hidden}${lazyAttr}${priorityAttr}>`;
+  if (!source.webp) return decorative ? `<span class="mascot-frame"${hidden}>${img}</span>` : img;
   const candidates = [
-    ...(mascotCfg.srcset || []).map((item) => `${ctx.asset(item.src)} ${item.width}w`),
-    `${ctx.asset(mascotCfg.webp)} ${mascotCfg.webpWidth || width}w`,
+    ...(source.srcset || []).map((item) => `${ctx.asset(item.src)} ${item.width}w`),
+    `${ctx.asset(source.webp)} ${source.webpWidth || width}w`,
   ];
   const sizeAttr = sizes || `${width}px`;
-  return `<picture class="mascot-frame"><source srcset="${candidates.join(', ')}" sizes="${sizeAttr}" type="image/webp">${img}</picture>`;
+  return `<picture class="mascot-frame"${hidden}><source srcset="${candidates.join(', ')}" sizes="${sizeAttr}" type="image/webp">${img}</picture>`;
 }
 
 export function button(label, href, variant = 'primary', { arrow = false, external = false } = {}) {

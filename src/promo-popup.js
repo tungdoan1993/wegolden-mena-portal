@@ -16,7 +16,7 @@ export const promoPopup = {
 };
 
 /** Pages that must never render the popup. Partner Area is /{lang}/partner-area.html. */
-const EXCLUDED_PAGES = new Set(['partner-area', '404']);
+const EXCLUDED_PAGES = new Set(['partner-area', '404', 'ib-weekly-cash-event', 'ib-weekly-cash-event-terms']);
 
 export function calendarDate(now, timeZone) {
   const parts = new Intl.DateTimeFormat('en-US', {

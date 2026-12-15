@@ -1,0 +1,208 @@
+import { escapeAttr, escapeHtml } from '../seo.js';
+import { eventLogo, jarMark } from '../ib-weekly-event/brand.js';
+import { ghTable } from '../ib-weekly-event/clocks.js';
+import { mascot } from '../templates/components.js';
+
+function eventMascot(ctx, pose, cls, { lazy = true, width = 130, sizes = '120px' } = {}) {
+  return mascot(ctx, {
+    pose,
+    cls,
+    decorative: true,
+    lazy,
+    priority: !lazy,
+    width,
+    sizes,
+  });
+}
+
+function aliasNote(text) {
+  const alias = 'WG-7K3P';
+  return String(text)
+    .split(alias)
+    .map((part) => escapeHtml(part))
+    .join(`<bdi dir="ltr">${alias}</bdi>`);
+}
+
+function clock(prefix, labels) {
+  const unit = (key, label) =>
+    `<span class="ib-clock__unit"><b data-${prefix}${key} dir="ltr">—</b><small>${escapeHtml(label)}</small></span>`;
+  return `<div class="ib-clock">${unit('dd', labels.days)}${unit('hh', labels.hours)}${unit('mm', labels.minutes)}${unit('ss', labels.seconds)}</div>`;
+}
+
+function tiers(p, show) {
+  if (!show) return `<p>${escapeHtml(p.amountsHidden)}</p>`;
+    const golden = /golden hour|الساعة الذهبية|ساعت طلایی/i;
+    const table = ghTable(p.ghMarkets);
+    return `
+    <p>${escapeHtml(p.tiersIntro)}</p>
+    <ul class="ib-tiers">${p.tiers.map((item) => `<li class="card ib-tier"><h3>${escapeHtml(item.title)}</h3>${golden.test(item.title) ? table : ''}<p>${escapeHtml(item.body)}</p></li>`).join('')}</ul>`;
+}
+
+/** Public event page. Not in the nav, sitemap, or hreflang cluster. */
+export default {
+  scripts: [{ src: 'js/ib-weekly-event.js', module: true }],
+  title: (t) => t.pages['ib-weekly-cash-event'].title,
+  render(ctx) {
+    const p = ctx.t.pages['ib-weekly-cash-event'];
+    const show = ctx.config.showRewardAmountsPublic === true;
+    const cfg = {
+      lang: ctx.lang,
+      dataUrl: '/data/ib-weekly-event/current.json',
+      weekOf: p.weekOf,
+      weekCount: 4,
+      ofTotal: p.ofTotal,
+      bucketOf: p.bucketOf,
+      buckets: p.buckets,
+      kinds: p.kinds,
+      tickerItem: p.tickerItem,
+      ago: p.ago,
+      tickerEmpty: p.tickerEmpty,
+      ghLive: p.ghLive,
+      ghOpens: p.ghOpens,
+      weekCloses: p.weekCloses,
+      weekClosed: p.weekClosed,
+      weekUpcoming: p.weekUpcoming,
+      dubaiTime: p.dubaiTime,
+      localTime: p.localTime,
+      tehranTime: p.tehranTime,
+      cycleFunds: p.cycleFunds,
+    };
+    const cfgJson = JSON.stringify(cfg).replace(/</g, '\\u003c');
+    const review = p.reviewNote ? `<p class="ib-notice" role="note">${escapeHtml(p.reviewNote)}</p>` : '';
+    return `
+    <div data-ib-root>
+      <p class="ib-sample" data-sample role="status"${ctx.eventData?.is_sample ? '' : ' hidden'}>${escapeHtml(p.sample)}</p>
+      ${review}
+      <p class="ib-notice" data-delayed role="status" hidden>${escapeHtml(p.delayed)}</p>
+      <p class="ib-notice ib-notice--error" data-error role="alert" hidden>${escapeHtml(p.error)}</p>
+
+      <section class="ib-hero">
+        <div class="container ib-hero__grid">
+          <div>
+            ${eventLogo(ctx)}
+            <p class="eyebrow">${escapeHtml(ctx.t.meta.siteName)}</p>
+            <h1>${escapeHtml(p.title)}</h1>
+            <p class="ib-motto">${escapeHtml(p.motto)}</p>
+            <p class="lead">${escapeHtml(p.lead)}</p>
+            <p class="ib-chip" data-week>${escapeHtml(p.loading)}</p>
+            <div class="btn-row ib-cta">
+              <a class="btn btn-primary" href="https://wegolden.com/ib/" target="_blank" rel="noopener">${escapeHtml(p.cta)}</a>
+              <a class="btn btn-outline" href="${ctx.termsHref}">${escapeHtml(p.termsCta)}</a>
+            </div>
+          </div>
+          <div class="ib-hero__visual">
+            <div class="ib-hero__stage">
+              ${eventMascot(ctx, 'celebrating', 'ib-hero__mascot', { lazy: false, width: 200, sizes: '(max-width: 859px) 112px, 200px' })}
+              <div class="ib-jar">
+                <div class="ib-tank__neck" aria-hidden="true"></div>
+                <div class="ib-tank" data-meter role="meter" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="1000" aria-label="${escapeAttr(p.remainingLabel)}">
+                  <div class="ib-tank__liquid" data-liquid>
+                    <span class="ib-tank__wave" aria-hidden="true"></span>
+                  </div>
+                  ${jarMark(ctx)}
+                  <span class="ib-coin" aria-hidden="true"></span>
+                  <span class="ib-coin ib-coin--b" aria-hidden="true"></span>
+                  <span class="ib-coin ib-coin--c" aria-hidden="true"></span>
+                </div>
+              </div>
+            </div>
+            <p class="ib-jar__kicker">${escapeHtml(p.remainingLabel)}</p>
+            <p class="ib-jar__value" data-remaining dir="ltr">—</p>
+            <p class="ib-jar__of" data-of></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tight" aria-labelledby="ib-buckets-title">
+        <div class="container">
+          <h2 id="ib-buckets-title" class="section-title">${escapeHtml(p.bucketsTitle)}</h2>
+          <div class="ib-buckets" data-buckets></div>
+        </div>
+      </section>
+
+      <section class="section section--alt section--tight" aria-labelledby="ib-clocks-title">
+        <div class="container">
+          <h2 id="ib-clocks-title" class="sr-only">${escapeHtml(p.clocksTitle)}</h2>
+          <div class="ib-clocks">
+            <article class="card">
+              <div class="ib-blockhead">
+                ${eventMascot(ctx, 'starEyes', 'ib-pose', { sizes: '120px' })}
+                <h3>${escapeHtml(p.ghTitle)}</h3>
+              </div>
+              <p class="ib-count__label" data-gh-label>${escapeHtml(p.loading)}</p>
+              <div data-gh-clock>${clock('g', p)}</div>
+              <p class="footnote" data-gh-dubai></p>
+              <p class="footnote" data-gh-tehran hidden></p>
+              <p class="footnote" data-gh-local></p>
+              ${ghTable(p.ghMarkets)}
+              <p class="footnote">${escapeHtml(p.ghNote)}</p>
+            </article>
+            <article class="card">
+              <h3>${escapeHtml(p.weekTitle)}</h3>
+              <p class="ib-count__label" data-week-label>${escapeHtml(p.loading)}</p>
+              <div data-week-clock>${clock('', p)}</div>
+              <p class="footnote" data-week-dubai></p>
+              <p class="footnote" data-week-tehran hidden></p>
+              <p class="footnote" data-week-local></p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tight" aria-labelledby="ib-ticker-title">
+        <div class="container">
+          <h2 id="ib-ticker-title" class="section-title">${escapeHtml(p.tickerTitle)}</h2>
+          <p class="section-sub">${aliasNote(p.tickerNote)}</p>
+          <div class="ib-marquee" data-ticker><p>${escapeHtml(p.loading)}</p></div>
+        </div>
+      </section>
+
+      <section class="section section--alt section--tight" aria-labelledby="ib-tiers-title">
+        <div class="container">
+          <div class="ib-blockhead">
+            ${eventMascot(ctx, 'standing', 'ib-pose', { sizes: '130px' })}
+            <h2 id="ib-tiers-title" class="section-title">${escapeHtml(p.tiersTitle)}</h2>
+          </div>
+          ${tiers(p, show)}
+        </div>
+      </section>
+
+      <section class="section section--tight">
+        <div class="container ib-split">
+          <article>
+            <h2>${escapeHtml(p.qualifyTitle)}</h2>
+            <p>${escapeHtml(p.qualifyBody)}</p>
+            <ul class="note-list">${(p.qualifyBullets || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+            <p>${escapeHtml(p.excludedLead)}</p>
+            <ul class="note-list">${(p.excludedBullets || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+          </article>
+          <article>
+            <h2>${escapeHtml(p.payTitle)}</h2>
+            <p>${escapeHtml(p.payBody)}</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section section--alt section--tight" aria-labelledby="ib-schedule-title">
+        <div class="container">
+          <h2 id="ib-schedule-title" class="section-title">${escapeHtml(p.scheduleTitle)}</h2>
+          <ol class="ib-schedule" data-schedule></ol>
+          <p class="footnote">${escapeHtml(p.updated)} <time data-updated dir="ltr">—</time> <span>${escapeHtml(p.zone)}</span></p>
+          <p class="footnote">${escapeHtml(p.refresh)}</p>
+        </div>
+      </section>
+
+      <section class="section section--tight">
+        <div class="container ib-notes">
+          <p>${escapeHtml(p.dashboardNote)}</p>
+          <p><strong>${escapeHtml(p.perTc)}</strong> <a class="ib-terms-link" href="${ctx.termsHref}">${escapeHtml(p.termsCta)}</a></p>
+          <p class="risk">${escapeHtml(p.risk)}</p>
+          <p class="ib-tags" dir="ltr">${escapeHtml(p.hashtags)}</p>
+          <p><a href="${ctx.config.siteUrl}/">${escapeHtml(p.siteLabel)}</a></p>
+        </div>
+      </section>
+      <noscript><p class="ib-notice ib-notice--error">${escapeHtml(p.noscript)}</p></noscript>
+    </div>
+    <script type="application/json" id="ib-weekly-config">${cfgJson}</script>`;
+  },
+};

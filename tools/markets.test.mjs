@@ -78,6 +78,9 @@ test('a promo is live only when enabled, in market, and inside the Dubai window'
   assert.equal(promoIsLive(promo({ start: '2026-11-29', end: '2026-11-29' }), { market: 'global', today }), true);
   assert.equal(promoIsLive(promo({ start: '2026-11-30' }), { market: 'global', today }), false);
   assert.equal(promoIsLive(promo({ end: '2026-11-28' }), { market: 'global', today }), false);
+  const omittedEnd = promo({ start: '2026-01-01' });
+  delete omittedEnd.end;
+  assert.equal(promoIsLive(omittedEnd, { market: 'global', today: '2027-01-02' }), true);
 
   const hidden = resolvePromos(
     {
@@ -105,11 +108,63 @@ test('a promo is live only when enabled, in market, and inside the Dubai window'
 test('Dubai midnight, not UTC midnight, opens and closes the campaign dates', () => {
   const global = readJson(join(ROOT, 'src/markets/global.json'));
   const en = dictionary('en');
+  const live = ['goldflash', 'bonus', 'bonus100', 'freeswap'];
   const ids = (now) => resolvePromos(global, { market: 'global', t: en, now }).map((item) => item.id);
   assert.deepEqual(ids(new Date('2025-12-31T19:30:00Z')), []);
-  assert.deepEqual(ids(new Date('2025-12-31T20:30:00Z')), ['goldflash', 'bonus', 'bonus100', 'freeswap']);
-  assert.deepEqual(ids(new Date('2026-12-31T19:30:00Z')), ['goldflash', 'bonus', 'bonus100', 'freeswap']);
-  assert.deepEqual(ids(new Date('2026-12-31T20:30:00Z')), []);
+  assert.deepEqual(ids(new Date('2025-12-31T20:30:00Z')), live);
+  // Open end: still live on both sides of the old 31 December 2026 Dubai close.
+  assert.deepEqual(ids(new Date('2026-12-31T19:30:00Z')), live);
+  assert.deepEqual(ids(new Date('2026-12-31T20:30:00Z')), live);
+
+  const dated = {
+    promotions: [promo({ id: 'sample', start: '2026-01-01', end: '2026-12-31' })],
+  };
+  const closed = (now) => resolvePromos(dated, { market: 'global', t: sampleCopy(), now }).map((item) => item.id);
+  assert.deepEqual(closed(new Date('2026-12-31T19:30:00Z')), ['sample']);
+  assert.deepEqual(closed(new Date('2026-12-31T20:30:00Z')), []);
+});
+
+test('open-ended promos stay on the site after 2026-12-31', async () => {
+  const markets = loadMarkets({ root: ROOT, drafts: false });
+  const live = ['goldflash', 'bonus', 'bonus100', 'freeswap'];
+  for (const item of markets.global.promotions) {
+    assert.equal(item.end, null);
+    assert.equal(item.start, '2026-01-01');
+  }
+  const after = new Date('2027-01-02T12:00:00+04:00');
+  for (const lang of ['en', 'ar', 'fa']) {
+    const market = lang === 'fa' ? 'ir' : 'global';
+    const promos = resolvePromos(markets[market], { market, t: dictionary(lang), now: after });
+    assert.deepEqual(promos.map((item) => item.id), live);
+    assert.equal(topbarSentence(promos, dictionary(lang)), SENTENCE[lang]);
+  }
+  assert.equal(promoIsLive(promo({ start: '2026-01-01', end: '2026-12-31' }), { market: 'global', today: '2027-01-02' }), false);
+
+  const out = mkdtempSync(join(tmpdir(), 'wg-open-ended-'));
+  await build({ out, root: ROOT, now: after });
+  const ended = ['31 December 2026', '31 ديسمبر 2026', '۳۱ دسامبر ۲۰۲۶', '2099'];
+  const strip = {
+    en: 'Valid from 1 January 2026 on MT5 Standard and ECN accounts.',
+    ar: 'سارية من 1 يناير 2026 على حسابات MT5 Standard وECN.',
+    fa: 'معتبر از ۱ ژانویه ۲۰۲۶ برای حساب‌های MT5 Standard و ECN.',
+  };
+  for (const lang of ['en', 'ar', 'fa']) {
+    const home = readFileSync(join(out, lang, 'index.html'), 'utf8');
+    const page = readFileSync(join(out, lang, 'promotions.html'), 'utf8');
+    assert.match(home, new RegExp(SENTENCE[lang].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    assert.match(home, new RegExp(strip[lang].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    for (const id of live) {
+      assert.match(home, new RegExp(`href="promotions.html#${id}"`));
+      assert.match(page, new RegExp(`id="${id}"`));
+    }
+    for (const phrase of ended) {
+      assert.equal(home.includes(phrase), false, `${lang} home still shows ${phrase}`);
+      assert.equal(page.includes(phrase), false, `${lang} promotions still shows ${phrase}`);
+    }
+    assert.doesNotMatch(home, /validThrough|data-countdown|countdown/i);
+    assert.doesNotMatch(page, /validThrough|data-countdown|countdown/i);
+  }
+  rmSync(out, { recursive: true, force: true });
 });
 
 test('the live promos keep the current topbar sentence on every edition', () => {
@@ -193,7 +248,7 @@ test('production build keeps /fa/, the live promos, and omits draft fixtures', a
     assert.match(promos, new RegExp(SENTENCE[lang].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     assert.doesNotMatch(partner, /section--promos/);
     assert.match(partner, new RegExp(SENTENCE[lang].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-    assert.doesNotMatch(home, /\/ir\//);
+    assert.doesNotMatch(home, /wegoldenpartners\.com\/ir\//);
   }
   assert.equal(existsSync(join(out, 'ckb')), false);
   const en = readFileSync(join(out, 'en/index.html'), 'utf8');

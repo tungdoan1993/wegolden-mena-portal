@@ -65,7 +65,7 @@
 
 @media (min-width: 1024px) { .main-nav { display: flex; align-items: center; gap: var(--space-6); } }
 /* Tablets & narrow windows 768–1023px: menu stays visible — logo + buttons on row 1, links on row 2 */
-@media (min-width: 768px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1179px) {
   .site-header__inner { flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding-block: var(--space-3) 0; }
   .main-nav { display: contents; }
   .brand { order: 1; }
@@ -74,11 +74,14 @@
   .main-nav__actions .btn { padding: 8px 12px; font-size: 0.82rem; }
   .main-nav ul { order: 3; flex-basis: 100%; display: flex; gap: var(--space-4); justify-content: center; overflow-x: auto; scrollbar-width: none;
     padding-block: var(--space-2); border-block-start: 1px solid var(--ink-700); }
+  .main-nav ul:hover,
+  .main-nav ul:focus-within,
+  .main-nav ul:has(.is-open) { overflow: visible; }
   .main-nav ul::-webkit-scrollbar { display: none; }
   .main-nav ul a { font-size: 0.86rem; white-space: nowrap; }
 }
-/* Small laptops 1024–1279px: horizontal menu, extra compact */
-@media (min-width: 1024px) and (max-width: 1279px) {
+/* Small laptops 1180–1279px: horizontal menu, extra compact. 768–1179 stays two rows so 1024px does not wrap the account buttons. */
+@media (min-width: 1180px) and (max-width: 1279px) {
   .site-header__inner { gap: var(--space-3); }
   .main-nav { gap: var(--space-3); }
   .main-nav ul { gap: var(--space-3); }
@@ -108,8 +111,141 @@
   .main-nav.is-open { display: block; }
   .main-nav ul { flex-direction: column; gap: 0; }
   .main-nav ul a { display: block; padding-block: var(--space-3); border-block-end: 1px solid var(--ink-700); }
-  .main-nav__actions { margin-block-start: var(--space-4); }
-  .main-nav__actions .btn { flex: 1; }
+  .main-nav__actions { margin-block-start: var(--space-4); flex-wrap: wrap; }
+  .main-nav__actions .btn { flex: 1 1 calc(50% - 6px); min-inline-size: 0; white-space: normal; text-align: center; }
+  .nav-drop { display: grid; grid-template-columns: 1fr auto; align-items: stretch; inline-size: 100%; }
+  .nav-drop__btn { justify-self: stretch; align-self: stretch; block-size: auto; border-radius: 0; border-block-end: 1px solid var(--ink-700); }
+  .nav-drop__panel {
+    position: static;
+    display: none;
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0 0 var(--space-2);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .nav-drop.is-open .nav-drop__panel,
+  .nav-drop:focus-within .nav-drop__panel { display: grid; }
+}
+
+.nav-drop { position: relative; display: inline-flex; align-items: center; gap: 2px; }
+.nav-drop__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.nav-drop__btn .icon { inline-size: 16px; block-size: 16px; transform: rotate(90deg); }
+.nav-drop__btn:focus-visible,
+.nav-drop__panel a:focus-visible { outline: 2px solid var(--yellow-300); outline-offset: 2px; }
+.nav-drop__panel {
+  position: absolute;
+  z-index: 80;
+  inset-inline-start: 50%;
+  inset-block-start: 100%;
+  transform: translateX(-50%);
+  display: none;
+  grid-template-columns: minmax(11rem, 13rem) minmax(26rem, max-content);
+  gap: 16px 24px;
+  min-inline-size: min(38rem, calc(100vw - 32px));
+  max-inline-size: calc(100vw - 32px);
+  padding: 16px;
+  background: var(--ink-900);
+  border: 1px solid var(--yellow-700);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
+}
+[dir='rtl'] .nav-drop__panel { transform: translateX(50%); }
+.nav-drop__panel::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  block-size: 14px;
+}
+.nav-drop:hover .nav-drop__panel,
+.nav-drop:focus-within .nav-drop__panel,
+.nav-drop.is-open .nav-drop__panel { display: grid; }
+html.js-ready .nav-drop:hover .nav-drop__panel,
+html.js-ready .nav-drop:focus-within .nav-drop__panel { display: none; }
+html.js-ready .nav-drop.is-open .nav-drop__panel { display: grid; }
+.nav-drop__label {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.nav-drop__list { margin: 0; padding: 0; list-style: none; }
+.nav-drop__group { display: grid; gap: 2px; align-content: start; min-inline-size: 0; }
+.main-nav .nav-drop__panel a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  padding-block: 8px;
+  padding-inline: 2px;
+  white-space: normal;
+  border: 0;
+}
+.main-nav .nav-drop__panel a.nav-drop__live { font-weight: 600; flex-wrap: nowrap; white-space: nowrap; }
+html.js-ready .nav-drop__btn[hidden] { display: inline-flex !important; }
+.nav-drop__out { position: relative; }
+.nav-drop__out .icon {
+  position: static;
+  inline-size: 0.8em;
+  block-size: 0.8em;
+  flex: none;
+}
+[dir='rtl'] .nav-drop__out .icon-arrow { transform: scaleX(-1); }
+.nav-drop__all { grid-column: 1 / -1; color: var(--yellow-300); font-weight: 700; }
+.live-dot {
+  display: inline-block;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--yellow-500);
+  flex: none;
+}
+@media (max-width: 767px) {
+  .nav-drop { display: grid; grid-template-columns: 1fr auto; align-items: stretch; inline-size: 100%; }
+  .nav-drop__link { border-block-end: 1px solid var(--ink-700); }
+  .nav-drop__btn { align-self: stretch; block-size: auto; border-radius: 0; border-block-end: 1px solid var(--ink-700); }
+  .nav-drop__panel {
+    position: static !important;
+    inset: auto;
+    transform: none;
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr;
+    min-inline-size: 0;
+    max-inline-size: none;
+    margin: 0;
+    padding: 0 0 8px 16px;
+    padding-inline-start: 16px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  [dir='rtl'] .nav-drop__panel { transform: none; }
+  .main-nav .nav-drop__panel a.nav-drop__live { white-space: normal; }
+  .nav-drop:hover .nav-drop__panel { display: none; }
+  .nav-drop.is-open .nav-drop__panel,
+  .nav-drop:focus-within .nav-drop__panel { display: grid; }
+  html.js-ready .nav-drop.is-open .nav-drop__panel { display: grid; }
 }
 
 /* ---------- Footer ---------- */

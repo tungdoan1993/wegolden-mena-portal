@@ -20,7 +20,9 @@ Live promotions are the `promotions` array in `global.json`. A promo is rendered
 - the edition's market is listed in `markets` (`"global"`, `"ir"`, or both)
 - today's calendar date in **Asia/Dubai** is inside `start` and `end`
 
-`start` and `end` are `YYYY-MM-DD` or `null`. `null` means that side is open. Both ends are inclusive: `end: "2026-12-31"` is still live on 31 December in Dubai, and hidden from 1 January. Dubai is UTC+4 all year, so the date rolls at 00:00 Dubai (20:00 UTC the day before), not at UTC midnight. The site is static — a date change appears on the next build.
+`start` and `end` are `YYYY-MM-DD`, `null`, or omitted. A null or omitted side is open. Both ends are inclusive when set: `end: "2026-12-31"` is still live on 31 December in Dubai, and hidden from 1 January. Dubai is UTC+4 all year, so the date rolls at 00:00 Dubai (20:00 UTC the day before), not at UTC midnight. The site is static — a date change appears on the next build.
+
+GoldFlash, both deposit bonuses, and swap-free in `global.json` (`goldflash`, `bonus`, `bonus100`, `freeswap`) have no end date. They stay on the site until `end` is set or the promo is removed. Do not use a far-future date in its place. The strip line `promos.sub` is written copy, not taken from `end`, and it does not name an end date while these promos are open.
 
 Copy stays in `src/i18n/en.json`, `ar.json`, and `fa.json`. Each promo points at those strings:
 

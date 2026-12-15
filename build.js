@@ -8,13 +8,18 @@
  *   content/blog/      → Markdown articles, one folder per slug, optional per language
  *   content/winners/   → approved monthly IB winner lists (YYYY-MM.json)
  *   public/            → static assets, copied as-is
+ *   public/data/ib-weekly-event/current.json → unlisted board at /{lang}/partner-league/
+ *   Old /{lang}/ib-weekly-cash-event/ URLs are meta-refresh pages with a canonical
+ *   link to /partner-league/. GitHub Pages has no server redirects. The data URL
+ *   stays /data/ib-weekly-event/current.json.
  * Output: dist/{en,ar,fa}/*.html + dist/assets + dist/index.html (language redirect) + dist/404.html
  *
  *   node build.js                  # publishable articles only (Asia/Dubai date <= today)
  *   node build.js --drafts         # also render tools/fixtures/blog, winners, and markets
  *   node build.js --out <dir>      # write to a directory other than dist/
  */
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadArticles } from './src/blog/load.js';
@@ -29,6 +34,119 @@ import { gitLastmod, notFoundHtml, pageDescription, rootHtml, sitemapUrl } from 
 import { layout } from './src/templates/layout.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
+
+/**
+ * Real pages are /{lang}/partner-league/ and /terms/. The old ib-weekly-cash-event
+ * folders only refresh to those URLs. Both stay noindex and out of the sitemap.
+ * The page id stays ib-weekly-cash-event so the i18n keys and CSS hooks do not move.
+ */
+function refreshPage({ lang, title, canonical }) {
+  const safeTitle = String(title).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="${canonical}">
+<meta http-equiv="refresh" content="0; url=${canonical}">
+<title>${safeTitle}</title>
+</head>
+<body>
+<p><a href="${canonical}">${safeTitle}</a></p>
+</body>
+</html>
+`;
+}
+
+/** Not in config.pages, so both URLs stay out of the sitemap and the public hreflang. */
+async function renderUnlistedEvent({ dist, lang, t, edition, languages, now, eventData }) {
+  const specs = [
+    {
+      file: './src/pages/ib-weekly-cash-event.js',
+      page: 'ib-weekly-cash-event',
+      out: join(dist, lang, 'partner-league', 'index.html'),
+      href: (p) => `../${p}.html`,
+      asset: (p) => `../../assets/${p}`,
+      altLang: (code) => `../../${code}/partner-league/`,
+      canonical: `${config.siteUrl}/${lang}/partner-league/`,
+      termsHref: 'terms/',
+      eventHref: './',
+      ogImage: `${config.siteUrl}/assets/img/og/ib-weekly-cash-event.webp`,
+      ogImageWidth: 1200,
+      ogImageHeight: 630,
+      ogImageType: 'image/webp',
+      ogImageAlt: 'WeGolden',
+      favicon: 'img/logo/wegolden-app-icon-yellow.png',
+    },
+    {
+      file: './src/pages/ib-weekly-cash-event-terms.js',
+      page: 'ib-weekly-cash-event-terms',
+      out: join(dist, lang, 'partner-league', 'terms', 'index.html'),
+      href: (p) => `../../${p}.html`,
+      asset: (p) => `../../../assets/${p}`,
+      altLang: (code) => `../../../${code}/partner-league/terms/`,
+      canonical: `${config.siteUrl}/${lang}/partner-league/terms/`,
+      termsHref: './',
+      eventHref: '../',
+      favicon: 'img/logo/wegolden-app-icon-yellow.png',
+    },
+  ];
+  for (const spec of specs) {
+    const { default: tpl } = await import(spec.file);
+    const ctx = {
+      t,
+      lang,
+      page: spec.page,
+      config,
+      languages,
+      market: edition.market,
+      promos: edition.promos,
+      topbarText: edition.topbarText,
+      href: spec.href,
+      asset: spec.asset,
+      altLang: spec.altLang,
+      winners: edition.winners,
+      now,
+      eventData,
+      termsHref: spec.termsHref,
+      eventHref: spec.eventHref,
+      canonical: spec.canonical,
+      omitHreflang: true,
+      ...(spec.favicon ? { favicon: spec.favicon } : {}),
+      ...(spec.ogImage
+        ? {
+            ogImage: spec.ogImage,
+            ogImageWidth: spec.ogImageWidth,
+            ogImageHeight: spec.ogImageHeight,
+            ogImageType: spec.ogImageType,
+            ogImageAlt: spec.ogImageAlt,
+          }
+        : {}),
+    };
+    const html = layout({ ctx, title: tpl.title(t), body: tpl.render(ctx), scripts: tpl.scripts, noindex: true });
+    mkdirSync(dirname(spec.out), { recursive: true });
+    writeFileSync(spec.out, html);
+  }
+  const eventTitle = t.pages['ib-weekly-cash-event'].title;
+  const termsTitle = t.pages['ib-weekly-cash-event-terms'].title;
+  const legacy = [
+    {
+      out: join(dist, lang, 'ib-weekly-cash-event', 'index.html'),
+      title: eventTitle,
+      canonical: `${config.siteUrl}/${lang}/partner-league/`,
+    },
+    {
+      out: join(dist, lang, 'ib-weekly-cash-event', 'terms', 'index.html'),
+      title: termsTitle,
+      canonical: `${config.siteUrl}/${lang}/partner-league/terms/`,
+    },
+  ];
+  for (const item of legacy) {
+    mkdirSync(dirname(item.out), { recursive: true });
+    writeFileSync(item.out, refreshPage({ lang, title: item.title, canonical: item.canonical }));
+  }
+}
 
 function argValue(flag) {
   const index = process.argv.indexOf(flag);
@@ -69,11 +187,12 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
   const { articles, skipped } = loadArticles({
     roots,
     root,
-    reservedSlugs: config.pages,
+    reservedSlugs: [...config.pages, 'ib-weekly-cash-event', 'partner-league'],
     now,
   });
   const wRoots = winnerRoots ?? [join(root, 'content/winners'), ...(drafts ? [join(root, 'tools/fixtures/winners')] : [])];
   const winners = loadWinners({ roots: wRoots, root, drafts });
+  const eventData = JSON.parse(readFileSync(join(root, 'public/data/ib-weekly-event/current.json'), 'utf8'));
 
   function marketContext(lang) {
     const market = config.editions?.[lang];
@@ -142,6 +261,8 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
         href: (p) => `${p}.html`,
         asset: (p) => `../assets/${p}`,
         altLang: (l) => `../${l}/${page}.html`,
+        eventHref: 'partner-league/',
+        termsHref: 'partner-league/terms/',
         ...(blogItems ? { blogItems } : {}),
         winners: edition.winners,
         now,
@@ -176,6 +297,8 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
         href: (p) => `${p}.html`,
         asset: (p) => `../assets/${p}`,
         altLang: (l) => `../${l}/${article.slug}.html`,
+        eventHref: 'partner-league/',
+        termsHref: 'partner-league/terms/',
         winners: edition.winners,
         now,
         blogItems: blogItems ?? [...t.blog.items],
@@ -193,6 +316,9 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
       writeFileSync(join(dist, lang, `${article.slug}.html`), html);
       count++;
     }
+
+    await renderUnlistedEvent({ dist, lang, t, edition, languages, now, eventData });
+    count += 2;
   }
 
   // Root: send visitors to their saved or browser language. Not listed in the sitemap.
@@ -249,10 +375,75 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
   for (const item of winners.skipped) {
     console.log(`– skip winners ${item.month}: ${item.reason}`);
   }
+  versionBuiltAssets(dist);
+
   const fromMarkdown = articles.reduce((sum, article) => sum + Object.keys(article.byLang).length, 0);
   const dest = relative(root, dist) || dist;
   console.log(`✔ Built ${count} pages${fromMarkdown ? ` (${fromMarkdown} from Markdown)` : ''} (${config.languages.join(', ')}) → ${dest}/`);
   return { count, articles, skipped, dist };
+}
+
+function walkFiles(dir) {
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkFiles(path));
+    else out.push(path);
+  }
+  return out;
+}
+
+function shortHash(file) {
+  return createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 8);
+}
+
+function versionAssetUrl(url, fromFile) {
+  if (/^(?:https?:|\/\/|data:|mailto:)/i.test(url)) return null;
+  const hashAt = url.indexOf('#');
+  const beforeHash = hashAt >= 0 ? url.slice(0, hashAt) : url;
+  const fragment = hashAt >= 0 ? url.slice(hashAt) : '';
+  const clean = beforeHash.split('?')[0];
+  if (!/\.(?:css|js)$/i.test(clean)) return null;
+  const abs = resolve(dirname(fromFile), clean);
+  if (!existsSync(abs)) return null;
+  return `${clean}?v=${shortHash(abs)}${fragment}`;
+}
+
+/** Content-hash local CSS/JS in HTML, and local images referenced from CSS. */
+export function versionBuiltAssets(dist) {
+  for (const cssFile of walkFiles(dist).filter((file) => file.endsWith('.css'))) {
+    const css = readFileSync(cssFile, 'utf8');
+    const next = css.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (full, quote, raw) => {
+      const spec = raw.trim();
+      if (/^(?:data:|https?:|\/\/)/i.test(spec)) return full;
+      const hashAt = spec.indexOf('#');
+      const beforeHash = hashAt >= 0 ? spec.slice(0, hashAt) : spec;
+      const fragment = hashAt >= 0 ? spec.slice(hashAt) : '';
+      const clean = beforeHash.split('?')[0];
+      const abs = resolve(dirname(cssFile), clean);
+      if (!existsSync(abs)) return full;
+      return `url(${quote}${clean}?v=${shortHash(abs)}${fragment}${quote})`;
+    });
+    if (next !== css) writeFileSync(cssFile, next);
+  }
+
+  for (const htmlFile of walkFiles(dist).filter((file) => file.endsWith('.html'))) {
+    let html = readFileSync(htmlFile, 'utf8');
+    html = html.replace(/<link\b[^>]*>/gi, (tag) => {
+      if (!/\brel\s*=\s*["']stylesheet["']/i.test(tag)) return tag;
+      return tag.replace(/\bhref\s*=\s*(["'])([^"']+)\1/i, (all, quote, url) => {
+        const next = versionAssetUrl(url, htmlFile);
+        return next ? `href=${quote}${next}${quote}` : all;
+      });
+    });
+    html = html.replace(/<script\b[^>]*>/gi, (tag) =>
+      tag.replace(/\bsrc\s*=\s*(["'])([^"']+)\1/i, (all, quote, url) => {
+        const next = versionAssetUrl(url, htmlFile);
+        return next ? `src=${quote}${next}${quote}` : all;
+      }),
+    );
+    writeFileSync(htmlFile, html);
+  }
 }
 
 if (isDirectRun()) {

@@ -55,6 +55,14 @@ export const config = {
     freeswap: 'https://wegolden.com/freeswap/',
   },
 
+  // Official HQ pages for IB programmes that have no public copy on this site.
+  // Farsi on wegolden.com lives under /ir/, not /fa/.
+  hqLocales: { en: '', ar: 'ar', fa: 'ir' },
+  ibProgrammes: [
+    { id: 'welcome-ib-reward', path: 'welcome-ib-reward' },
+    { id: 'ib-power-rewards', path: 'ib-power-rewards' },
+  ],
+
   contact: {
     support: 'support@wegolden.com',
     partners: 'partners@wegolden.com',
@@ -74,6 +82,39 @@ export const config = {
     ],
     ratio: 713 / 959,
     languages: ['en', 'ar'],
+    // Event-page poses. Shown only where `languages` includes the page language.
+    poses: {
+      celebrating: {
+        src: 'img/mascot/mascot-hamed-celebrating.png',
+        webp: 'img/mascot/mascot-hamed-celebrating-640.webp',
+        webpWidth: 640,
+        srcset: [
+          { src: 'img/mascot/mascot-hamed-celebrating-240.webp', width: 240 },
+          { src: 'img/mascot/mascot-hamed-celebrating-480.webp', width: 480 },
+        ],
+        ratio: 640 / 827,
+      },
+      starEyes: {
+        src: 'img/mascot/mascot-hamed-star-eyes.png',
+        webp: 'img/mascot/mascot-hamed-star-eyes-640.webp',
+        webpWidth: 640,
+        srcset: [
+          { src: 'img/mascot/mascot-hamed-star-eyes-240.webp', width: 240 },
+          { src: 'img/mascot/mascot-hamed-star-eyes-480.webp', width: 480 },
+        ],
+        ratio: 640 / 965,
+      },
+      standing: {
+        src: 'img/mascot/mascot-hamed-standing.png',
+        webp: 'img/mascot/mascot-hamed-standing-640.webp',
+        webpWidth: 640,
+        srcset: [
+          { src: 'img/mascot/mascot-hamed-standing-240.webp', width: 240 },
+          { src: 'img/mascot/mascot-hamed-standing-480.webp', width: 480 },
+        ],
+        ratio: 640 / 1006,
+      },
+    },
   },
 
   // Default share image. Crawlers fetch the WebP; og-cover.png is the same frame, kept as a fallback file.
@@ -111,6 +152,11 @@ export const config = {
 
   // Optional full submit URL. Used only when hubspotForm portalId and formGuid are not both set.
   leadFormEndpoint: '',
+
+  // Reward figures on the public event page and its terms.
+  // The owner set this true for the 15 Dec 2026 preview. Set false to replace
+  // those figures with a line that points partners to the Partner Area.
+  showRewardAmountsPublic: true,
 
   pages: ['index', 'guides', 'blog', 'forex-bonus', 'promotions', 'partners', 'brochure', 'about', 'activities', 'partner-area'],
 };

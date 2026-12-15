@@ -51,7 +51,7 @@ function assertPromo(promo, where) {
   }
 }
 
-/** Inclusive Asia/Dubai calendar window. Null start or end is open on that side. */
+/** Inclusive Asia/Dubai calendar window. A null or omitted start or end is open on that side. */
 export function promoIsLive(promo, { market, today }) {
   if (promo.enabled !== true) return false;
   if (!promo.markets.includes(market)) return false;
