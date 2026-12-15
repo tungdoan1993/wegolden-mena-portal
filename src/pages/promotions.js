@@ -124,7 +124,7 @@ export default {
 
     <div class="section">
       <div class="container promo-switch" data-promo-switch>
-        <div class="promo-tabs" role="tablist" aria-label="${escapeAttr(p.title)}">
+        <div class="promo-tabs" role="tablist" hidden aria-label="${escapeAttr(p.title)}">
           <button type="button" role="tab" id="tab-trader" aria-controls="panel-trader" aria-selected="true">${escapeHtml(p.traderHeading)}</button>
           <button type="button" role="tab" id="tab-ib" aria-controls="panel-ib" aria-selected="false" tabindex="-1">${escapeHtml(p.ibHeading)}<span class="live-dot" aria-hidden="true"></span></button>
         </div>

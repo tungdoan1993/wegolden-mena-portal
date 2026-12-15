@@ -18,7 +18,8 @@
  *   node build.js --drafts         # also render tools/fixtures/blog, winners, and markets
  *   node build.js --out <dir>      # write to a directory other than dist/
  */
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadArticles } from './src/blog/load.js';
@@ -374,10 +375,75 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
   for (const item of winners.skipped) {
     console.log(`– skip winners ${item.month}: ${item.reason}`);
   }
+  versionBuiltAssets(dist);
+
   const fromMarkdown = articles.reduce((sum, article) => sum + Object.keys(article.byLang).length, 0);
   const dest = relative(root, dist) || dist;
   console.log(`✔ Built ${count} pages${fromMarkdown ? ` (${fromMarkdown} from Markdown)` : ''} (${config.languages.join(', ')}) → ${dest}/`);
   return { count, articles, skipped, dist };
+}
+
+function walkFiles(dir) {
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkFiles(path));
+    else out.push(path);
+  }
+  return out;
+}
+
+function shortHash(file) {
+  return createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 8);
+}
+
+function versionAssetUrl(url, fromFile) {
+  if (/^(?:https?:|\/\/|data:|mailto:)/i.test(url)) return null;
+  const hashAt = url.indexOf('#');
+  const beforeHash = hashAt >= 0 ? url.slice(0, hashAt) : url;
+  const fragment = hashAt >= 0 ? url.slice(hashAt) : '';
+  const clean = beforeHash.split('?')[0];
+  if (!/\.(?:css|js)$/i.test(clean)) return null;
+  const abs = resolve(dirname(fromFile), clean);
+  if (!existsSync(abs)) return null;
+  return `${clean}?v=${shortHash(abs)}${fragment}`;
+}
+
+/** Content-hash local CSS/JS in HTML, and local images referenced from CSS. */
+export function versionBuiltAssets(dist) {
+  for (const cssFile of walkFiles(dist).filter((file) => file.endsWith('.css'))) {
+    const css = readFileSync(cssFile, 'utf8');
+    const next = css.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (full, quote, raw) => {
+      const spec = raw.trim();
+      if (/^(?:data:|https?:|\/\/)/i.test(spec)) return full;
+      const hashAt = spec.indexOf('#');
+      const beforeHash = hashAt >= 0 ? spec.slice(0, hashAt) : spec;
+      const fragment = hashAt >= 0 ? spec.slice(hashAt) : '';
+      const clean = beforeHash.split('?')[0];
+      const abs = resolve(dirname(cssFile), clean);
+      if (!existsSync(abs)) return full;
+      return `url(${quote}${clean}?v=${shortHash(abs)}${fragment}${quote})`;
+    });
+    if (next !== css) writeFileSync(cssFile, next);
+  }
+
+  for (const htmlFile of walkFiles(dist).filter((file) => file.endsWith('.html'))) {
+    let html = readFileSync(htmlFile, 'utf8');
+    html = html.replace(/<link\b[^>]*>/gi, (tag) => {
+      if (!/\brel\s*=\s*["']stylesheet["']/i.test(tag)) return tag;
+      return tag.replace(/\bhref\s*=\s*(["'])([^"']+)\1/i, (all, quote, url) => {
+        const next = versionAssetUrl(url, htmlFile);
+        return next ? `href=${quote}${next}${quote}` : all;
+      });
+    });
+    html = html.replace(/<script\b[^>]*>/gi, (tag) =>
+      tag.replace(/\bsrc\s*=\s*(["'])([^"']+)\1/i, (all, quote, url) => {
+        const next = versionAssetUrl(url, htmlFile);
+        return next ? `src=${quote}${next}${quote}` : all;
+      }),
+    );
+    writeFileSync(htmlFile, html);
+  }
 }
 
 if (isDirectRun()) {

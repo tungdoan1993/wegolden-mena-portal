@@ -66,24 +66,30 @@ function promoMenu(ctx) {
   const external = (programme) => {
     const href = hqProgrammeUrl(config, lang, programme.path);
     const label = labels[programme.id] || programme.id;
-    return `<a class="nav-drop__out" href="${href}" target="_blank" rel="noopener">${bdiLatin(label)}${icon('arrow')}<span class="sr-only"> ${escapeHtml(t.nav.opensNewTab)}</span></a>`;
+    return `<a class="nav-drop__out" href="${href}" target="_blank" rel="noopener">${bdiLatin(label)}${icon('arrow').replace('<svg ', '<svg style="display:inline-block;vertical-align:middle" ')}<span class="sr-only"> ${escapeHtml(t.nav.opensNewTab)}</span></a>`;
   };
+  const list = (items) => `<ul class="nav-drop__list" style="display:block">${items}</ul>`;
   const onLeague = ctx.page === 'ib-weekly-cash-event' || ctx.page === 'ib-weekly-cash-event-terms';
   const here = ctx.page === 'promotions' ? ' aria-current="page"' : '';
+  const liveWord = lang === 'en' ? '<bdi dir="ltr">LIVE</bdi>' : escapeHtml(t.nav.partnerLeagueLive);
+  const livePill = `<span class="live-pill live-pill--sm"><span class="live-pill__dot" aria-hidden="true"></span><span class="live-pill__word">${liveWord}</span></span>`;
   return `<li class="nav-drop" data-nav-drop>
     <a class="nav-drop__link" href="${ctx.href('promotions')}"${here}>${t.nav.promotions}</a>
-    <button type="button" class="nav-drop__btn" data-nav-drop-btn aria-expanded="false" aria-controls="promo-menu">
+    <button type="button" class="nav-drop__btn" hidden data-nav-drop-btn aria-expanded="false" aria-controls="promo-menu">
       <span class="sr-only">${escapeHtml(t.nav.promoMenu)}</span>${icon('arrow')}
     </button>
-    <div class="nav-drop__panel" id="promo-menu" data-nav-drop-panel>
+    <div class="nav-drop__panel" id="promo-menu" data-nav-drop-panel style="position:absolute">
       <div class="nav-drop__group">
         <p class="nav-drop__label">${escapeHtml(t.nav.menuTraders)}</p>
-        ${traders.map(([id, label]) => `<a href="${promo(id)}">${escapeHtml(label)}</a>`).join('')}
+        ${list(traders.map(([id, label]) => `<li><a href="${promo(id)}">${escapeHtml(label)}</a></li>`).join(''))}
       </div>
       <div class="nav-drop__group">
         <p class="nav-drop__label">${escapeHtml(t.nav.menuIb)}</p>
-        <a class="nav-drop__live" href="${ctx.eventHref}"${onLeague ? ' aria-current="page"' : ''}>${escapeHtml(event.title)}<span class="live-badge"><span class="live-dot" aria-hidden="true"></span>${escapeHtml(t.nav.partnerLeagueLive)}</span></a>
-        ${(config.ibProgrammes || []).map(external).join('')}
+        ${list(
+          `<li><a class="nav-drop__live" href="${ctx.eventHref}"${onLeague ? ' aria-current="page"' : ''}>${escapeHtml(event.title)}${livePill}</a></li>${(config.ibProgrammes || [])
+            .map((programme) => `<li>${external(programme)}</li>`)
+            .join('')}`,
+        )}
       </div>
       <a class="nav-drop__all" href="${ctx.href('promotions')}">${escapeHtml(t.promos.more)}</a>
     </div>
