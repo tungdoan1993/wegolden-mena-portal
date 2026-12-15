@@ -7,13 +7,15 @@ import {
   applyTemplate,
   findWeek,
   formatMoney,
+  formatRange,
   formatWhen,
   goldenHour,
   isStale,
   poolRemaining,
-  publicWinners,
+  publicAlias,
   share,
   splitDuration,
+  tickerMinutes,
 } from './ib-weekly-event-logic.js';
 
 function el(tag, className, text) {
@@ -84,7 +86,7 @@ function boot() {
     weekDubai: root.querySelector('[data-week-dubai]'),
     weekLocal: root.querySelector('[data-week-local]'),
     weekTehran: root.querySelector('[data-week-tehran]'),
-    winners: root.querySelector('[data-winners]'),
+    ticker: root.querySelector('[data-ticker]'),
     updated: root.querySelector('[data-updated]'),
     dd: root.querySelector('[data-dd]'),
     hh: root.querySelector('[data-hh]'),
@@ -96,6 +98,8 @@ function boot() {
     gss: root.querySelector('[data-gss]'),
   };
   const state = { data: null };
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let counted = false;
 
   function setClock(prefix, target, now) {
     const parts = splitDuration(target == null ? 0 : target - now.getTime());
@@ -109,82 +113,53 @@ function boot() {
     return map;
   }
 
-  const dateLocale = { en: 'en-GB', ar: 'ar', fa: 'fa-IR' };
-
-  function localDigits(value, lang) {
-    return new Intl.NumberFormat('en-US', {
-      maximumFractionDigits: 0,
-      numberingSystem: lang === 'fa' ? 'arabext' : 'latn',
-    }).format(Number(value));
-  }
-
-  function dubaiPart(value, lang, options) {
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return '';
-    return new Intl.DateTimeFormat(dateLocale[lang] || 'en-GB', {
-      ...options,
-      timeZone: 'Asia/Dubai',
-      numberingSystem: lang === 'fa' ? 'arabext' : 'latn',
-    })
-      .format(date)
-      .replace(/[,،]/g, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-
   function paintSchedule(data) {
     if (!nodes.schedule) return;
     nodes.schedule.replaceChildren();
     for (const week of data.weeks || []) {
       const li = el('li', 'ib-week');
-      const dates = el('span', 'ib-week__dates');
-      const startDate = el('bdi');
-      startDate.textContent = dubaiPart(week.start, cfg.lang, { weekday: 'short', day: 'numeric', month: 'short' });
-      const endDate = el('bdi');
-      endDate.textContent = dubaiPart(week.end, cfg.lang, { weekday: 'short', day: 'numeric', month: 'short' });
-      dates.append(startDate, ' – ', endDate);
-      const times = el('span', 'ib-week__times');
-      const clocks = el('bdi');
-      clocks.dir = 'ltr';
-      clocks.textContent = `${dubaiPart(week.start, cfg.lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })} – ${dubaiPart(week.end, cfg.lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`;
-      times.append(clocks);
-      if (cfg.dubaiTime) times.append(document.createTextNode(` ${cfg.dubaiTime}`));
       li.append(
-        el('span', 'ib-week__n', applyTemplate(cfg.weekOf, {
-          n: localDigits(week.number, cfg.lang),
-          total: localDigits((data.weeks || []).length, cfg.lang),
-        })),
-        dates,
-        times,
+        el('span', 'ib-week__n', applyTemplate(cfg.weekOf, { n: week.number, total: (data.weeks || []).length })),
+        el('span', 'ib-week__when', formatRange(week.start, week.end, cfg.lang)),
       );
       const buckets = week.buckets || [];
       const gh = buckets.find((item) => item.id === 'golden_hour');
       const reserve = buckets.find((item) => item.id === 'reserve');
       if (gh && reserve && cfg.cycleFunds) {
         const line = el('span', 'ib-week__funds');
-        fill(line, cfg.cycleFunds, { gh: formatMoney(gh.total, cfg.lang), reserve: formatMoney(reserve.total, cfg.lang) });
+        fill(line, cfg.cycleFunds, { gh: formatMoney(gh.total), reserve: formatMoney(reserve.total) });
         li.append(line);
       }
       nodes.schedule.append(li);
     }
   }
 
-  function paintFund(data) {
+  function paintFund(data, animate) {
     const total = Number(data.pool_total);
     const left = poolRemaining(data.buckets);
     const ratio = share(left, total);
-    const text = formatMoney(left, cfg.lang);
-    if (nodes.liquid) {
-      nodes.liquid.style.width = `${Math.round(ratio * 1000) / 10}%`;
-      nodes.liquid.style.height = '100%';
-    }
+    const text = formatMoney(left);
+    if (nodes.liquid) nodes.liquid.style.height = `${Math.round(ratio * 1000) / 10}%`;
     if (nodes.meter) {
       nodes.meter.setAttribute('aria-valuenow', String(Number.isFinite(left) ? left : 0));
       nodes.meter.setAttribute('aria-valuemax', String(Number.isFinite(total) ? total : 0));
       nodes.meter.setAttribute('aria-valuetext', text);
     }
-    if (nodes.of) fill(nodes.of, cfg.ofTotal, { remaining: text, total: formatMoney(total, cfg.lang) });
-    if (nodes.remaining) nodes.remaining.textContent = text;
+    if (nodes.of) fill(nodes.of, cfg.ofTotal, { remaining: text, total: formatMoney(total) });
+    if (nodes.remaining) {
+      if (!animate || reduce) {
+        nodes.remaining.textContent = text;
+      } else {
+        const from = 0;
+        const start = performance.now();
+        const step = (t) => {
+          const p = Math.min(1, (t - start) / 900);
+          nodes.remaining.textContent = formatMoney(Math.round(from + (left - from) * p));
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+    }
     if (!nodes.buckets) return;
     nodes.buckets.replaceChildren();
     for (const bucket of data.buckets || []) {
@@ -193,8 +168,8 @@ function boot() {
       card.append(el('h3', 'ib-bucket__name', name));
       const value = el('p', 'ib-bucket__value');
       fill(value, cfg.bucketOf, {
-        remaining: formatMoney(bucket.remaining, cfg.lang),
-        total: formatMoney(bucket.total, cfg.lang),
+        remaining: formatMoney(bucket.remaining),
+        total: formatMoney(bucket.total),
       });
       const track = el('div', 'ib-bucket__track');
       const bar = el('span', 'ib-bucket__fill');
@@ -205,56 +180,48 @@ function boot() {
     }
   }
 
-  function paintWinners(data) {
-    if (!nodes.winners) return;
-    nodes.winners.replaceChildren();
-    const rows = publicWinners(data);
-    if (!rows.length) {
-      nodes.winners.append(el('p', 'pl-winners__empty', cfg.winnersEmpty || ''));
+  function paintTicker(data, now) {
+    if (!nodes.ticker) return;
+    nodes.ticker.replaceChildren();
+    const items = (data.ticker || [])
+      .map((item) => {
+        const alias = publicAlias(item.ib_code_masked || item.alias);
+        const minutes = tickerMinutes(item, now);
+        if (!alias || minutes == null) return null;
+        return {
+          alias,
+          kind: cfg.kinds?.[item.reward_type || item.kind] || '',
+          amount: formatMoney(item.amount),
+          ago: applyTemplate(cfg.ago, { n: minutes }),
+        };
+      })
+      .filter(Boolean);
+    if (!items.length) {
+      nodes.ticker.append(el('p', 'footnote', cfg.tickerEmpty || ''));
       return;
     }
-    const byWeek = new Map();
-    for (const row of rows) {
-      const list = byWeek.get(row.week) || [];
-      list.push(row);
-      byWeek.set(row.week, list);
-    }
-    const total = (data.weeks || []).length || cfg.weekCount;
-    for (const week of [...byWeek.keys()].sort((a, b) => b - a)) {
-      const block = el('section', 'pl-winners__week');
-      block.append(el('h3', 'pl-winners__label', applyTemplate(cfg.weekOf, {
-        n: localDigits(week, cfg.lang),
-        total: localDigits(total, cfg.lang),
-      })));
-      for (const row of byWeek.get(week)) {
-        const line = el('div', 'pl-winners__row');
-        const name = el('span', 'pl-winners__name');
-        const nameText = el('bdi');
-        nameText.textContent = row.name_masked;
-        name.append(nameText);
-        const amount = el('span', 'pl-winners__amount');
-        const amountText = el('bdi');
-        amountText.dir = 'ltr';
-        amountText.textContent = formatMoney(row.amount, cfg.lang);
-        amount.append(amountText);
-        const meta = el('span', 'pl-winners__meta');
-        const category = cfg.buckets?.[row.category] || '';
-        const rank = row.rank ? applyTemplate(cfg.winnersRank, { rank: localDigits(row.rank, cfg.lang) }) : '';
-        const place = cfg.countries?.[row.country] || '';
-        meta.textContent = [place, category, rank].filter(Boolean).join(' · ');
-        line.append(name, amount, meta);
-        block.append(line);
+    const track = el('div', reduce ? 'ib-ticker__list' : 'ib-marquee__track');
+    const paint = (hidden) => {
+      const list = el('ul', 'ib-ticker__row');
+      if (hidden) list.setAttribute('aria-hidden', 'true');
+      for (const item of items) {
+        const line = el('li');
+        fill(line, cfg.tickerItem, item);
+        list.append(line);
       }
-      nodes.winners.append(block);
-    }
+      return list;
+    };
+    track.append(paint(false));
+    if (!reduce) track.append(paint(true));
+    nodes.ticker.append(track);
   }
 
   function paintClocks(data, now) {
     const found = findWeek(data.weeks, now);
     if (nodes.week && found.week) {
       nodes.week.textContent = applyTemplate(cfg.weekOf, {
-        n: localDigits(found.week.number, cfg.lang),
-        total: localDigits((data.weeks || []).length || cfg.weekCount, cfg.lang),
+        n: found.week.number,
+        total: (data.weeks || []).length || cfg.weekCount,
       });
     }
     const end = found.week ? Date.parse(found.week.end) : NaN;
@@ -307,8 +274,9 @@ function boot() {
     show(nodes.delayed, isStale(data.generated_at || data.updated_at, now));
     if (first) {
       paintSchedule(data);
-      paintFund(data);
-      paintWinners(data);
+      paintFund(data, !counted);
+      paintTicker(data, now);
+      counted = true;
     }
     paintClocks(data, now);
   }
