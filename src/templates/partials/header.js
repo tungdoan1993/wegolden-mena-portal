@@ -1,3 +1,4 @@
+import { escapeHtml } from '../../seo.js';
 import { icon } from '../components.js';
 
 const NAV = ['index', 'guides', 'blog', 'promotions', 'partners', 'about', 'activities'];
@@ -37,16 +38,42 @@ function languageSwitch(ctx) {
     </nav>`;
 }
 
+function promoMenu(ctx) {
+  const { t } = ctx;
+  const items = t.promos.items;
+  const event = t.pages['ib-weekly-cash-event'];
+  const promo = (id) => `${ctx.href('promotions')}#${id}`;
+  const traders = [
+    ['goldflash', items.goldflash.title],
+    ['bonus100', items.bonus100.title],
+    ['bonus', items.bonus.title],
+    ['freeswap', items.freeswap.title],
+  ];
+  const onLeague = ctx.page === 'ib-weekly-cash-event' || ctx.page === 'ib-weekly-cash-event-terms';
+  const here = ctx.page === 'promotions' ? ' aria-current="page"' : '';
+  return `<li class="nav-drop" data-nav-drop>
+    <a class="nav-drop__link" href="${ctx.href('promotions')}"${here}>${t.nav.promotions}</a>
+    <button type="button" class="nav-drop__btn" data-nav-drop-btn aria-expanded="false" aria-controls="promo-menu">
+      <span class="sr-only">${escapeHtml(t.nav.promoMenu)}</span>${icon('arrow')}
+    </button>
+    <div class="nav-drop__panel" id="promo-menu" data-nav-drop-panel>
+      <div class="nav-drop__group">
+        <p class="nav-drop__label">${escapeHtml(t.nav.menuTraders)}</p>
+        ${traders.map(([id, label]) => `<a href="${promo(id)}">${escapeHtml(label)}</a>`).join('')}
+      </div>
+      <div class="nav-drop__group">
+        <p class="nav-drop__label">${escapeHtml(t.nav.menuIb)}</p>
+        <a class="nav-drop__live" href="${ctx.eventHref}"${onLeague ? ' aria-current="page"' : ''}>${escapeHtml(event.title)}<span class="live-badge"><span class="live-dot" aria-hidden="true"></span>${escapeHtml(t.nav.partnerLeagueLive)}</span></a>
+      </div>
+      <a class="nav-drop__all" href="${ctx.href('promotions')}">${escapeHtml(t.promos.more)}</a>
+    </div>
+  </li>`;
+}
+
 function navItem(ctx, p) {
   const current = p === ctx.page || (p === 'blog' && (ctx.isArticle || ctx.t.blog.items.some((i) => i.slug === ctx.page)));
-  if (p !== 'promotions') {
-    return `<li><a href="${ctx.href(p)}"${current ? ' aria-current="page"' : ''}>${ctx.t.nav[p]}</a></li>`;
-  }
-  const onLeague = ctx.page === 'ib-weekly-cash-event' || ctx.page === 'ib-weekly-cash-event-terms';
-  return `<li class="nav-promo">
-    <a class="nav-promo__link" href="${ctx.href(p)}"${current ? ' aria-current="page"' : ''}>${ctx.t.nav[p]}<span class="live-dot" aria-hidden="true"></span><span class="sr-only"> ${ctx.t.nav.partnerLeagueLive}</span></a>
-    <a class="nav-promo__sub" href="${ctx.eventHref}"${onLeague ? ' aria-current="page"' : ''}>${ctx.t.nav.partnerLeague}<span class="live-dot" aria-hidden="true"></span></a>
-  </li>`;
+  if (p === 'promotions') return promoMenu(ctx);
+  return `<li><a href="${ctx.href(p)}"${current ? ' aria-current="page"' : ''}>${ctx.t.nav[p]}</a></li>`;
 }
 
 export function header(ctx) {

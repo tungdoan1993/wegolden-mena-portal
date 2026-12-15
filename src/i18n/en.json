@@ -46,7 +46,10 @@
     "partnerArea": "Partner login",
     "blog": "Blog",
     "partnerLeague": "Partner League S1",
-    "partnerLeagueLive": "Live"
+    "partnerLeagueLive": "Live",
+    "menuTraders": "Traders",
+    "menuIb": "IB",
+    "promoMenu": "Promotions menu"
   },
   "hero": {
     "eyebrow": "WeGolden · Middle East & North Africa",

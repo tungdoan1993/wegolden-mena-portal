@@ -149,6 +149,12 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       const nav = html.match(/<nav class="main-nav"[\s\S]*?<\/ul>/)[0];
       assert.doesNotMatch(nav, /ib-weekly-cash-event/);
       assert.match(nav, /live-dot/);
+      assert.match(nav, /#goldflash/);
+      assert.match(nav, /#bonus100/);
+      assert.match(nav, /#bonus"/);
+      assert.match(nav, /#freeswap/);
+      assert.match(nav, /aria-expanded="false"/);
+      assert.doesNotMatch(nav, /Welcome IB|Power Rewards|مكافأة ترحيب|پاداش پاور/);
       assert.match(html, /wegolden-tm-logo-yellow-440w\.webp/);
       assert.match(html, /wegolden-mark-yellow\.png/);
       assert.match(html, /rel="icon" href="[^"]*wegolden-app-icon-yellow\.png"/);

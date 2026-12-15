@@ -61,9 +61,47 @@
         tabs[next].focus();
       });
     });
+    const fromHash = () => {
+      const id = location.hash.replace(/^#/, '');
+      if (!id) return null;
+      const target = document.getElementById(id);
+      const panel = target?.closest('[role="tabpanel"]');
+      const index = panel ? panels.indexOf(panel) : -1;
+      return index >= 0 ? index : null;
+    };
+    const hashed = fromHash();
+    if (hashed != null) current = hashed;
     apply();
     narrow.addEventListener('change', apply);
+    window.addEventListener('hashchange', () => {
+      const next = fromHash();
+      if (next == null) return;
+      current = next;
+      apply();
+    });
   }
+
+  document.querySelectorAll('[data-nav-drop]').forEach((item) => {
+    const btn = item.querySelector('[data-nav-drop-btn]');
+    if (!btn) return;
+    const setOpen = (open) => {
+      item.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    };
+    btn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      setOpen(!item.classList.contains('is-open'));
+    });
+    document.addEventListener('click', (event) => {
+      if (!item.contains(event.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && item.classList.contains('is-open')) {
+        setOpen(false);
+        btn.focus();
+      }
+    });
+  });
 
   // Remember language choice (used by the root redirect)
   document.querySelectorAll('[data-lang]').forEach((link) => {

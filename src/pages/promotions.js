@@ -63,7 +63,7 @@ function leagueCard(ctx) {
   });
   const mark = `<img class="league-card__mark" src="${ctx.asset('img/logo/wegolden-mark-yellow.png')}" alt="" width="64" height="72" aria-hidden="true">`;
   return `
-    <article class="league-card">
+    <article class="league-card" id="partner-league">
       <p class="live-badge"><span class="live-dot" aria-hidden="true"></span>${ctx.t.nav.partnerLeagueLive}</p>
       <div class="league-card__art">${art}${mark}</div>
       <h3>${escapeHtml(event.title)}</h3>
