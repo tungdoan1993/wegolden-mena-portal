@@ -37,6 +37,18 @@ function languageSwitch(ctx) {
     </nav>`;
 }
 
+function navItem(ctx, p) {
+  const current = p === ctx.page || (p === 'blog' && (ctx.isArticle || ctx.t.blog.items.some((i) => i.slug === ctx.page)));
+  if (p !== 'promotions') {
+    return `<li><a href="${ctx.href(p)}"${current ? ' aria-current="page"' : ''}>${ctx.t.nav[p]}</a></li>`;
+  }
+  const onLeague = ctx.page === 'ib-weekly-cash-event' || ctx.page === 'ib-weekly-cash-event-terms';
+  return `<li class="nav-promo">
+    <a class="nav-promo__link" href="${ctx.href(p)}"${current ? ' aria-current="page"' : ''}>${ctx.t.nav[p]}<span class="live-dot" aria-hidden="true"></span><span class="sr-only"> ${ctx.t.nav.partnerLeagueLive}</span></a>
+    <a class="nav-promo__sub" href="${ctx.eventHref}"${onLeague ? ' aria-current="page"' : ''}>${ctx.t.nav.partnerLeague}<span class="live-dot" aria-hidden="true"></span></a>
+  </li>`;
+}
+
 export function header(ctx) {
   const { t, page, config, lang } = ctx;
   const telegram = (config.links.social[lang] || config.links.social[config.defaultLanguage]).telegram;
@@ -67,9 +79,7 @@ export function header(ctx) {
       </button>
       <nav class="main-nav" id="main-nav" data-nav aria-label="${t.common.menu}">
         <ul>
-          ${NAV.map(
-            (p) => `<li><a href="${ctx.href(p)}"${p === page || (p === 'blog' && (ctx.isArticle || ctx.t.blog.items.some((i) => i.slug === page))) ? ' aria-current="page"' : ''}>${t.nav[p]}</a></li>`,
-          ).join('')}
+          ${NAV.map((p) => navItem(ctx, p)).join('')}
         </ul>
         <div class="main-nav__actions">
           <a class="btn btn-ghost btn-partner" href="${ctx.href('partner-area')}"${page === 'partner-area' ? ' aria-current="page"' : ''}>${icon('shield')}${t.nav.partnerArea}</a>

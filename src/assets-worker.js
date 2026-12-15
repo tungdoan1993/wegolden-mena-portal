@@ -5,10 +5,12 @@
  * itself; production does not run this worker.
  */
 
+const EVENT_SLUG = 'partner-league|ib-weekly-cash-event';
+
 export function eventRequest(pathname) {
-  const bare = pathname.match(/^\/(en|ar|fa)\/ib-weekly-cash-event(\/terms)?$/);
+  const bare = pathname.match(new RegExp(`^/(en|ar|fa)/(?:${EVENT_SLUG})(?:/terms)?$`));
   if (bare) return { redirect: `${pathname}/` };
-  const dir = pathname.match(/^\/(en|ar|fa)\/ib-weekly-cash-event(\/terms)?\/$/);
+  const dir = pathname.match(new RegExp(`^/(en|ar|fa)/(?:${EVENT_SLUG})(?:/terms)?/$`));
   if (dir) return { pathname: `${pathname}index.html` };
   return null;
 }

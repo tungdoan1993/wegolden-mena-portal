@@ -431,7 +431,47 @@
 @media (min-width: 860px) {
   .ib-blockhead .mascot-frame { inline-size: 140px; }
 }
-.ib-hero h1 { font-size: var(--fs-hero); margin-block: var(--space-2) var(--space-4); }
+.ib-hero h1 { font-size: var(--fs-hero); margin-block: var(--space-2) var(--space-3); }
+.ib-motto { margin-block: 0 var(--space-4); color: var(--yellow-300); font-weight: 800; font-size: var(--fs-lg); }
+.promo-sides { display: grid; gap: var(--space-8); align-items: start; }
+.promo-side { min-inline-size: 0; }
+@media (min-width: 960px) {
+  .promo-sides { grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.72fr); }
+}
+.league-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  text-align: center;
+  background:
+    radial-gradient(80% 50% at 50% 0%, rgb(255 196 0 / 0.16), transparent 70%),
+    linear-gradient(180deg, var(--ink-800), var(--ink-900));
+  border: 1px solid var(--yellow-700);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px rgb(255 196 0 / 0.12);
+}
+.league-card__art { display: flex; align-items: flex-end; justify-content: center; gap: var(--space-3); }
+.league-card .mascot-frame { inline-size: 120px; }
+.league-card .mascot { inline-size: 100%; block-size: auto; height: auto; }
+.league-card__mark { inline-size: 64px; block-size: auto; height: auto; }
+.league-card h3 { margin: 0; color: var(--yellow-300); }
+.league-card__motto { margin: 0; font-weight: 800; }
+.league-card .risk { text-align: start; font-size: var(--fs-sm); }
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--yellow-700);
+  border-radius: 999px;
+  color: var(--yellow-300);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
 .ib-chip {
   display: inline-flex; margin-block: var(--space-4);
   padding: 4px 12px; border-radius: 999px;

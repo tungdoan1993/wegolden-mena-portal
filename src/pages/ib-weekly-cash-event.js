@@ -82,6 +82,7 @@ export default {
             ${eventLogo(ctx)}
             <p class="eyebrow">${escapeHtml(ctx.t.meta.siteName)}</p>
             <h1>${escapeHtml(p.title)}</h1>
+            <p class="ib-motto">${escapeHtml(p.motto)}</p>
             <p class="lead">${escapeHtml(p.lead)}</p>
             <p class="ib-chip" data-week>${escapeHtml(p.loading)}</p>
             <div class="btn-row ib-cta">

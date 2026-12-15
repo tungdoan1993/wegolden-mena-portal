@@ -44,7 +44,9 @@
     "brochure": "Brochure",
     "partner-area": "Partner login",
     "partnerArea": "Partner login",
-    "blog": "Blog"
+    "blog": "Blog",
+    "partnerLeague": "Partner League S1",
+    "partnerLeagueLive": "Live"
   },
   "hero": {
     "eyebrow": "WeGolden · Middle East & North Africa",
@@ -512,6 +514,8 @@
         ]
       ],
       "savingsNote": "Withdrawing before the end of the term carries a penalty. Full terms are in the client area.",
+      "traderHeading": "Trader promotions",
+      "ibHeading": "IB promotions",
       "leagueTitle": "Partners League — Season 1",
       "leagueBody": "A four-month competition for IB partners with weekly, monthly and season cash prizes. Season dates and rules will be announced on our Telegram channel.",
       "goldTitle": "GoldFlash — $300 for gold traders",
@@ -688,9 +692,10 @@
       "tgCta": "Open Telegram"
     },
     "ib-weekly-cash-event": {
-      "title": "WeGolden IB Weekly Cash Event",
+      "title": "Partner League — Season 1",
+      "motto": "Weekly hot cash rewards for IBs",
       "lead": "Cash rewards for active IB partners in Egypt, Syria, Iran and Iraq. Four cycles, from 15 December 2026 to 10 January 2027, Dubai time. The jar shows how much of this cycle’s fund is still available.",
-      "description": "WeGolden IB Weekly Cash Event for Egypt, Syria, Iran and Iraq, 15 Dec 2026 to 10 Jan 2027. Trading on leverage involves risk.",
+      "description": "Weekly hot cash rewards for IBs. Partner League — Season 1 for Egypt, Syria, Iran and Iraq, 15 Dec 2026 to 10 Jan 2027. Trading on leverage involves risk.",
       "loading": "Loading this cycle’s fund…",
       "noscript": "Turn on JavaScript to load the weekly fund.",
       "sample": "SAMPLE DATA. The fund levels and IB aliases on this page are fictional. This is not a live result.",
@@ -781,7 +786,7 @@
       "payTitle": "Payment",
       "payBody": "Paid to the IB wallet. IBs in Iran receive USDT. Details of the transfer network, fees and minimum amount will be announced in the official terms and conditions. Milestones and the weekly top 3: 60% within 1–2 business days (Dubai working days) after verification, and 40% after a 14-day hold. Golden Hour is held in full for 14 days. If the client withdraws during the hold, the held part may be cancelled.",
       "cta": "Become a WeGolden IB",
-      "termsCta": "Event terms",
+      "termsCta": "Season terms",
       "perTc": "All rewards are per official T&C.",
       "scheduleTitle": "The four cycles",
       "updated": "Last updated:",
@@ -794,10 +799,10 @@
       "reviewNote": ""
     },
     "ib-weekly-cash-event-terms": {
-      "title": "IB Weekly Cash Event terms",
-      "lead": "Terms for the WeGolden IB Weekly Cash Event. Markets: Egypt, Syria, Iran and Iraq. Dubai time.",
-      "description": "Terms for the WeGolden IB Weekly Cash Event in Egypt, Syria, Iran and Iraq. Rewards follow the official T&C. Trading on leverage involves risk.",
-      "back": "Back to the event",
+      "title": "Partner League — Season 1 terms",
+      "lead": "Terms for WeGolden Partner League — Season 1. Markets: Egypt, Syria, Iran and Iraq. Dubai time.",
+      "description": "Weekly hot cash rewards for IBs. Terms for Partner League — Season 1. Rewards follow the official T&C. Trading on leverage involves risk.",
+      "back": "Back to Partner League",
       "scheduleTitle": "Schedule",
       "scheduleNote": "Cycle 1 runs Tuesday 15 December 2026 00:00 through Sunday 20 December 23:59 Dubai time. Later cycles run Monday 00:00 through Sunday 23:59 Dubai time. Each cycle still has a $1,000 fund. The Golden Hour and reserve amounts above come from the event data file.",
       "amountsHidden": "Reward amounts are shown to registered partners in the Partner Area.",

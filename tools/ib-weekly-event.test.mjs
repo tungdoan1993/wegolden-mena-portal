@@ -88,6 +88,7 @@ test('public fund file is sample aggregates only', () => {
 
 test('event and terms pages stay unlisted and show the public rules', async () => {
   assert.equal(config.pages.includes('ib-weekly-cash-event'), false);
+  assert.equal(config.pages.includes('partner-league'), false);
   assert.equal(config.showRewardAmountsPublic, true);
   const enKeys = keys(JSON.parse(readFileSync(join(ROOT, 'src/i18n/en.json'), 'utf8')).pages['ib-weekly-cash-event']);
   for (const lang of ['ar', 'fa']) {
@@ -98,20 +99,31 @@ test('event and terms pages stay unlisted and show the public rules', async () =
   try {
     await build({ out, root: ROOT, now: new Date('2026-12-14T22:00:00+04:00') });
     const sitemap = readFileSync(join(out, 'sitemap.xml'), 'utf8');
-    assert.doesNotMatch(sitemap, /ib-weekly-cash-event/);
-    assert.doesNotMatch(readFileSync(join(out, 'en/index.html'), 'utf8'), /ib-weekly-cash-event/);
+    assert.doesNotMatch(sitemap, /ib-weekly-cash-event|partner-league/);
+    const home = readFileSync(join(out, 'en/index.html'), 'utf8');
+    assert.doesNotMatch(home, /ib-weekly-cash-event/);
+    assert.match(home, /partner-league\//);
     const clocks = {
       en: /Cairo/,
       ar: /القاهرة/,
       fa: /تهران/,
     };
     for (const lang of ['en', 'ar', 'fa']) {
-      const html = readFileSync(join(out, lang, 'ib-weekly-cash-event/index.html'), 'utf8');
-      const terms = readFileSync(join(out, lang, 'ib-weekly-cash-event/terms/index.html'), 'utf8');
+      const html = readFileSync(join(out, lang, 'partner-league/index.html'), 'utf8');
+      const terms = readFileSync(join(out, lang, 'partner-league/terms/index.html'), 'utf8');
+      const old = readFileSync(join(out, lang, 'ib-weekly-cash-event/index.html'), 'utf8');
+      const oldTerms = readFileSync(join(out, lang, 'ib-weekly-cash-event/terms/index.html'), 'utf8');
       const dir = lang === 'en' ? 'ltr' : 'rtl';
       assert.match(html, new RegExp(`<html lang="${lang}" dir="${dir}">`));
       assert.match(html, /noindex, nofollow/);
       assert.match(terms, /noindex, nofollow/);
+      assert.match(html, /Weekly hot cash rewards for IBs|مكافآت نقدية أسبوعية مجزية لشركاء IB|هر هفته، پاداش‌های نقدی داغ برای IBها/);
+      assert.match(html, /Partner League — Season 1|دوري الشركاء — الموسم الأول|لیگ شرکا — فصل اول/);
+      assert.doesNotMatch(html, /فورية|IB Weekly Cash Event|الحدث النقدي الأسبوعي|رویداد پاداش نقدی هفتگی/);
+      assert.match(old, /noindex, nofollow/);
+      assert.match(old, new RegExp(`http-equiv="refresh" content="0; url=https://wegoldenpartners.com/${lang}/partner-league/"`));
+      assert.match(old, new RegExp(`rel="canonical" href="https://wegoldenpartners.com/${lang}/partner-league/"`));
+      assert.match(oldTerms, new RegExp(`url=https://wegoldenpartners.com/${lang}/partner-league/terms/`));
       assert.match(html, clocks[lang]);
       assert.match(terms, clocks[lang]);
       assert.match(html, /SAMPLE DATA|بيانات تجريبية|داده نمونه/);
@@ -127,6 +139,7 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.doesNotMatch(html, /Iraq not included|لم يُدرج العراق|عراق شامل نمی‌شود/);
       const nav = html.match(/<nav class="main-nav"[\s\S]*?<\/ul>/)[0];
       assert.doesNotMatch(nav, /ib-weekly-cash-event/);
+      assert.match(nav, /live-dot/);
       assert.match(html, /wegolden-tm-logo-yellow-440w\.webp/);
       assert.match(html, /wegolden-mark-yellow\.png/);
       assert.match(html, /rel="icon" href="[^"]*wegolden-app-icon-yellow\.png"/);
@@ -150,17 +163,38 @@ test('event and terms pages stay unlisted and show the public rules', async () =
     }
     assert.match(readFileSync(join(out, 'en/index.html'), 'utf8'), /rel="icon" href="[^"]*wegolden-mark-yellow\.png"/);
     assert.ok(statSync(join(ROOT, 'public/assets/img/mascot/mascot-hamed-celebrating-240.webp')).size < 60 * 1024);
-    assert.match(readFileSync(join(out, 'fa/ib-weekly-cash-event/index.html'), 'utf8'), /تتر \(USDT\)/);
-    assert.match(readFileSync(join(out, 'ar/ib-weekly-cash-event/terms/index.html'), 'utf8'), /الحسابات التسويقية الداخلية/);
-    assert.match(readFileSync(join(out, 'ar/ib-weekly-cash-event/terms/index.html'), 'utf8'), /فترة حجز مدتها 14 يوماً/);
+    assert.match(readFileSync(join(out, 'fa/partner-league/index.html'), 'utf8'), /تتر \(USDT\)/);
+    assert.match(readFileSync(join(out, 'ar/partner-league/terms/index.html'), 'utf8'), /الحسابات التسويقية الداخلية/);
+    assert.match(readFileSync(join(out, 'ar/partner-league/terms/index.html'), 'utf8'), /فترة حجز مدتها 14 يوماً/);
+    const enPromo = readFileSync(join(out, 'en/promotions.html'), 'utf8');
+    const arPromo = readFileSync(join(out, 'ar/promotions.html'), 'utf8');
+    const faPromo = readFileSync(join(out, 'fa/promotions.html'), 'utf8');
+    assert.match(enPromo, /Trader promotions/);
+    assert.match(enPromo, /IB promotions/);
+    assert.match(enPromo, /Weekly hot cash rewards for IBs/);
+    assert.match(enPromo, /All rewards are per official T&amp;C\./);
+    assert.match(enPromo, /not guaranteed income/);
+    assert.match(enPromo, /\$300/);
+    assert.match(enPromo, /20% Tradable Bonus/);
+    assert.match(arPromo, /عروض للمتداولين/);
+    assert.match(arPromo, /عروض لشركاء IB/);
+    assert.match(arPromo, /مكافآت نقدية أسبوعية مجزية لشركاء IB/);
+    assert.doesNotMatch(arPromo, /فورية/);
+    assert.match(faPromo, /پروموشن‌های ویژه‌ی تریدرها/);
+    assert.match(faPromo, /پروموشن‌های ویژه‌ی IBها/);
+    assert.match(faPromo, /هر هفته، پاداش‌های نقدی داغ برای IBها/);
+    assert.match(enPromo, /mascot-hamed-celebrating/);
+    assert.doesNotMatch(faPromo, /mascot-hamed-/);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
 });
 
 test('the preview worker rewrites the event and terms directories', () => {
+  assert.deepEqual(eventRequest('/en/partner-league'), { redirect: '/en/partner-league/' });
   assert.deepEqual(eventRequest('/en/ib-weekly-cash-event'), { redirect: '/en/ib-weekly-cash-event/' });
   assert.deepEqual(eventRequest('/fa/ib-weekly-cash-event/terms'), { redirect: '/fa/ib-weekly-cash-event/terms/' });
+  assert.deepEqual(eventRequest('/ar/partner-league/terms/'), { pathname: '/ar/partner-league/terms/index.html' });
   assert.deepEqual(eventRequest('/ar/ib-weekly-cash-event/terms/'), { pathname: '/ar/ib-weekly-cash-event/terms/index.html' });
   assert.equal(eventRequest('/en/index.html'), null);
 });
