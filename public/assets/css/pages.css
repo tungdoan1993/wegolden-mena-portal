@@ -522,6 +522,8 @@
 .league-card .risk { font-size: var(--fs-sm); }
 .live-badge {
   display: inline-flex;
+  justify-self: start;
+  inline-size: max-content;
   align-items: center;
   gap: 6px;
   margin: 0;
