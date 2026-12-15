@@ -7,6 +7,7 @@ import { build } from '../build.js';
 import { containsConfidential } from '../src/blog/confidential.js';
 import { config } from '../src/config.js';
 import { eventRequest } from '../src/assets-worker.js';
+import { PAYOUT_STEPS } from '../src/ib-weekly-event/payout-steps.js';
 import { countryFlag } from '../src/winners/flags.js';
 import { selectWinners } from '../src/winners/load.js';
 import { announceMonday, findWeek, formatAnnounceDate, goldenHour, isStale, maskName, parseSchemaVersion, poolRemaining, publicAlias, publicWinner, publicWinners } from '../public/assets/js/ib-weekly-event-logic.js';
@@ -352,7 +353,10 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.match(terms, /<bdi dir="ltr">\$120<\/bdi>/);
       assert.match(terms, /<bdi dir="ltr">\$1[13]0<\/bdi>/);
       assert.match(html, /10:30/);
-      assert.match(html, /1–2 business days \(Dubai working days\)|خلال يوم إلى يومَي عمل \(حسب أيام العمل في دبي\)|۱ تا ۲ روز کاری \(روزهای کاری دبی\)/);
+      assert.match(html, /1–2 business days \(Dubai\) after we receive your payment details|خلال يوم إلى يومَي عمل \(حسب أيام العمل في دبي\)|۱ تا ۲ روز کاری \(روزهای کاری دبی\)/);
+      assert.match(terms, /40% after a 14-day hold|40% بعد فترة حجز مدتها 14 يوماً|۴۰٪ پس از ۱۴ روز نگهداری/);
+      assert.match(html, /id="pl-payout-steps"/);
+      for (const step of PAYOUT_STEPS[lang]) assert.match(html, new RegExp(step.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
       assert.match(html, /18:00–19:00/);
       assert.match(html, /19:30–20:30/);
       assert.match(html, /data-gh-table/);
@@ -389,6 +393,13 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.deepEqual(htmlAliasNearRank(html), []);
       const iraq = { en: /Iraq/, ar: /العراق/, fa: /عراق/ };
       assert.match(html, iraq[lang]);
+      const openings = {
+        en: 'Rewards are paid outside the IB wallet. After the weekly winners are confirmed, our sales team will contact each winner to collect payment details, and the reward is presented by WeGolden MENA management. IBs in Iran are paid in USDT.',
+        ar: 'تُصرف المكافآت بشكل منفصل عن محفظة IB. بعد تأكيد الفائزين الأسبوعيين، يتواصل فريق المبيعات لدينا مع كل فائز للحصول على بيانات الدفع، ثم تتولى إدارة WeGolden MENA تسليم المكافأة. يُصرف 60% من المكافأة خلال يوم إلى يومَي عمل (حسب أيام العمل في دبي) من تاريخ استلام بيانات الدفع، وفقاً للشروط والأحكام الرسمية. ويحصل شركاء IB في إيران على مكافآتهم بعملة USDT.',
+        fa: 'پاداش‌ها به کیف پول IB واریز نمی‌شوند و جداگانه پرداخت می‌شوند. پس از تأیید IBهای برتر هفته، تیم فروش ما برای دریافت اطلاعات پرداخت با هر یک از آن‌ها تماس می‌گیرد و پاداش از سوی مدیریت WeGolden MENA اهدا می‌شود. IBهای ایران پاداش خود را به صورت تتر (USDT) دریافت می‌کنند.',
+      };
+      assert.match(html, new RegExp(openings[lang].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+      assert.match(terms, new RegExp(openings[lang].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
       if (lang === 'en') {
         assert.match(html, /class="pl-season">Partner League — Season 1<\/p>\s*<p class="live-pill live-pill--lg">/);
         assert.match(html, /class="live-pill__word">LIVE</);
@@ -454,10 +465,16 @@ test('event and terms pages stay unlisted and show the public rules', async () =
     };
     walkHtml(out);
     assert.ok(pages.length > 0);
+    const paidToWallet = /Paid to the IB wallet|paid to your IB wallet|Payouts to IB wallet|تُدفع إلى محفظة|الدفع إلى محفظة|پرداخت به کیف پول آی‌بی است|پرداخت به کیف پول IB،/i;
     for (const path of pages) {
       const page = readFileSync(path, 'utf8');
       assert.deepEqual(htmlAliasNearRank(page), [], path);
       for (const script of jsonScripts(page)) assert.deepEqual(aliasRankPairs(script), [], path);
+      assert.doesNotMatch(page, paidToWallet, path);
+    }
+    for (const file of ['partner-catalogue-en.html', 'partner-catalogue-ar.html', 'partner-catalogue-fa.html']) {
+      const page = readFileSync(join(ROOT, 'public/brochure', file), 'utf8');
+      assert.doesNotMatch(page, paidToWallet, file);
     }
   } finally {
     rmSync(out, { recursive: true, force: true });

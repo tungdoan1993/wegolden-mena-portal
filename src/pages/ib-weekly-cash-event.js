@@ -2,6 +2,7 @@ import { escapeAttr, escapeHtml } from '../seo.js';
 import { eventLogo, jarMark } from '../ib-weekly-event/brand.js';
 import { ghTable } from '../ib-weekly-event/clocks.js';
 import { announceMonday, formatAnnounceDate } from '../../public/assets/js/ib-weekly-event-logic.js';
+import { PAYOUT_STEPS } from '../ib-weekly-event/payout-steps.js';
 import { mascot } from '../templates/components.js';
 
 function eventMascot(ctx) {
@@ -30,6 +31,19 @@ function winnersEmptyText(ctx) {
 function livePill(ctx) {
   const word = ctx.lang === 'en' ? 'LIVE' : ctx.t.nav.partnerLeagueLive;
   return `<p class="live-pill live-pill--lg"><span class="live-pill__dot" aria-hidden="true"></span><span class="live-pill__word">${escapeHtml(word)}</span></p>`;
+}
+
+function payoutSteps(ctx) {
+  const steps = PAYOUT_STEPS[ctx.lang] || PAYOUT_STEPS.en;
+  const title = ctx.t.pages['ib-weekly-cash-event'].payTitle;
+  return `<section class="section section--tight" aria-labelledby="pl-payout-steps-title">
+        <div class="container">
+          <h2 id="pl-payout-steps-title" class="section-title">${escapeHtml(title)}</h2>
+          <ol class="steps" id="pl-payout-steps">
+            ${steps.map((step) => `<li class="card step"><h3>${escapeHtml(step)}</h3></li>`).join('')}
+          </ol>
+        </div>
+      </section>`;
 }
 
 function rewardCards(p, show) {
@@ -180,6 +194,8 @@ export default {
           <p class="footnote">${escapeHtml(p.refresh)}</p>
         </div>
       </section>
+
+      ${payoutSteps(ctx)}
 
       <section class="section section--tight">
         <div class="container">
