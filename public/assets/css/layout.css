@@ -65,7 +65,7 @@
 
 @media (min-width: 1024px) { .main-nav { display: flex; align-items: center; gap: var(--space-6); } }
 /* Tablets & narrow windows 768–1023px: menu stays visible — logo + buttons on row 1, links on row 2 */
-@media (min-width: 768px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1179px) {
   .site-header__inner { flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding-block: var(--space-3) 0; }
   .main-nav { display: contents; }
   .brand { order: 1; }
@@ -74,11 +74,14 @@
   .main-nav__actions .btn { padding: 8px 12px; font-size: 0.82rem; }
   .main-nav ul { order: 3; flex-basis: 100%; display: flex; gap: var(--space-4); justify-content: center; overflow-x: auto; scrollbar-width: none;
     padding-block: var(--space-2); border-block-start: 1px solid var(--ink-700); }
+  .main-nav ul:hover,
+  .main-nav ul:focus-within,
+  .main-nav ul:has(.is-open) { overflow: visible; }
   .main-nav ul::-webkit-scrollbar { display: none; }
   .main-nav ul a { font-size: 0.86rem; white-space: nowrap; }
 }
-/* Small laptops 1024–1279px: horizontal menu, extra compact */
-@media (min-width: 1024px) and (max-width: 1279px) {
+/* Small laptops 1180–1279px: horizontal menu, extra compact. 768–1179 stays two rows so 1024px does not wrap the account buttons. */
+@media (min-width: 1180px) and (max-width: 1279px) {
   .site-header__inner { gap: var(--space-3); }
   .main-nav { gap: var(--space-3); }
   .main-nav ul { gap: var(--space-3); }
@@ -149,43 +152,91 @@
 .nav-drop__panel {
   position: absolute;
   z-index: 80;
-  inset-inline-start: 0;
-  inset-block-start: calc(100% + 8px);
+  inset-inline-start: 50%;
+  inset-block-start: 100%;
+  transform: translateX(-50%);
   display: none;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-4) var(--space-6);
-  min-inline-size: min(420px, calc(100vw - 32px));
-  padding: var(--space-4);
+  grid-template-columns: minmax(11rem, 13rem) minmax(22rem, max-content);
+  gap: 16px 24px;
+  min-inline-size: min(38rem, calc(100vw - 32px));
+  max-inline-size: calc(100vw - 32px);
+  padding: 16px;
   background: var(--ink-900);
   border: 1px solid var(--yellow-700);
   border-radius: var(--radius);
   box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
 }
+[dir='rtl'] .nav-drop__panel { transform: translateX(50%); }
+.nav-drop__panel::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  block-size: 14px;
+}
 .nav-drop:hover .nav-drop__panel,
 .nav-drop:focus-within .nav-drop__panel,
 .nav-drop.is-open .nav-drop__panel { display: grid; }
+html.js-ready .nav-drop:hover .nav-drop__panel,
+html.js-ready .nav-drop:focus-within .nav-drop__panel { display: none; }
+html.js-ready .nav-drop.is-open .nav-drop__panel { display: grid; }
 .nav-drop__label {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   color: var(--yellow-300);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
 }
+.nav-drop__list { margin: 0; padding: 0; list-style: none; }
 .nav-drop__group { display: grid; gap: 2px; align-content: start; min-inline-size: 0; }
 .main-nav .nav-drop__panel a {
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 0.35em;
+  gap: 8px;
   max-inline-size: 100%;
   min-inline-size: 0;
-  padding-block: 6px;
+  padding-block: 8px;
   padding-inline: 2px;
   white-space: normal;
   border: 0;
 }
-.nav-drop__live { font-weight: 700; }
+.main-nav .nav-drop__panel a.nav-drop__live { font-weight: 600; white-space: nowrap; }
+html.js-ready .nav-drop__btn[hidden] { display: inline-flex !important; }
+/* LIVE pill. Self-contained: a partner-league hero can reuse the same class.
+   Markup: <span class="live-pill"><span class="live-pill__dot" aria-hidden="true"></span>LIVE</span> */
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #3a1210;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  white-space: nowrap;
+  flex: none;
+}
+.live-pill__dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: #e5372b;
+  flex: none;
+  animation: live-pill-ping 1.2s ease-in-out infinite;
+}
+@keyframes live-pill-ping {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.45); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-pill__dot { animation: none; opacity: 1; transform: none; }
+}
 .nav-drop__out { position: relative; }
 .nav-drop__out .icon {
   position: static;
@@ -200,36 +251,33 @@
   inline-size: 8px;
   block-size: 8px;
   border-radius: 50%;
-  background: var(--yellow-300);
-  box-shadow: 0 0 0 0 rgb(255 196 0 / 0.45);
-  animation: live-glow 2s ease-in-out infinite;
+  background: var(--yellow-500);
   flex: none;
-}
-@keyframes live-glow {
-  50% { box-shadow: 0 0 8px 2px rgb(255 196 0 / 0.35); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .live-dot { animation: none; box-shadow: none; }
 }
 @media (max-width: 767px) {
   .nav-drop { display: grid; grid-template-columns: 1fr auto; align-items: center; inline-size: 100%; }
   .nav-drop__panel {
-    position: static;
+    position: static !important;
     inset: auto;
+    transform: none;
     grid-column: 1 / -1;
     grid-template-columns: 1fr;
     min-inline-size: 0;
+    max-inline-size: none;
     margin: 0;
-    padding: 0 0 var(--space-2) var(--space-3);
-    padding-inline-start: var(--space-3);
+    padding: 0 0 8px 16px;
+    padding-inline-start: 16px;
     border: 0;
     border-radius: 0;
     box-shadow: none;
     background: transparent;
   }
+  [dir='rtl'] .nav-drop__panel { transform: none; }
+  .main-nav .nav-drop__panel a.nav-drop__live { white-space: normal; }
   .nav-drop:hover .nav-drop__panel { display: none; }
   .nav-drop.is-open .nav-drop__panel,
   .nav-drop:focus-within .nav-drop__panel { display: grid; }
+  html.js-ready .nav-drop.is-open .nav-drop__panel { display: grid; }
 }
 
 /* ---------- Footer ---------- */

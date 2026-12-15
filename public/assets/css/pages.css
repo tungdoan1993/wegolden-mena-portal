@@ -435,29 +435,28 @@
 .ib-motto { margin-block: 0 var(--space-4); color: var(--yellow-300); font-weight: 800; font-size: var(--fs-lg); }
 .home-league {
   display: grid;
-  gap: var(--space-3);
+  gap: 16px;
   margin-block-end: var(--space-6);
-  padding-block: var(--space-6);
-  padding-inline: var(--space-6);
+  padding: 16px;
   min-inline-size: 0;
-  border: 1px solid var(--yellow-700);
+  border: 1px solid var(--ink-600);
+  border-inline-start: 3px solid var(--yellow-500);
   border-radius: var(--radius);
-  background:
-    radial-gradient(70% 80% at 100% 0%, rgb(255 196 0 / 0.14), transparent 60%),
-    linear-gradient(180deg, var(--ink-800), var(--ink-900));
+  background: var(--ink-800);
 }
 .home-league__body { display: flex; align-items: center; gap: var(--space-4); min-inline-size: 0; }
 .home-league__copy { min-inline-size: 0; flex: 1 1 auto; }
 .home-league .btn { max-inline-size: 100%; white-space: normal; text-align: center; }
 .home-league .mascot-frame { flex: 0 0 auto; inline-size: 96px; }
 .home-league .mascot { inline-size: 100%; block-size: auto; height: auto; }
-.home-league h3 { margin-block: 0 var(--space-2); color: var(--yellow-300); overflow-wrap: anywhere; }
-.home-league__motto { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.home-league h3 { margin-block: 0 8px; color: var(--yellow-300); font-weight: 600; overflow-wrap: anywhere; }
+.home-league__motto { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .home-league .footnote { margin-block: var(--space-2) var(--space-4); }
-@media (min-width: 720px) { .home-league .mascot-frame { inline-size: 140px; } }
+@media (min-width: 720px) { .home-league .mascot-frame { inline-size: 112px; } }
 @media (max-width: 599px) { .home-league__body { align-items: flex-start; } }
-.promo-tabs { display: none; gap: var(--space-2); margin-block-end: var(--space-4); }
+.promo-tabs { display: none; gap: 8px; margin-block-end: 16px; }
 .promo-switch.is-ready .promo-tabs { display: flex; }
+html.js-ready .promo-switch.is-ready .promo-tabs[hidden] { display: flex !important; }
 .promo-tabs [role='tab'] {
   flex: 1 1 0;
   display: inline-flex;
@@ -483,31 +482,29 @@
 .promo-side { min-inline-size: 0; }
 @media (min-width: 900px) {
   .promo-tabs,
-  .promo-switch.is-ready .promo-tabs { display: none; }
+  .promo-switch.is-ready .promo-tabs,
+  html.js-ready .promo-switch.is-ready .promo-tabs[hidden] { display: none !important; }
   .promo-sides { grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.72fr); }
 }
 .league-card {
   position: relative;
   display: grid;
   justify-items: center;
-  gap: var(--space-3);
-  padding-block: var(--space-6);
-  padding-inline: var(--space-6);
+  gap: 16px;
+  padding: 24px;
   text-align: center;
-  background:
-    radial-gradient(80% 50% at 50% 0%, rgb(255 196 0 / 0.16), transparent 70%),
-    linear-gradient(180deg, var(--ink-800), var(--ink-900));
-  border: 1px solid var(--yellow-700);
+  background: var(--ink-800);
+  border: 1px solid var(--ink-600);
+  border-inline-start: 3px solid var(--yellow-500);
   border-radius: var(--radius);
-  box-shadow: 0 0 0 1px rgb(255 196 0 / 0.12);
 }
 .league-card__art { display: flex; align-items: flex-end; justify-content: center; gap: var(--space-3); }
 .league-card .mascot-frame { inline-size: 120px; }
 .league-card .mascot { inline-size: 100%; block-size: auto; height: auto; }
 .league-card__mark { inline-size: 64px; block-size: auto; height: auto; }
 .league-card > * { max-inline-size: 100%; min-inline-size: 0; }
-.league-card h3 { margin: 0; color: var(--yellow-300); overflow-wrap: anywhere; }
-.league-card__motto { margin: 0; font-weight: 800; overflow-wrap: anywhere; }
+.league-card h3 { margin: 0; color: var(--yellow-300); font-weight: 600; overflow-wrap: anywhere; }
+.league-card__motto { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .league-card .btn-row { flex-wrap: wrap; justify-content: center; }
 .league-card .footnote,
 .league-card .risk {
@@ -532,8 +529,8 @@
   border-radius: 999px;
   color: var(--yellow-300);
   font-size: var(--fs-xs);
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 .ib-chip {
   display: inline-flex; margin-block: var(--space-4);

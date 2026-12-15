@@ -146,9 +146,10 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.match(html, /data-gh-table/);
       assert.match(html, /https:\/\/wegolden\.com\/ib\//);
       assert.doesNotMatch(html, /Iraq not included|لم يُدرج العراق|عراق شامل نمی‌شود/);
-      const nav = html.match(/<nav class="main-nav"[\s\S]*?<\/ul>/)[0];
+      const nav = html.match(/<nav class="main-nav"[\s\S]*?<\/nav>/)[0];
       assert.doesNotMatch(nav, /ib-weekly-cash-event/);
-      assert.match(nav, /live-dot/);
+      assert.match(nav, /class="live-pill"/);
+      assert.match(nav, /<ul class="nav-drop__list"/);
       assert.match(nav, /#goldflash/);
       assert.match(nav, /#bonus100/);
       assert.match(nav, /#bonus"/);
