@@ -10,6 +10,8 @@ The page is not linked from the nav, the homepage, the sitemap, or the hreflang 
 
 The file committed today is a sample (`is_sample: true`) with fictional aliases. Replace it only with anonymised figures.
 
+Feed `schema_version` `"0.4"` adds a required top-level `winners` array (empty until a week is approved). Each row is `{week, name_masked, country, category, amount}`. `country` is `EG`, `SY`, `IR`, or `IQ`. `category` is `milestones`, `golden_hour`, or `top3`. The `rank` key is present only on `top3` rows, and it is never `null` on the others. `ibs[]` may include `market: "IQ"`. A copy of the winner array may also exist at `feed/public_winners.json`; the page still reads `winners` from `current.json` only. Files with no `schema_version` stay valid. A later `0.x` minor is read with the fields this page already knows. A version string this page does not recognize does not raise the error line.
+
 ## What the page does with the file
 
 - **Week and status.** `week_number` and `week_count` fill “Week N of 4”. The badge is derived, not copied blindly:
@@ -20,7 +22,7 @@ The file committed today is a sample (`is_sample: true`) with fictional aliases.
 - **Clock.** Upcoming counts down to `week_start`. Live counts down to `week_end`. Closed shows no ticking clock. Times are rendered in Asia/Dubai (UTC+4).
 - **Pool.** `pool_remaining` of `pool_total`, with the bar showing the share still remaining. `currency: "USD"` is shown with a `$`. The page does not treat this number as a payment to anyone.
 - **Milestones.** Listed from the lowest `threshold` to the highest. The label and the threshold are printed as given. The bar is only that threshold’s place on the scale of the highest threshold. The count under a tier is how many visible rows have that `milestone_id`. The page does **not** decide that a score “qualifies” for a tier. That rule is not final.
-- **Board.** Columns are rank, alias, optional country flag, `score` (with the label and unit from the file), and the milestone label for `milestone_id`. Rows whose alias fails the privacy check below are left off the board. Unknown JSON fields are not rendered.
+- **Board.** The public page does not render a ranked alias board. Do not publish `leaderboard` rows that put `rank` next to `alias`. Unknown JSON fields are not rendered.
 - **Sample, provisional, delayed.** `is_sample: true` shows the sample banner. `provisional: true` shows the provisional line. If `updated_at` is missing or more than 24 hours before the clock, the page says the figures may be delayed and still shows the last file. If a reload fails, the previous figures stay up with an error line. If the first load fails, the error line shows and the board stays empty.
 
 ## Field definitions
@@ -150,7 +152,10 @@ Locale text: if a label is an object, the page uses the page language, then `en`
 
 The JSON is public. Anyone who knows the URL can read it. `noindex` on the HTML page does not hide the file.
 
-- Aliases only. Use a masked form (`IB · A***d`) or a made-up public number (`IB #1042`). That number is not the back-office account id.
+- A public record must not carry both a `WG-` alias and a weekly rank, position, or top-3 / category result. That means `rank`, `rank_week`, `rank_tied`, `position`, `top3`, `top_3`, or `meets_top_prize_minimum` must not sit on the same object as `alias`, `ib_code_masked`, or any `WG-` code. The same rule applies to `category` or `kind` when the value is `top3`.
+- Rank is shown only in the Winners block, next to `name_masked`. A `winners[]` row must not include an alias. Fund buckets may use the id `top3` for the pool total; that object has no alias.
+- The ranked alias board (`leaderboard[].rank` with `leaderboard[].alias`) is not published.
+- Aliases only, and never next to a rank. Use a masked name (`Ah*** Mo*****`) on winner rows. A `WG-` code, when used on a fund or activity row, is not the back-office account id.
 - Do not put full names, emails, phone numbers, wallet addresses, MT logins, or account ids in any field.
 - The page drops a row whose alias contains `@`, `http`, `www.`, or a run of 7 or more digits, and it never prints a key it does not know. That is a backstop. Do not rely on it. If the secret is in the file, it is already public.
 - `country`, when present, is a two-letter code and nothing else.

@@ -11,7 +11,7 @@ import {
   goldenHour,
   isStale,
   poolRemaining,
-  publicWinner,
+  publicWinners,
   share,
   splitDuration,
 } from './ib-weekly-event-logic.js';
@@ -208,8 +208,7 @@ function boot() {
   function paintWinners(data) {
     if (!nodes.winners) return;
     nodes.winners.replaceChildren();
-    const source = data.is_sample === true ? [] : data.winners;
-    const rows = (Array.isArray(source) ? source : []).map(publicWinner).filter(Boolean);
+    const rows = publicWinners(data);
     if (!rows.length) {
       nodes.winners.append(el('p', 'pl-winners__empty', cfg.winnersEmpty || ''));
       return;

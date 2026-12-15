@@ -34,41 +34,76 @@ export function maskName(value) {
 }
 
 /**
- * Public winners on /data/ib-weekly-event/current.json. The feed masks names
- * before publish. This page reads name_masked only and masks it again.
+ * Public winners on /data/ib-weekly-event/current.json. The page reads that
+ * file only, not feed/public_winners.json. The feed masks names before publish.
+ * This page reads name_masked only and masks it again.
+ *
+ * schema_version "0.4" requires winners (an empty array until a week is
+ * approved). Older files omit schema_version and winners. Any later 0.x minor
+ * stays readable. A different major, or a version we cannot parse, does not
+ * throw: winners stay empty and the fund fields still paint.
  *
  * "winners": [{
  *   "week": 1,
  *   "name_masked": "Ah*** Mo*****",
  *   "country": "EG",
- *   "category": "milestones",
+ *   "category": "top3",
  *   "rank": 1,
  *   "amount": 120
  * }]
  *
- * category is milestones, golden_hour, or top3. rank is only for top3 (1–3).
- * country is an ISO alpha-2 code for Egypt, Syria, Iran, or Iraq.
- * Do not send name, IB id, email, phone, Net, commission, or account numbers.
+ * category is milestones, golden_hour, or top3. The rank key is only present
+ * for top3 (1–3). Other categories omit it. country is EG, SY, IR, or IQ.
+ * Do not send name, an IB alias, email, phone, Net, commission, or account numbers.
+ * A WG- alias must not be in the same record.
  */
 const WINNER_CATEGORIES = new Set(['milestones', 'golden_hour', 'top3']);
+const WINNER_COUNTRIES = new Set(['EG', 'SY', 'IR', 'IQ']);
+
+/** Missing version is the original feed. Major 0, any minor, is this page's series. */
+export function parseSchemaVersion(value) {
+  if (value == null || value === '') return { major: 0, minor: 0, raw: '', recognized: true };
+  const raw = String(value).trim();
+  const match = raw.match(/^(\d+)\.(\d+)$/);
+  if (!match) return { major: null, minor: null, raw, recognized: false };
+  const major = Number(match[1]);
+  const minor = Number(match[2]);
+  return { major, minor, raw: `${major}.${minor}`, recognized: major === 0 };
+}
 
 export function publicWinner(row) {
   if (!row || typeof row !== 'object') return null;
   if (typeof row.name_masked !== 'string' || !row.name_masked.trim()) return null;
+  if (publicAlias(row.name_masked)) return null;
   if (!WINNER_CATEGORIES.has(row.category)) return null;
   const amount = Number(row.amount);
   const week = Number(row.week);
   if (!Number.isFinite(amount) || !Number.isInteger(week) || week < 1) return null;
-  const country = typeof row.country === 'string' && /^[A-Z]{2}$/.test(row.country) ? row.country : '';
-  const rank = row.category === 'top3' && Number.isInteger(Number(row.rank)) ? Number(row.rank) : null;
-  return {
+  const country = WINNER_COUNTRIES.has(row.country) ? row.country : '';
+  const shown = {
     week,
     name_masked: maskName(row.name_masked),
     country,
     category: row.category,
-    rank: rank >= 1 && rank <= 3 ? rank : null,
     amount,
   };
+  if (row.category === 'top3') {
+    const rank = Number(row.rank);
+    if (Number.isInteger(rank) && rank >= 1 && rank <= 3) shown.rank = rank;
+  }
+  return shown;
+}
+
+/**
+ * Winners from current.json. Sample files and an unrecognized major yield no
+ * rows. A missing winners array, including on older feeds, is an empty list.
+ */
+export function publicWinners(data) {
+  const version = parseSchemaVersion(data?.schema_version);
+  if (!data || typeof data !== 'object' || data.is_sample === true) return [];
+  if (data.schema_version != null && data.schema_version !== '' && !version.recognized) return [];
+  const rows = Array.isArray(data.winners) ? data.winners : [];
+  return rows.map(publicWinner).filter(Boolean);
 }
 
 /** Monday after a Sunday close, in Asia/Dubai. Cycle 1 ends Sunday 20 Dec 2026. */

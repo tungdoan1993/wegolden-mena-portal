@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -7,7 +7,9 @@ import { build } from '../build.js';
 import { containsConfidential } from '../src/blog/confidential.js';
 import { config } from '../src/config.js';
 import { eventRequest } from '../src/assets-worker.js';
-import { announceMonday, findWeek, formatAnnounceDate, goldenHour, isStale, maskName, poolRemaining, publicAlias, publicWinner } from '../public/assets/js/ib-weekly-event-logic.js';
+import { countryFlag } from '../src/winners/flags.js';
+import { selectWinners } from '../src/winners/load.js';
+import { announceMonday, findWeek, formatAnnounceDate, goldenHour, isStale, maskName, parseSchemaVersion, poolRemaining, publicAlias, publicWinner, publicWinners } from '../public/assets/js/ib-weekly-event-logic.js';
 import { sanitizeLeaderboard } from './sanitize-ib-weekly-leaderboard.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -16,6 +18,51 @@ const SAMPLE_PATH = join(ROOT, 'public/data/ib-weekly-event/current.json');
 function keys(value, prefix = '') {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return prefix ? [prefix] : [];
   return Object.entries(value).flatMap(([key, child]) => keys(child, prefix ? `${prefix}.${key}` : key));
+}
+
+const ALIAS_RE = /WG-[A-Z0-9]{4}/;
+const RANK_KEYS = new Set([
+  'rank',
+  'rank_week',
+  'rank_tied',
+  'position',
+  'top3',
+  'top_3',
+  'meets_top_prize_minimum',
+]);
+
+/** Objects that put a WG- alias on the same record as a rank or top-3 field. */
+export function aliasRankPairs(value, path = '$', found = []) {
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => aliasRankPairs(item, `${path}[${index}]`, found));
+    return found;
+  }
+  if (!value || typeof value !== 'object') return found;
+  const aliasKey = Object.entries(value).find(([, item]) => typeof item === 'string' && ALIAS_RE.test(item));
+  const rankKey = Object.keys(value).find(
+    (key) => RANK_KEYS.has(key) || ((key === 'category' || key === 'kind') && value[key] === 'top3'),
+  );
+  if (aliasKey && rankKey) found.push(`${path}: ${aliasKey[0]} + ${rankKey}`);
+  for (const [key, item] of Object.entries(value)) aliasRankPairs(item, `${path}.${key}`, found);
+  return found;
+}
+
+function jsonScripts(html) {
+  const found = [];
+  for (const match of html.matchAll(/<script[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    found.push(JSON.parse(match[1]));
+  }
+  return found;
+}
+
+function htmlAliasNearRank(html) {
+  const hits = [];
+  for (const match of html.matchAll(/WG-[A-Z0-9]{4}/g)) {
+    const start = Math.max(0, match.index - 160);
+    const window = html.slice(start, match.index + match[0].length + 160);
+    if (/rank_week|rank_tied|"rank"|meets_top_prize|"top3"|top 3|المركز|رتبة|رتبه/i.test(window)) hits.push(window);
+  }
+  return hits;
 }
 
 test('names are masked by grapheme, including short words and extra spaces', () => {
@@ -53,6 +100,27 @@ test('a raw winner name is never rendered', () => {
   assert.equal(Object.hasOwn(shown, 'name'), false);
   assert.doesNotMatch(text, /Ahmed|Mohamed|ahmed@example|201000000000|IB12345|5000|100200300/);
   assert.equal(publicWinner({ name: 'Ahmed Mohamed', week: 1, category: 'milestones', amount: 10 }), null);
+});
+
+test('a winner row drops a WG- alias and never ranks the alias itself', () => {
+  const shown = publicWinner({
+    week: 1,
+    name_masked: 'Ah*** Mo*****',
+    ib_code_masked: 'WG-7K3P',
+    alias: 'WG-7K3P',
+    country: 'IQ',
+    category: 'top3',
+    rank: 1,
+    amount: 120,
+  });
+  assert.equal(shown.name_masked, 'Ah*** Mo*****');
+  assert.equal(shown.country, 'IQ');
+  assert.equal(shown.rank, 1);
+  assert.equal(JSON.stringify(shown).includes('WG-'), false);
+  assert.equal(
+    publicWinner({ week: 1, name_masked: 'WG-7K3P', country: 'IQ', category: 'top3', rank: 1, amount: 120 }),
+    null,
+  );
 });
 
 test('week 1 winners are announced the Monday after the Sunday close', () => {
@@ -96,15 +164,116 @@ test('the leaderboard script keeps aliases and drops staff and private fields', 
       ib_code_masked: 'WG-7K3P',
       market: 'EG',
       qualified_clients_week: 2,
-      rank_week: 1,
-      rank_tied: false,
-      meets_top_prize_minimum: true,
       record_status: 'provisional',
     },
   ]);
-  assert.equal(JSON.stringify(out).includes('net_qualifying_week_usd'), false);
-  assert.equal(JSON.stringify(out).includes('deposit_usd'), false);
-  assert.equal(JSON.stringify(out).includes('ib_key'), false);
+  const text = JSON.stringify(out);
+  assert.equal(text.includes('net_qualifying_week_usd'), false);
+  assert.equal(text.includes('deposit_usd'), false);
+  assert.equal(text.includes('ib_key'), false);
+  assert.equal(text.includes('rank_week'), false);
+  assert.equal(text.includes('rank_tied'), false);
+  assert.equal(text.includes('meets_top_prize_minimum'), false);
+  assert.deepEqual(aliasRankPairs(out), []);
+});
+
+test('public pages and public JSON never pair a WG- alias with a rank or top 3', () => {
+  const leaked = aliasRankPairs({ ib_code_masked: 'WG-7K3P', rank_week: 1, category: 'top3' });
+  assert.equal(leaked.length, 1);
+  const dataDir = join(ROOT, 'public/data');
+  const files = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, name.name);
+      if (name.isDirectory()) walk(path);
+      else if (name.name.endsWith('.json')) files.push(path);
+    }
+  };
+  walk(dataDir);
+  assert.ok(files.length > 0);
+  for (const path of files) {
+    assert.deepEqual(aliasRankPairs(JSON.parse(readFileSync(path, 'utf8'))), [], path);
+  }
+});
+
+test('Iraq is a public country on the event page, winner cards, and the MENA list', () => {
+  const labels = { en: 'Iraq', ar: 'العراق', fa: 'عراق' };
+  for (const [lang, label] of Object.entries(labels)) {
+    const dict = JSON.parse(readFileSync(join(ROOT, `src/i18n/${lang}.json`), 'utf8'));
+    assert.equal(dict.pages['ib-weekly-cash-event'].countries.IQ, label);
+    assert.equal(dict.winners.countries.IQ, label);
+  }
+  const regions = JSON.parse(readFileSync(join(ROOT, 'src/markets/global.json'), 'utf8')).winners.regions;
+  assert.ok(regions.includes('IQ'));
+  const picked = selectWinners(
+    [{ name_masked: 'Sa*** Ha****', country: 'IQ', program: 'partners-league-s1', month: '2026-12' }],
+    { regions },
+  );
+  assert.equal(picked.length, 1);
+  assert.equal(picked[0].country, 'IQ');
+  const flag = countryFlag('IQ');
+  assert.match(flag, /#ce1126/);
+  assert.doesNotMatch(flag, />IQ</);
+  const row = publicWinner({
+    week: 1,
+    name_masked: 'Sa*** Ha****',
+    country: 'IQ',
+    category: 'milestones',
+    amount: 15,
+  });
+  assert.equal(row.country, 'IQ');
+});
+
+test('schema 0.4 keeps an empty winners list, Iraq on ibs, and rank only on top 3', () => {
+  const feed = JSON.parse(readFileSync(join(ROOT, 'tools/fixtures/ib-weekly-event/feed-0.4.json'), 'utf8'));
+  assert.equal(feed.schema_version, '0.4');
+  assert.deepEqual(feed.winners, []);
+  assert.equal(feed.ibs[0].market, 'IQ');
+  assert.equal(parseSchemaVersion(feed.schema_version).recognized, true);
+  assert.equal(parseSchemaVersion(feed.schema_version).minor, 4);
+  assert.deepEqual(publicWinners(feed), []);
+  assert.equal(poolRemaining(feed.buckets), 1000);
+
+  const board = sanitizeLeaderboard(feed);
+  assert.deepEqual(board.ibs, [
+    { ib_code_masked: 'WG-7K3P', market: 'IQ', qualified_clients_week: 2 },
+  ]);
+  assert.deepEqual(aliasRankPairs(board), []);
+
+  const approved = {
+    ...feed,
+    winners: [
+      { week: 1, name_masked: 'Ah*** Mo*****', country: 'EG', category: 'top3', rank: 1, amount: 120 },
+      { week: 1, name_masked: 'Sa*** Ha****', country: 'IQ', category: 'milestones', amount: 15 },
+      { week: 1, name_masked: 'لی** کر***', country: 'IR', category: 'golden_hour', amount: 20 },
+      { week: 1, name_masked: 'أح** مح**', country: 'SY', category: 'milestones', rank: 2, amount: 10 },
+    ],
+  };
+  const rows = publicWinners(approved);
+  assert.equal(rows[0].country, 'EG');
+  assert.equal(rows[0].rank, 1);
+  assert.equal(rows[1].country, 'IQ');
+  assert.equal(rows[1].category, 'milestones');
+  assert.equal(Object.hasOwn(rows[1], 'rank'), false);
+  assert.equal(rows[2].category, 'golden_hour');
+  assert.equal(Object.hasOwn(rows[2], 'rank'), false);
+  assert.equal(Object.hasOwn(rows[3], 'rank'), false);
+  assert.deepEqual(aliasRankPairs(approved.winners), []);
+
+  const older = JSON.parse(readFileSync(SAMPLE_PATH, 'utf8'));
+  assert.equal(Object.hasOwn(older, 'schema_version'), false);
+  assert.equal(parseSchemaVersion(older.schema_version).recognized, true);
+  assert.deepEqual(publicWinners(older), []);
+
+  const minor = { ...approved, schema_version: '0.9' };
+  assert.equal(parseSchemaVersion('0.9').recognized, true);
+  assert.equal(publicWinners(minor)[0].rank, 1);
+  assert.equal(parseSchemaVersion('1.0').recognized, false);
+  assert.deepEqual(publicWinners({ ...approved, schema_version: '1.0' }), []);
+  assert.equal(parseSchemaVersion('0.4-beta').recognized, false);
+  assert.deepEqual(publicWinners({ ...approved, schema_version: '0.4-beta' }), []);
+  assert.doesNotMatch(readFileSync(join(ROOT, 'public/assets/js/ib-weekly-event.js'), 'utf8'), /public_winners/);
+  assert.match(readFileSync(join(ROOT, 'src/pages/ib-weekly-cash-event.js'), 'utf8'), /\/data\/ib-weekly-event\/current\.json/);
 });
 
 test('public fund file is sample aggregates only', () => {
@@ -215,6 +384,11 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.match(html, /class="live-pill live-pill--lg"/);
       assert.match(html, /<details class="pl-rules">/);
       assert.match(html, /KYC|التوثيق \(KYC\)|احراز هویت \(KYC\)/);
+      assert.deepEqual(aliasRankPairs(JSON.parse(readFileSync(join(out, 'data/ib-weekly-event/current.json'), 'utf8'))), []);
+      for (const script of jsonScripts(html)) assert.deepEqual(aliasRankPairs(script), []);
+      assert.deepEqual(htmlAliasNearRank(html), []);
+      const iraq = { en: /Iraq/, ar: /العراق/, fa: /عراق/ };
+      assert.match(html, iraq[lang]);
       if (lang === 'en') {
         assert.match(html, /class="pl-season">Partner League — Season 1<\/p>\s*<p class="live-pill live-pill--lg">/);
         assert.match(html, /class="live-pill__word">LIVE</);
@@ -270,6 +444,21 @@ test('event and terms pages stay unlisted and show the public rules', async () =
     assert.match(faPromo, /هر هفته، پاداش‌های نقدی داغ برای IBها/);
     assert.match(enPromo, /mascot-hamed-celebrating/);
     assert.doesNotMatch(faPromo, /mascot-hamed-/);
+    const pages = [];
+    const walkHtml = (dir) => {
+      for (const name of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, name.name);
+        if (name.isDirectory()) walkHtml(path);
+        else if (name.name.endsWith('.html')) pages.push(path);
+      }
+    };
+    walkHtml(out);
+    assert.ok(pages.length > 0);
+    for (const path of pages) {
+      const page = readFileSync(path, 'utf8');
+      assert.deepEqual(htmlAliasNearRank(page), [], path);
+      for (const script of jsonScripts(page)) assert.deepEqual(aliasRankPairs(script), [], path);
+    }
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
