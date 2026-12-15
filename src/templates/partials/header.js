@@ -71,7 +71,8 @@ function promoMenu(ctx) {
   const list = (items) => `<ul class="nav-drop__list" style="display:block">${items}</ul>`;
   const onLeague = ctx.page === 'ib-weekly-cash-event' || ctx.page === 'ib-weekly-cash-event-terms';
   const here = ctx.page === 'promotions' ? ' aria-current="page"' : '';
-  const livePill = `<span class="live-pill" style="margin-inline-start:8px"><span class="live-pill__dot" aria-hidden="true"></span><bdi dir="ltr">LIVE</bdi></span>`;
+  const liveWord = lang === 'en' ? '<bdi dir="ltr">LIVE</bdi>' : escapeHtml(t.nav.partnerLeagueLive);
+  const livePill = `<span class="live-pill live-pill--sm"><span class="live-pill__dot" aria-hidden="true"></span><span class="live-pill__word">${liveWord}</span></span>`;
   return `<li class="nav-drop" data-nav-drop>
     <a class="nav-drop__link" href="${ctx.href('promotions')}"${here}>${t.nav.promotions}</a>
     <button type="button" class="nav-drop__btn" hidden data-nav-drop-btn aria-expanded="false" aria-controls="promo-menu">

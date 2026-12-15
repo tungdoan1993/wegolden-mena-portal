@@ -113,9 +113,8 @@
   .main-nav ul a { display: block; padding-block: var(--space-3); border-block-end: 1px solid var(--ink-700); }
   .main-nav__actions { margin-block-start: var(--space-4); flex-wrap: wrap; }
   .main-nav__actions .btn { flex: 1 1 calc(50% - 6px); min-inline-size: 0; white-space: normal; text-align: center; }
-  .nav-drop { display: grid; grid-template-columns: 1fr auto; align-items: center; }
-  .nav-drop__link { border-block-end: 0; }
-  .nav-drop__btn { justify-self: end; }
+  .nav-drop { display: grid; grid-template-columns: 1fr auto; align-items: stretch; inline-size: 100%; }
+  .nav-drop__btn { justify-self: stretch; align-self: stretch; block-size: auto; border-radius: 0; border-block-end: 1px solid var(--ink-700); }
   .nav-drop__panel {
     position: static;
     display: none;
@@ -204,39 +203,6 @@ html.js-ready .nav-drop.is-open .nav-drop__panel { display: grid; }
 }
 .main-nav .nav-drop__panel a.nav-drop__live { font-weight: 600; white-space: nowrap; }
 html.js-ready .nav-drop__btn[hidden] { display: inline-flex !important; }
-/* LIVE pill. Self-contained: a partner-league hero can reuse the same class.
-   Markup: <span class="live-pill"><span class="live-pill__dot" aria-hidden="true"></span>LIVE</span> */
-.live-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #3a1210;
-  color: #fff;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.4;
-  white-space: nowrap;
-  flex: none;
-}
-.live-pill__dot {
-  inline-size: 8px;
-  block-size: 8px;
-  border-radius: 50%;
-  background: #e5372b;
-  flex: none;
-  animation: live-pill-ping 1.2s ease-in-out infinite;
-}
-@keyframes live-pill-ping {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(1.45); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .live-pill__dot { animation: none; opacity: 1; transform: none; }
-}
 .nav-drop__out { position: relative; }
 .nav-drop__out .icon {
   position: static;
@@ -255,7 +221,9 @@ html.js-ready .nav-drop__btn[hidden] { display: inline-flex !important; }
   flex: none;
 }
 @media (max-width: 767px) {
-  .nav-drop { display: grid; grid-template-columns: 1fr auto; align-items: center; inline-size: 100%; }
+  .nav-drop { display: grid; grid-template-columns: 1fr auto; align-items: stretch; inline-size: 100%; }
+  .nav-drop__link { border-block-end: 1px solid var(--ink-700); }
+  .nav-drop__btn { align-self: stretch; block-size: auto; border-radius: 0; border-block-end: 1px solid var(--ink-700); }
   .nav-drop__panel {
     position: static !important;
     inset: auto;

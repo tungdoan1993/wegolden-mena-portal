@@ -148,7 +148,7 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.doesNotMatch(html, /Iraq not included|لم يُدرج العراق|عراق شامل نمی‌شود/);
       const nav = html.match(/<nav class="main-nav"[\s\S]*?<\/nav>/)[0];
       assert.doesNotMatch(nav, /ib-weekly-cash-event/);
-      assert.match(nav, /class="live-pill"/);
+      assert.match(nav, /class="live-pill live-pill--sm"/);
       assert.match(nav, /<ul class="nav-drop__list"/);
       assert.match(nav, /#goldflash/);
       assert.match(nav, /#bonus100/);

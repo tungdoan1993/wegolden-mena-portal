@@ -131,9 +131,13 @@
       event.preventDefault();
       event.stopPropagation();
       clearTimers();
-      const next = !item.classList.contains('is-open');
-      pinned = next;
-      setOpen(next);
+      if (!pinned) {
+        pinned = true;
+        setOpen(true);
+        return;
+      }
+      pinned = false;
+      setOpen(false);
     });
     document.addEventListener('click', (event) => {
       if (item.contains(event.target)) return;

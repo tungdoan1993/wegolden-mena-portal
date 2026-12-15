@@ -151,11 +151,15 @@ test('promotions dropdown stays open across the gap and closes after the pointer
     server = await serve(out);
     const port = await chrome.port;
     const { port: httpPort } = server.address();
-    const css = readFileSync(join(ROOT, 'public/assets/css/layout.css'), 'utf8');
-    assert.match(css, /\.live-pill\s*\{/);
-    assert.match(css, /#e5372b/);
+    const css = readFileSync(join(ROOT, 'public/assets/css/components.css'), 'utf8');
+    const layout = readFileSync(join(ROOT, 'public/assets/css/layout.css'), 'utf8');
+    assert.equal(layout.includes('.live-pill'), false);
+    assert.equal((css.match(/@keyframes live-pill-ping/g) || []).length, 1);
+    assert.match(css, /\.live-pill--sm/);
+    assert.match(css, /\.live-pill--lg[\s\S]*padding: 8px 16px/);
+    assert.match(css, /background: #e5372b/);
     assert.match(css, /live-pill-ping 1\.2s/);
-    assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\n {2}\.live-pill__dot \{ animation: none/);
+    assert.match(css, /prefers-reduced-motion: reduce[\s\S]*\.live-pill__dot::after \{ animation: none/);
 
     for (const lang of ['en', 'ar']) {
       const page = await openPage(port, `http://127.0.0.1:${httpPort}/${lang}/promotions.html`);
@@ -192,6 +196,20 @@ test('promotions dropdown stays open across the gap and closes after the pointer
       assert.equal(await page.cdp.evaluate(panelOpenExpr()), true, `${lang} panel closed before the leave delay`);
       await delay(360);
       assert.equal(await page.cdp.evaluate(panelOpenExpr()), false, `${lang} panel stayed open after leaving`);
+
+      await page.cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: trigger.x, y: trigger.y });
+      await delay(120);
+      assert.equal(await page.cdp.evaluate(panelOpenExpr()), true, `${lang} panel did not reopen`);
+      const chevron = await box(
+        page.cdp,
+        `(() => { const r = document.querySelector('[data-nav-drop-btn]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`,
+      );
+      await page.cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: chevron.x, y: chevron.y });
+      await page.cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: chevron.x, y: chevron.y, button: 'left', clickCount: 1 });
+      await page.cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: chevron.x, y: chevron.y, button: 'left', clickCount: 1 });
+      await page.cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 8, y: 8 });
+      await delay(400);
+      assert.equal(await page.cdp.evaluate(panelOpenExpr()), true, `${lang} click on an open menu closed it instead of pinning`);
       page.ws.close();
       await fetch(`http://127.0.0.1:${port}/json/close/${page.id}`);
     }
