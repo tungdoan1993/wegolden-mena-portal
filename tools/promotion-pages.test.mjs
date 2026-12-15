@@ -9,6 +9,15 @@ import { OFFERS } from '../src/promotions/offers.js';
 const ROOT = join(import.meta.dirname, '..');
 const LANGS = ['en', 'ar', 'fa'];
 
+/** Terms controls that the old promotions overview linked, by offer slug. Savings had none. */
+const TERMS = {
+  goldflash: { labelKey: 'genericTermsCta', href: 'https://wegolden.com/goldflash' },
+  bonus: { labelKey: 'bonusTermsCta', href: 'https://wegolden.com/20-tradable-bonus/' },
+  bonus100: { labelKey: 'bonus100TermsCta', href: 'https://wegolden.com/bonus100/' },
+  freeswap: { labelKey: 'genericTermsCta', href: 'https://wegolden.com/freeswap/' },
+  'usdt-cash-rebate': { labelKey: 'rebateCta', href: 'https://my.wegolden.com' },
+};
+
 function walk(dir) {
   const out = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -48,6 +57,13 @@ test('each promotion page exists in every language, and old promotions.html link
         assert.equal(html.includes(risk), true, `${lang} ${offer.slug} risk warning`);
         assert.match(html, new RegExp(`<title>[^<]*${dictionaries[lang].pages.promotions[offer.titleKey].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
         assert.match(sitemap, new RegExp(`${url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+        const terms = TERMS[offer.slug];
+        if (terms) {
+          const label = dictionaries[lang].pages.promotions[terms.labelKey];
+          const visible = html.replace(/<[^>]+>/g, '');
+          assert.match(html, new RegExp(`href="${terms.href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}" target="_blank" rel="noopener"`));
+          assert.equal(visible.includes(label), true, `${lang} ${offer.slug} terms label`);
+        }
       }
 
       const stub = readFileSync(join(out, lang, 'promotions.html'), 'utf8');
@@ -71,6 +87,14 @@ test('each promotion page exists in every language, and old promotions.html link
         assert.match(nav, new RegExp(`href="${href}"`));
         assert.equal(readFileSync(join(out, lang, href), 'utf8').length > 0, true);
       }
+      const swapTitle = dictionaries[lang].pages.promotions.swapTitle;
+      assert.equal(nav.includes(swapTitle), true, `${lang} dropdown uses the Free Swap page title`);
+      assert.equal(home.includes(dictionaries[lang].promos.more), false, `${lang} still shows the overview button`);
+      const gold = readFileSync(join(out, lang, 'promotions/goldflash.html'), 'utf8');
+      const stripAt = gold.indexOf('section--promos');
+      const strip = gold.slice(stripAt, gold.indexOf('</section>', stripAt));
+      assert.doesNotMatch(strip, /href="goldflash\.html"/);
+      assert.match(strip, /href="freeswap\.html"/);
     }
 
     for (const file of walk(out).filter((item) => item.endsWith('.html'))) {

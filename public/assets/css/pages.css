@@ -228,8 +228,18 @@
 
 /* ---------- Promotions banner (every page) & detail cards ---------- */
 .section--promos { background: radial-gradient(60% 80% at 100% 0%, rgb(255 196 0 / 0.12), transparent 70%), var(--ink-950); border-block-start: 1px solid var(--ink-700); }
-.promo-strip__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-6); margin-block-end: var(--space-8); }
+.promo-strip__head { margin-block-end: var(--space-8); }
 .promo-strip__head .section-sub { margin-block-start: var(--space-2); font-size: var(--fs-md); }
+.promo-strip__grid { display: grid; gap: var(--space-6); grid-template-columns: 1fr; }
+.promo-strip__grid > * { min-inline-size: 0; }
+.promo-strip__grid .promo-card { display: flex; flex-direction: column; block-size: 100%; }
+.promo-strip__grid .promo-card__link { margin-block-start: auto; }
+@media (min-width: 720px) {
+  .promo-strip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  .promo-strip__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .promo-card { display: grid; align-content: start; gap: var(--space-2); }
 .promo-card:hover { border-color: var(--yellow-700); transform: translateY(-2px); }
 .promo-card__top { display: flex; justify-content: space-between; align-items: center; color: var(--yellow-300); margin-block-end: var(--space-2); }

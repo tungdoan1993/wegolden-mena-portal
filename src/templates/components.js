@@ -1,4 +1,4 @@
-import { MAIN_OFFER, offerHref } from '../promotions/offers.js';
+import { offerHref } from '../promotions/offers.js';
 import { escapeAttr } from '../seo.js';
 
 /**
@@ -178,9 +178,12 @@ export function leadForm(ctx) {
     </section>`;
 }
 
-/** Promotions banner shown on every page (except Promotions and Partner Area). Which cards: ctx.promos. Copy: i18n → promos. */
+/** Promotions banner shown on every page (except Partner Area). Which cards: ctx.promos. Copy: i18n → promos. */
 export function promoStrip(ctx) {
   const p = ctx.t.promos;
+  const current = String(ctx.page || '').startsWith('promotions/') ? ctx.page.slice('promotions/'.length) : '';
+  const cards = ctx.promos.filter((item) => item.id !== current);
+  if (!cards.length) return '';
   return `
     <section class="section section--promos" aria-labelledby="promo-strip-title">
       <div class="container">
@@ -190,10 +193,9 @@ export function promoStrip(ctx) {
             <h2 class="section-title" id="promo-strip-title">${p.title}</h2>
             <p class="section-sub">${p.sub}</p>
           </div>
-          ${button(p.more, offerHref(ctx, MAIN_OFFER), 'outline', { arrow: true })}
         </div>
-        <div class="grid grid-3">
-          ${ctx.promos
+        <div class="promo-strip__grid">
+          ${cards
             .map((i) => {
               const href = offerHref(ctx, i.id);
               return `

@@ -54,7 +54,9 @@ export const OFFERS = [
     kind: 'swap',
     titleKey: 'swapTitle',
     leadKey: 'swapLead',
-    navItem: 'freeswap',
+    termsLabelKey: 'genericTermsCta',
+    termsKey: 'freeswap',
+    navKey: 'swapTitle',
   },
   {
     slug: 'usdt-cash-rebate',
