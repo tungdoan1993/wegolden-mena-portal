@@ -178,19 +178,21 @@ test('production build keeps /fa/, the live promos, and omits draft fixtures', a
   await build({ out, root: ROOT, now: DUBAI_29 });
   for (const lang of ['en', 'ar', 'fa']) {
     const home = readFileSync(join(out, lang, 'index.html'), 'utf8');
-    const promos = readFileSync(join(out, lang, 'promotions.html'), 'utf8');
+    const gold = readFileSync(join(out, lang, 'promotions/goldflash.html'), 'utf8');
     const partner = readFileSync(join(out, lang, 'partner-area.html'), 'utf8');
-    assert.match(home, new RegExp(SENTENCE[lang].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-    assert.match(home, /href="promotions.html#goldflash"/);
-    assert.match(home, /href="promotions.html#bonus"/);
-    assert.match(home, /href="promotions.html#bonus100"/);
-    assert.match(home, /href="promotions.html#freeswap"/);
+    const sentence = new RegExp(SENTENCE[lang].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    assert.match(home, sentence);
+    assert.match(home, /href="promotions\/goldflash\.html"/);
+    assert.match(home, /href="promotions\/bonus\.html"/);
+    assert.match(home, /href="promotions\/bonus100\.html"/);
+    assert.match(home, /href="promotions\/freeswap\.html"/);
+    assert.doesNotMatch(home, /promotions\.html/);
     assert.doesNotMatch(home, /WG-FIXTURE/);
-    assert.match(promos, /id="goldflash"/);
-    assert.match(promos, /id="bonus"/);
-    assert.match(promos, /id="bonus100"/);
-    assert.match(promos, /id="freeswap"/);
-    assert.match(promos, new RegExp(SENTENCE[lang].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    assert.match(gold, /id="goldflash"/);
+    assert.match(readFileSync(join(out, lang, 'promotions/bonus.html'), 'utf8'), /id="bonus"/);
+    assert.match(readFileSync(join(out, lang, 'promotions/bonus100.html'), 'utf8'), /id="bonus100"/);
+    assert.match(readFileSync(join(out, lang, 'promotions/freeswap.html'), 'utf8'), /id="freeswap"/);
+    assert.match(gold, sentence);
     assert.doesNotMatch(partner, /section--promos/);
     assert.match(partner, new RegExp(SENTENCE[lang].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     assert.doesNotMatch(home, /wegoldenpartners\.com\/ir\//);
@@ -207,7 +209,7 @@ test('production build keeps /fa/, the live promos, and omits draft fixtures', a
 test('draft fixtures: Iran-only on /fa/, global on all three, disabled and out-of-window nowhere', async () => {
   const out = mkdtempSync(join(tmpdir(), 'wg-markets-draft-'));
   await build({ out, drafts: true, root: ROOT, now: DUBAI_29 });
-  const pages = ['index', 'promotions'];
+  const pages = ['index'];
   for (const page of pages) {
     const html = Object.fromEntries(['en', 'ar', 'fa'].map((lang) => [lang, readFileSync(join(out, lang, `${page}.html`), 'utf8')]));
     assert.match(html.fa, /WG-FIXTURE-IRAN-ONLY/);

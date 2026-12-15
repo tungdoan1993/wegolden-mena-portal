@@ -332,9 +332,9 @@ test('drafts build shows the top 5 for each edition: EN and AR are MENA, FA is I
   assert.doesNotMatch(office, /\$/);
   const event = enBlock.split('<article class="card winner-card" data-program="event-sponsorship"')[1].split('</article>')[0];
   assert.doesNotMatch(event, /\$/);
-  assert.equal(winnerCards(winnersSection(readFileSync(join(out, 'en/promotions.html'), 'utf8'))).length, 5);
+  assert.doesNotMatch(readFileSync(join(out, 'en/promotions.html'), 'utf8'), /id="latest-winners"/);
 
-  const arPromo = readFileSync(join(out, 'ar/promotions.html'), 'utf8');
+  const arPromo = readFileSync(join(out, 'ar/partners.html'), 'utf8');
   const arBlock = winnersSection(arPromo);
   assert.match(arPromo, /dir="rtl"/);
   assert.match(arBlock, /أحدث الفائزين/);
@@ -342,7 +342,7 @@ test('drafts build shows the top 5 for each edition: EN and AR are MENA, FA is I
   assert.doesNotMatch(arBlock, /إيران/);
   assert.match(arBlock, /سوريا/);
   assert.match(arBlock, /شريك دعم المكتب - /);
-  assert.match(arPromo, /href="partners.html#partner-terms"/);
+  assert.match(arPromo, /href="#partner-terms"/);
   assert.equal(winnerCards(arBlock).length, 5);
   assert.equal(winnerCards(winnersSection(readFileSync(join(out, 'ar/partners.html'), 'utf8'))).length, 5);
 
@@ -360,7 +360,7 @@ test('drafts build shows the top 5 for each edition: EN and AR are MENA, FA is I
   for (const hidden of ['Kim***a', 'Dar***a', 'Ira***n', 'Exa***e']) {
     assert.equal(faBlock.includes(hidden), false, hidden);
   }
-  assert.equal(winnerCards(winnersSection(readFileSync(join(out, 'fa/promotions.html'), 'utf8'))).length, 5);
+  assert.doesNotMatch(readFileSync(join(out, 'fa/promotions.html'), 'utf8'), /id="latest-winners"/);
   rmSync(out, { recursive: true, force: true });
 });
 
@@ -372,7 +372,7 @@ test('a region filter that matches nobody hides the block on that edition', asyn
   const menaOut = tempRoot();
   await build({ out: menaOut, root: ROOT, winnerRoots: [menaDir] });
   assert.match(readFileSync(join(menaOut, 'en/partners.html'), 'utf8'), /id="latest-winners"/);
-  assert.match(readFileSync(join(menaOut, 'ar/promotions.html'), 'utf8'), /id="latest-winners"/);
+  assert.match(readFileSync(join(menaOut, 'ar/partners.html'), 'utf8'), /id="latest-winners"/);
   assert.doesNotMatch(readFileSync(join(menaOut, 'fa/partners.html'), 'utf8'), /id="latest-winners"/);
   assert.doesNotMatch(readFileSync(join(menaOut, 'fa/promotions.html'), 'utf8'), /id="latest-winners"/);
 
@@ -382,7 +382,7 @@ test('a region filter that matches nobody hides the block on that edition', asyn
   await build({ out: iranOut, root: ROOT, winnerRoots: [iranDir] });
   assert.doesNotMatch(readFileSync(join(iranOut, 'en/partners.html'), 'utf8'), /id="latest-winners"/);
   assert.doesNotMatch(readFileSync(join(iranOut, 'ar/partners.html'), 'utf8'), /id="latest-winners"/);
-  assert.match(readFileSync(join(iranOut, 'fa/promotions.html'), 'utf8'), /id="latest-winners"/);
+  assert.match(readFileSync(join(iranOut, 'fa/partners.html'), 'utf8'), /id="latest-winners"/);
   assert.match(winnersSection(readFileSync(join(iranOut, 'fa/partners.html'), 'utf8')), /ایران/);
 
   rmSync(menaDir, { recursive: true, force: true });

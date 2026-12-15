@@ -43,7 +43,8 @@ export const config = {
   },
 
   // Official promotion terms (wegolden.com). Which promos render is src/markets/*.json.
-  // Strip and topbar copy: i18n → promos.items / topbar.fragments. Detail copy: i18n → pages.promotions.
+  // Strip and topbar copy: i18n → promos.items / topbar.fragments.
+  // Each offer page reuses the detail copy in i18n → pages.promotions.
   promoTerms: {
     goldflash: 'https://wegolden.com/goldflash',
     // Official 20% Tradable Bonus T&C. Do not change this URL.
@@ -147,5 +148,6 @@ export const config = {
   // those figures with a line that points partners to the Partner Area.
   showRewardAmountsPublic: true,
 
-  pages: ['index', 'guides', 'blog', 'forex-bonus', 'promotions', 'partners', 'brochure', 'about', 'activities', 'partner-area'],
+  // promotions.html is a redirect stub, not a page in this list. Offer pages are built from src/promotions/offers.js.
+  pages: ['index', 'guides', 'blog', 'forex-bonus', 'partners', 'brochure', 'about', 'activities', 'partner-area'],
 };
