@@ -745,6 +745,29 @@ html.js-ready .promo-switch.is-ready .promo-tabs[hidden] { display: flex !import
 .page-ib-weekly-cash-event .section--tight:last-of-type { padding-block-end: 48px; }
 .page-ib-weekly-cash-event .section-title { margin: 0 0 32px; font-weight: 600; }
 .page-ib-weekly-cash-event h2.pl-ticker-title { margin-block-start: 48px; }
+.pl-winners { display: grid; gap: 24px; }
+.pl-winners__empty { margin: 0; font-size: 14px; line-height: 1.5; color: #d6d6d6; }
+.pl-winners__week { display: grid; gap: 0; }
+.pl-winners__label { margin: 0 0 8px; font-size: 1rem; font-weight: 600; }
+.pl-winners__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name amount" "meta meta";
+  gap: 8px 16px;
+  align-items: baseline;
+  padding-block: 16px;
+  border-block-end: 1px solid var(--ink-600);
+}
+.pl-winners__name { grid-area: name; font-weight: 600; min-inline-size: 0; overflow-wrap: anywhere; }
+.pl-winners__amount { grid-area: amount; color: #cf9b21; font-weight: 700; justify-self: end; }
+.pl-winners__meta { grid-area: meta; color: #d6d6d6; font-size: 14px; line-height: 1.5; }
+@media (min-width: 800px) {
+  .pl-winners__row {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr) auto;
+    grid-template-areas: "name meta amount";
+  }
+  .pl-winners__meta { color: var(--text); font-size: 1rem; }
+}
 .page-ib-weekly-cash-event .footnote,
 .page-ib-weekly-cash-event .ib-ticker__list {
   font-size: 14px;

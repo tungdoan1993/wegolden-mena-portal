@@ -746,6 +746,15 @@
       "tickerItem": "{alias} · {kind} {amount} · {ago}",
       "ago": "{n} min ago",
       "tickerEmpty": "No rewards in this file yet.",
+      "winnersTitle": "Winners",
+      "winnersEmpty": "Week {n} winners announced on {date}",
+      "winnersRank": "Rank {rank}",
+      "countries": {
+        "EG": "Egypt",
+        "SY": "Syria",
+        "IR": "Iran",
+        "IQ": "Iraq"
+      },
       "kinds": {
         "milestone": "Milestone",
         "golden_hour": "Golden Hour",

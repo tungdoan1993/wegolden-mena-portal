@@ -743,6 +743,15 @@
       "tickerItem": "{alias} · {kind} {amount} · {ago}",
       "ago": "{n} دقیقه پیش",
       "tickerEmpty": "در این فایل هنوز پاداشی نیست.",
+      "winnersTitle": "برندگان",
+      "winnersEmpty": "برندگان هفتهٔ {n} در {date} اعلام می‌شوند",
+      "winnersRank": "رتبهٔ {rank}",
+      "countries": {
+        "EG": "مصر",
+        "SY": "سوریه",
+        "IR": "ایران",
+        "IQ": "عراق"
+      },
       "kinds": {
         "milestone": "پاداش پله‌ای",
         "golden_hour": "ساعت طلایی",

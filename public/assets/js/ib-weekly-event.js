@@ -11,10 +11,9 @@ import {
   goldenHour,
   isStale,
   poolRemaining,
-  publicAlias,
+  publicWinner,
   share,
   splitDuration,
-  tickerMinutes,
 } from './ib-weekly-event-logic.js';
 
 function el(tag, className, text) {
@@ -85,7 +84,7 @@ function boot() {
     weekDubai: root.querySelector('[data-week-dubai]'),
     weekLocal: root.querySelector('[data-week-local]'),
     weekTehran: root.querySelector('[data-week-tehran]'),
-    ticker: root.querySelector('[data-ticker]'),
+    winners: root.querySelector('[data-winners]'),
     updated: root.querySelector('[data-updated]'),
     dd: root.querySelector('[data-dd]'),
     hh: root.querySelector('[data-hh]'),
@@ -97,7 +96,6 @@ function boot() {
     gss: root.querySelector('[data-gss]'),
   };
   const state = { data: null };
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function setClock(prefix, target, now) {
     const parts = splitDuration(target == null ? 0 : target - now.getTime());
@@ -207,40 +205,49 @@ function boot() {
     }
   }
 
-  function paintTicker(data, now) {
-    if (!nodes.ticker) return;
-    nodes.ticker.replaceChildren();
-    const items = (data.ticker || [])
-      .map((item) => {
-        const alias = publicAlias(item.ib_code_masked || item.alias);
-        const minutes = tickerMinutes(item, now);
-        if (!alias || minutes == null) return null;
-        return {
-          alias,
-          kind: cfg.kinds?.[item.reward_type || item.kind] || '',
-          amount: formatMoney(item.amount, cfg.lang),
-          ago: applyTemplate(cfg.ago, { n: localDigits(minutes, cfg.lang) }),
-        };
-      })
-      .filter(Boolean);
-    if (!items.length) {
-      nodes.ticker.append(el('p', 'footnote', cfg.tickerEmpty || ''));
+  function paintWinners(data) {
+    if (!nodes.winners) return;
+    nodes.winners.replaceChildren();
+    const source = data.is_sample === true ? [] : data.winners;
+    const rows = (Array.isArray(source) ? source : []).map(publicWinner).filter(Boolean);
+    if (!rows.length) {
+      nodes.winners.append(el('p', 'pl-winners__empty', cfg.winnersEmpty || ''));
       return;
     }
-    const track = el('div', reduce ? 'ib-ticker__list' : 'ib-marquee__track');
-    const paint = (hidden) => {
-      const list = el('ul', 'ib-ticker__row');
-      if (hidden) list.setAttribute('aria-hidden', 'true');
-      for (const item of items) {
-        const line = el('li');
-        fill(line, cfg.tickerItem, item);
-        list.append(line);
+    const byWeek = new Map();
+    for (const row of rows) {
+      const list = byWeek.get(row.week) || [];
+      list.push(row);
+      byWeek.set(row.week, list);
+    }
+    const total = (data.weeks || []).length || cfg.weekCount;
+    for (const week of [...byWeek.keys()].sort((a, b) => b - a)) {
+      const block = el('section', 'pl-winners__week');
+      block.append(el('h3', 'pl-winners__label', applyTemplate(cfg.weekOf, {
+        n: localDigits(week, cfg.lang),
+        total: localDigits(total, cfg.lang),
+      })));
+      for (const row of byWeek.get(week)) {
+        const line = el('div', 'pl-winners__row');
+        const name = el('span', 'pl-winners__name');
+        const nameText = el('bdi');
+        nameText.textContent = row.name_masked;
+        name.append(nameText);
+        const amount = el('span', 'pl-winners__amount');
+        const amountText = el('bdi');
+        amountText.dir = 'ltr';
+        amountText.textContent = formatMoney(row.amount, cfg.lang);
+        amount.append(amountText);
+        const meta = el('span', 'pl-winners__meta');
+        const category = cfg.buckets?.[row.category] || '';
+        const rank = row.rank ? applyTemplate(cfg.winnersRank, { rank: localDigits(row.rank, cfg.lang) }) : '';
+        const place = cfg.countries?.[row.country] || '';
+        meta.textContent = [place, category, rank].filter(Boolean).join(' · ');
+        line.append(name, amount, meta);
+        block.append(line);
       }
-      return list;
-    };
-    track.append(paint(false));
-    if (!reduce) track.append(paint(true));
-    nodes.ticker.append(track);
+      nodes.winners.append(block);
+    }
   }
 
   function paintClocks(data, now) {
@@ -302,7 +309,7 @@ function boot() {
     if (first) {
       paintSchedule(data);
       paintFund(data);
-      paintTicker(data, now);
+      paintWinners(data);
     }
     paintClocks(data, now);
   }

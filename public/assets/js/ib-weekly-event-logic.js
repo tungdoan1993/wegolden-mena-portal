@@ -18,6 +18,89 @@ export function formatMoney(value, lang) {
   return `$${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0, numberingSystem }).format(n)}`;
 }
 
+const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+/** First two graphemes of each word stay; every later grapheme becomes one *. */
+export function maskName(value) {
+  return String(value ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => {
+      const chars = [...GRAPHEMES.segment(word)].map((part) => part.segment);
+      return chars.slice(0, 2).join('') + '*'.repeat(Math.max(0, chars.length - 2));
+    })
+    .join(' ');
+}
+
+/**
+ * Public winners on /data/ib-weekly-event/current.json. The feed masks names
+ * before publish. This page reads name_masked only and masks it again.
+ *
+ * "winners": [{
+ *   "week": 1,
+ *   "name_masked": "Ah*** Mo*****",
+ *   "country": "EG",
+ *   "category": "milestones",
+ *   "rank": 1,
+ *   "amount": 120
+ * }]
+ *
+ * category is milestones, golden_hour, or top3. rank is only for top3 (1–3).
+ * country is an ISO alpha-2 code for Egypt, Syria, Iran, or Iraq.
+ * Do not send name, IB id, email, phone, Net, commission, or account numbers.
+ */
+const WINNER_CATEGORIES = new Set(['milestones', 'golden_hour', 'top3']);
+
+export function publicWinner(row) {
+  if (!row || typeof row !== 'object') return null;
+  if (typeof row.name_masked !== 'string' || !row.name_masked.trim()) return null;
+  if (!WINNER_CATEGORIES.has(row.category)) return null;
+  const amount = Number(row.amount);
+  const week = Number(row.week);
+  if (!Number.isFinite(amount) || !Number.isInteger(week) || week < 1) return null;
+  const country = typeof row.country === 'string' && /^[A-Z]{2}$/.test(row.country) ? row.country : '';
+  const rank = row.category === 'top3' && Number.isInteger(Number(row.rank)) ? Number(row.rank) : null;
+  return {
+    week,
+    name_masked: maskName(row.name_masked),
+    country,
+    category: row.category,
+    rank: rank >= 1 && rank <= 3 ? rank : null,
+    amount,
+  };
+}
+
+/** Monday after a Sunday close, in Asia/Dubai. Cycle 1 ends Sunday 20 Dec 2026. */
+export function announceMonday(endIso) {
+  const end = new Date(endIso ?? '');
+  if (Number.isNaN(end.getTime())) return null;
+  const ymd = new Intl.DateTimeFormat('en-CA', {
+    timeZone: ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(end);
+  let cursor = Date.parse(`${ymd}T00:00:00+04:00`);
+  for (let i = 0; i < 8; i += 1) {
+    const weekday = new Intl.DateTimeFormat('en-US', { timeZone: ZONE, weekday: 'short' }).format(new Date(cursor));
+    if (weekday === 'Mon' && cursor > end.getTime()) return new Date(cursor);
+    cursor += 24 * 60 * 60 * 1000;
+  }
+  return null;
+}
+
+export function formatAnnounceDate(date, lang) {
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat(LOCALES[lang] || 'en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: ZONE,
+    numberingSystem: lang === 'fa' ? 'arabext' : 'latn',
+  }).format(date);
+}
+
 export function poolRemaining(buckets) {
   return (Array.isArray(buckets) ? buckets : []).reduce((sum, item) => sum + (Number(item?.remaining) || 0), 0);
 }

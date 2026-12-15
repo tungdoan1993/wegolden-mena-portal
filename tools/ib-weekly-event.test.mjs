@@ -7,7 +7,7 @@ import { build } from '../build.js';
 import { containsConfidential } from '../src/blog/confidential.js';
 import { config } from '../src/config.js';
 import { eventRequest } from '../src/assets-worker.js';
-import { findWeek, goldenHour, isStale, poolRemaining, publicAlias } from '../public/assets/js/ib-weekly-event-logic.js';
+import { announceMonday, findWeek, formatAnnounceDate, goldenHour, isStale, maskName, poolRemaining, publicAlias, publicWinner } from '../public/assets/js/ib-weekly-event-logic.js';
 import { sanitizeLeaderboard } from './sanitize-ib-weekly-leaderboard.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -17,6 +17,49 @@ function keys(value, prefix = '') {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return prefix ? [prefix] : [];
   return Object.entries(value).flatMap(([key, child]) => keys(child, prefix ? `${prefix}.${key}` : key));
 }
+
+test('names are masked by grapheme, including short words and extra spaces', () => {
+  assert.equal(maskName('Ahmed Mohamed'), 'Ah*** Mo*****');
+  assert.equal(maskName('  Ahmed   Mohamed  '), 'Ah*** Mo*****');
+  assert.equal(maskName('A'), 'A');
+  assert.equal(maskName('Li'), 'Li');
+  assert.equal(maskName('أحمد محمد'), 'أح** مح**');
+  assert.equal(maskName('لیلا کریمی'), 'لی** کر***');
+  assert.equal(maskName('م'), 'م');
+  assert.equal(maskName('Ah*** Mo*****'), 'Ah*** Mo*****');
+});
+
+test('a raw winner name is never rendered', () => {
+  const leaked = {
+    name: 'Ahmed Mohamed',
+    email: 'ahmed@example.com',
+    phone: '+201000000000',
+    ib_code: 'IB12345',
+    net: 5000,
+    commission: 80,
+    account: '100200300',
+    name_masked: 'Ahmed Mohamed',
+    week: 1,
+    country: 'EG',
+    category: 'top3',
+    rank: 1,
+    amount: 120,
+  };
+  const shown = publicWinner(leaked);
+  const text = JSON.stringify(shown);
+  assert.equal(shown.name_masked, 'Ah*** Mo*****');
+  assert.equal(shown.country, 'EG');
+  assert.equal(shown.amount, 120);
+  assert.equal(Object.hasOwn(shown, 'name'), false);
+  assert.doesNotMatch(text, /Ahmed|Mohamed|ahmed@example|201000000000|IB12345|5000|100200300/);
+  assert.equal(publicWinner({ name: 'Ahmed Mohamed', week: 1, category: 'milestones', amount: 10 }), null);
+});
+
+test('week 1 winners are announced the Monday after the Sunday close', () => {
+  const monday = announceMonday('2026-12-20T23:59:59+04:00');
+  assert.equal(formatAnnounceDate(monday, 'en'), '21 December 2026');
+  assert.match(formatAnnounceDate(monday, 'fa'), /[۰-۹]/);
+});
 
 test('public aliases are only WG- event codes', () => {
   assert.equal(publicAlias(' wg-7k3p '), 'WG-7K3P');
@@ -136,7 +179,7 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.match(html, clocks[lang]);
       assert.match(terms, clocks[lang]);
       assert.match(html, /SAMPLE DATA|بيانات تجريبية|داده نمونه/);
-      assert.match(html, /<bdi dir="ltr">WG-7K3P<\/bdi>/);
+      assert.match(html, /Week 1 winners announced on 21 December 2026|يُعلَن فائزو الأسبوع 1 في|برندگان هفتهٔ ۱ در/);
       assert.match(terms, /<bdi dir="ltr">\$120<\/bdi>/);
       assert.match(terms, /<bdi dir="ltr">\$1[13]0<\/bdi>/);
       assert.match(html, /10:30/);
@@ -181,13 +224,13 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       }
       if (lang === 'ar') {
         assert.match(html, /class="live-pill__word">مباشر</);
-        assert.match(html, /<bdi>\(مثل <bdi dir="ltr">WG-7K3P<\/bdi>\)<\/bdi>/);
+        assert.match(html, /يُعلَن فائزو الأسبوع 1 في/);
         assert.match(html, /4,000 دولار/);
         assert.match(html, /الإحالة الذاتية/);
       }
       if (lang === 'fa') {
         assert.match(html, /class="live-pill__word">زنده</);
-        assert.match(html, /<bdi>\(مثلاً <bdi dir="ltr">WG-7K3P<\/bdi>\)<\/bdi>/);
+        assert.match(html, /برندگان هفتهٔ ۱ در/);
         assert.match(html, /۴٬۰۰۰ دلار/);
         assert.match(html, /معرفی خود/);
       }

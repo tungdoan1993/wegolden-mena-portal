@@ -1,6 +1,7 @@
 import { escapeAttr, escapeHtml } from '../seo.js';
 import { eventLogo, jarMark } from '../ib-weekly-event/brand.js';
 import { ghTable } from '../ib-weekly-event/clocks.js';
+import { announceMonday, formatAnnounceDate } from '../../public/assets/js/ib-weekly-event-logic.js';
 import { mascot } from '../templates/components.js';
 
 function eventMascot(ctx) {
@@ -15,17 +16,14 @@ function eventMascot(ctx) {
   });
 }
 
-function aliasNote(text) {
-  const alias = 'WG-7K3P';
-  const raw = String(text);
-  const at = raw.indexOf(alias);
-  if (at < 0) return escapeHtml(raw);
-  const openParen = raw.lastIndexOf('(', at);
-  const closeParen = raw.indexOf(')', at);
-  const open = openParen !== -1 && at - openParen < 24 ? openParen : at;
-  const close = closeParen !== -1 && closeParen - at < 24 ? closeParen + 1 : at + alias.length;
-  const code = `<bdi dir="ltr">${alias}</bdi>`;
-  return `${escapeHtml(raw.slice(0, open))}<bdi>${escapeHtml(raw.slice(open, at))}${code}${escapeHtml(raw.slice(at + alias.length, close))}</bdi>${escapeHtml(raw.slice(close))}`;
+function winnersEmptyText(ctx) {
+  const copy = ctx.t.pages['ib-weekly-cash-event'];
+  const weeks = ctx.eventData?.weeks || [];
+  const first = weeks.find((week) => week.number === 1) || weeks[0];
+  const when = announceMonday(first?.end);
+  const date = formatAnnounceDate(when, ctx.lang);
+  const n = ctx.lang === 'fa' ? new Intl.NumberFormat('en-US', { numberingSystem: 'arabext' }).format(1) : '1';
+  return String(copy.winnersEmpty).replace('{n}', n).replace('{date}', date);
 }
 
 /** EN uses the word LIVE. AR and FA keep the approved nav strings. */
@@ -100,6 +98,9 @@ export default {
       localTime: p.localTime,
       tehranTime: p.tehranTime,
       cycleFunds: p.cycleFunds,
+      winnersEmpty: winnersEmptyText(ctx),
+      winnersRank: p.winnersRank,
+      countries: p.countries,
     };
     const cfgJson = JSON.stringify(cfg).replace(/</g, '\\u003c');
     const review = p.reviewNote ? `<p class="ib-notice" role="note">${escapeHtml(p.reviewNote)}</p>` : '';
@@ -171,9 +172,10 @@ export default {
             </div>
             <div class="ib-buckets" data-buckets></div>
           </div>
-          <h2 id="ib-ticker-title" class="section-title pl-ticker-title">${escapeHtml(p.tickerTitle)}</h2>
-          <p class="section-sub">${aliasNote(p.tickerNote)}</p>
-          <div class="ib-marquee" data-ticker><p>${escapeHtml(p.loading)}</p></div>
+          <h2 id="ib-winners-title" class="section-title pl-ticker-title">${escapeHtml(p.winnersTitle)}</h2>
+          <div class="pl-winners" data-winners>
+            <p class="pl-winners__empty">${escapeHtml(winnersEmptyText(ctx))}</p>
+          </div>
           <p class="footnote">${escapeHtml(p.updated)} <time data-updated dir="ltr">—</time> <span>${escapeHtml(p.zone)}</span></p>
           <p class="footnote">${escapeHtml(p.refresh)}</p>
         </div>

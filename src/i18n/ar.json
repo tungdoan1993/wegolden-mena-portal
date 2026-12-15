@@ -747,6 +747,15 @@
       "tickerItem": "{alias} · {kind} {amount} · {ago}",
       "ago": "قبل {n} دقائق",
       "tickerEmpty": "لا مكافآت في هذا الملف بعد.",
+      "winnersTitle": "الفائزون",
+      "winnersEmpty": "يُعلَن فائزو الأسبوع {n} في {date}",
+      "winnersRank": "المركز {rank}",
+      "countries": {
+        "EG": "مصر",
+        "SY": "سوريا",
+        "IR": "إيران",
+        "IQ": "العراق"
+      },
       "kinds": {
         "milestone": "مرحلة",
         "golden_hour": "الساعة الذهبية",
