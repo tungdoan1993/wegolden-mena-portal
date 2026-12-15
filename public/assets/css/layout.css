@@ -155,7 +155,7 @@
   inset-block-start: 100%;
   transform: translateX(-50%);
   display: none;
-  grid-template-columns: minmax(11rem, 13rem) minmax(22rem, max-content);
+  grid-template-columns: minmax(11rem, 13rem) minmax(26rem, max-content);
   gap: 16px 24px;
   min-inline-size: min(38rem, calc(100vw - 32px));
   max-inline-size: calc(100vw - 32px);
@@ -181,8 +181,8 @@ html.js-ready .nav-drop:focus-within .nav-drop__panel { display: none; }
 html.js-ready .nav-drop.is-open .nav-drop__panel { display: grid; }
 .nav-drop__label {
   margin: 0 0 8px;
-  color: var(--yellow-300);
-  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -201,7 +201,7 @@ html.js-ready .nav-drop.is-open .nav-drop__panel { display: grid; }
   white-space: normal;
   border: 0;
 }
-.main-nav .nav-drop__panel a.nav-drop__live { font-weight: 600; white-space: nowrap; }
+.main-nav .nav-drop__panel a.nav-drop__live { font-weight: 600; flex-wrap: nowrap; white-space: nowrap; }
 html.js-ready .nav-drop__btn[hidden] { display: inline-flex !important; }
 .nav-drop__out { position: relative; }
 .nav-drop__out .icon {
