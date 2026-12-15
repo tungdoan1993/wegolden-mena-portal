@@ -53,6 +53,14 @@ export const config = {
     freeswap: 'https://wegolden.com/freeswap/',
   },
 
+  // Official HQ pages for IB programmes that have no public copy on this site.
+  // Farsi on wegolden.com lives under /ir/, not /fa/.
+  hqLocales: { en: '', ar: 'ar', fa: 'ir' },
+  ibProgrammes: [
+    { id: 'welcome-ib-reward', path: 'welcome-ib-reward' },
+    { id: 'ib-power-rewards', path: 'ib-power-rewards' },
+  ],
+
   contact: {
     support: 'support@wegolden.com',
     partners: 'partners@wegolden.com',

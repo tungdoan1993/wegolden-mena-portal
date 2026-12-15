@@ -184,6 +184,7 @@
   border: 0;
 }
 .nav-drop__live { font-weight: 700; }
+.nav-drop__out .icon { inline-size: 14px; block-size: 14px; flex: none; }
 .nav-drop__all { grid-column: 1 / -1; color: var(--yellow-300); font-weight: 700; }
 .live-dot {
   display: inline-block;

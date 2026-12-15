@@ -154,7 +154,10 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.match(nav, /#bonus"/);
       assert.match(nav, /#freeswap/);
       assert.match(nav, /aria-expanded="false"/);
-      assert.doesNotMatch(nav, /Welcome IB|Power Rewards|مكافأة ترحيب|پاداش پاور/);
+      const hq = { en: 'https://wegolden.com', ar: 'https://wegolden.com/ar', fa: 'https://wegolden.com/ir' };
+      assert.match(nav, new RegExp(`href="${hq[lang]}/welcome-ib-reward/" target="_blank" rel="noopener"`));
+      assert.match(nav, new RegExp(`href="${hq[lang]}/ib-power-rewards/" target="_blank" rel="noopener"`));
+      assert.match(nav, /opens in a new tab|يفتح في علامة تبويب جديدة|در زبانه جدید باز می‌شود/);
       assert.match(html, /wegolden-tm-logo-yellow-440w\.webp/);
       assert.match(html, /wegolden-mark-yellow\.png/);
       assert.match(html, /rel="icon" href="[^"]*wegolden-app-icon-yellow\.png"/);

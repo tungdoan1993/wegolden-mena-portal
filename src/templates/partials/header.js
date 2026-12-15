@@ -38,8 +38,18 @@ function languageSwitch(ctx) {
     </nav>`;
 }
 
+function bdiLatin(text) {
+  return escapeHtml(text).replace(/[A-Za-z0-9][A-Za-z0-9 .%+/-]*/g, (word) => `<bdi dir="ltr">${word}</bdi>`);
+}
+
+function hqProgrammeUrl(config, lang, path) {
+  const locale = config.hqLocales?.[lang] ?? '';
+  const prefix = locale ? `/${locale}` : '';
+  return `${config.links.mainSite}${prefix}/${path}/`;
+}
+
 function promoMenu(ctx) {
-  const { t } = ctx;
+  const { t, config, lang } = ctx;
   const items = t.promos.items;
   const event = t.pages['ib-weekly-cash-event'];
   const promo = (id) => `${ctx.href('promotions')}#${id}`;
@@ -49,6 +59,15 @@ function promoMenu(ctx) {
     ['bonus', items.bonus.title],
     ['freeswap', items.freeswap.title],
   ];
+  const labels = {
+    'welcome-ib-reward': t.nav.welcomeIb,
+    'ib-power-rewards': t.nav.powerRewards,
+  };
+  const external = (programme) => {
+    const href = hqProgrammeUrl(config, lang, programme.path);
+    const label = labels[programme.id] || programme.id;
+    return `<a class="nav-drop__out" href="${href}" target="_blank" rel="noopener">${bdiLatin(label)}${icon('arrow')}<span class="sr-only"> ${escapeHtml(t.nav.opensNewTab)}</span></a>`;
+  };
   const onLeague = ctx.page === 'ib-weekly-cash-event' || ctx.page === 'ib-weekly-cash-event-terms';
   const here = ctx.page === 'promotions' ? ' aria-current="page"' : '';
   return `<li class="nav-drop" data-nav-drop>
@@ -64,6 +83,7 @@ function promoMenu(ctx) {
       <div class="nav-drop__group">
         <p class="nav-drop__label">${escapeHtml(t.nav.menuIb)}</p>
         <a class="nav-drop__live" href="${ctx.eventHref}"${onLeague ? ' aria-current="page"' : ''}>${escapeHtml(event.title)}<span class="live-badge"><span class="live-dot" aria-hidden="true"></span>${escapeHtml(t.nav.partnerLeagueLive)}</span></a>
+        ${(config.ibProgrammes || []).map(external).join('')}
       </div>
       <a class="nav-drop__all" href="${ctx.href('promotions')}">${escapeHtml(t.promos.more)}</a>
     </div>

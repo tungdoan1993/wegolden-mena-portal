@@ -49,7 +49,10 @@
     "partnerLeagueLive": "Live",
     "menuTraders": "Traders",
     "menuIb": "IB",
-    "promoMenu": "Promotions menu"
+    "promoMenu": "Promotions menu",
+    "opensNewTab": "opens in a new tab",
+    "welcomeIb": "Welcome IB Reward",
+    "powerRewards": "IB Power Rewards"
   },
   "hero": {
     "eyebrow": "WeGolden · Middle East & North Africa",
