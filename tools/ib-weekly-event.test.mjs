@@ -115,7 +115,9 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.match(html, clocks[lang]);
       assert.match(terms, clocks[lang]);
       assert.match(html, /SAMPLE DATA|بيانات تجريبية|داده نمونه/);
-      assert.match(html, /WG-7K3P/);
+      assert.match(html, /<bdi dir="ltr">WG-7K3P<\/bdi>/);
+      assert.match(terms, /<bdi dir="ltr">\$120<\/bdi>/);
+      assert.match(terms, /<bdi dir="ltr">\$1[13]0<\/bdi>/);
       assert.match(html, /10:30/);
       assert.match(html, /1–2 business days \(Dubai working days\)|خلال يوم إلى يومَي عمل \(حسب أيام العمل في دبي\)|۱ تا ۲ روز کاری \(روزهای کاری دبی\)/);
       assert.match(html, /18:00–19:00/);

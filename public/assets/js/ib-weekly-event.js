@@ -25,6 +25,30 @@ function el(tag, className, text) {
   return node;
 }
 
+/** Money amounts and aliases stay one unit inside an RTL sentence. */
+const LTR_SLOTS = new Set(['remaining', 'total', 'amount', 'alias', 'gh', 'reserve']);
+
+function fill(node, template, vars) {
+  node.replaceChildren();
+  for (const chunk of String(template ?? '').split(/(\{\w+\})/g)) {
+    const slot = chunk.match(/^\{(\w+)\}$/);
+    if (!slot) {
+      if (chunk) node.append(chunk);
+      continue;
+    }
+    const value = vars[slot[1]] == null ? '' : String(vars[slot[1]]);
+    if (!value) continue;
+    if (!LTR_SLOTS.has(slot[1])) {
+      node.append(value);
+      continue;
+    }
+    const isolate = document.createElement('bdi');
+    isolate.dir = 'ltr';
+    isolate.textContent = value;
+    node.append(isolate);
+  }
+}
+
 function show(node, on) {
   if (node) node.hidden = !on;
 }
@@ -89,26 +113,23 @@ function boot() {
     return map;
   }
 
-  function cycleFunds(week) {
-    const buckets = week?.buckets || [];
-    const pick = (id) => buckets.find((item) => item.id === id);
-    const gh = pick('golden_hour');
-    const reserve = pick('reserve');
-    if (!gh || !reserve || !cfg.cycleFunds) return '';
-    return applyTemplate(cfg.cycleFunds, { gh: formatMoney(gh.total), reserve: formatMoney(reserve.total) });
-  }
-
   function paintSchedule(data) {
     if (!nodes.schedule) return;
     nodes.schedule.replaceChildren();
     for (const week of data.weeks || []) {
       const li = el('li', 'ib-week');
-      const funds = cycleFunds(week);
       li.append(
         el('span', 'ib-week__n', applyTemplate(cfg.weekOf, { n: week.number, total: (data.weeks || []).length })),
         el('span', 'ib-week__when', formatRange(week.start, week.end, cfg.lang)),
       );
-      if (funds) li.append(el('span', 'ib-week__funds', funds));
+      const buckets = week.buckets || [];
+      const gh = buckets.find((item) => item.id === 'golden_hour');
+      const reserve = buckets.find((item) => item.id === 'reserve');
+      if (gh && reserve && cfg.cycleFunds) {
+        const line = el('span', 'ib-week__funds');
+        fill(line, cfg.cycleFunds, { gh: formatMoney(gh.total), reserve: formatMoney(reserve.total) });
+        li.append(line);
+      }
       nodes.schedule.append(li);
     }
   }
@@ -124,7 +145,7 @@ function boot() {
       nodes.meter.setAttribute('aria-valuemax', String(Number.isFinite(total) ? total : 0));
       nodes.meter.setAttribute('aria-valuetext', text);
     }
-    if (nodes.of) nodes.of.textContent = applyTemplate(cfg.ofTotal, { remaining: text, total: formatMoney(total) });
+    if (nodes.of) fill(nodes.of, cfg.ofTotal, { remaining: text, total: formatMoney(total) });
     if (nodes.remaining) {
       if (!animate || reduce) {
         nodes.remaining.textContent = text;
@@ -146,15 +167,14 @@ function boot() {
       const name = cfg.buckets?.[bucket.id] || bucket.id;
       card.append(el('h3', 'ib-bucket__name', name));
       const value = el('p', 'ib-bucket__value');
-      value.dir = 'ltr';
-      value.textContent = applyTemplate(cfg.bucketOf, {
+      fill(value, cfg.bucketOf, {
         remaining: formatMoney(bucket.remaining),
         total: formatMoney(bucket.total),
       });
       const track = el('div', 'ib-bucket__track');
-      const fill = el('span', 'ib-bucket__fill');
-      fill.style.width = `${Math.round(share(bucket.remaining, bucket.total) * 1000) / 10}%`;
-      track.append(fill);
+      const bar = el('span', 'ib-bucket__fill');
+      bar.style.width = `${Math.round(share(bucket.remaining, bucket.total) * 1000) / 10}%`;
+      track.append(bar);
       card.append(value, track);
       nodes.buckets.append(card);
     }
@@ -167,14 +187,13 @@ function boot() {
       .map((item) => {
         const alias = publicAlias(item.ib_code_masked || item.alias);
         const minutes = tickerMinutes(item, now);
-        if (!alias || minutes == null) return '';
-        const kind = cfg.kinds?.[item.reward_type || item.kind] || '';
-        return applyTemplate(cfg.tickerItem, {
+        if (!alias || minutes == null) return null;
+        return {
           alias,
-          kind,
+          kind: cfg.kinds?.[item.reward_type || item.kind] || '',
           amount: formatMoney(item.amount),
           ago: applyTemplate(cfg.ago, { n: minutes }),
-        });
+        };
       })
       .filter(Boolean);
     if (!items.length) {
@@ -185,7 +204,11 @@ function boot() {
     const paint = (hidden) => {
       const list = el('ul', 'ib-ticker__row');
       if (hidden) list.setAttribute('aria-hidden', 'true');
-      for (const line of items) list.append(el('li', '', line));
+      for (const item of items) {
+        const line = el('li');
+        fill(line, cfg.tickerItem, item);
+        list.append(line);
+      }
       return list;
     };
     track.append(paint(false));

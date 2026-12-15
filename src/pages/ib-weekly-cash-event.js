@@ -1,6 +1,14 @@
 import { escapeAttr, escapeHtml } from '../seo.js';
 import { ghTable } from '../ib-weekly-event/clocks.js';
 
+function aliasNote(text) {
+  const alias = 'WG-7K3P';
+  return String(text)
+    .split(alias)
+    .map((part) => escapeHtml(part))
+    .join(`<bdi dir="ltr">${alias}</bdi>`);
+}
+
 function clock(prefix, labels) {
   const unit = (key, label) =>
     `<span class="ib-clock__unit"><b data-${prefix}${key} dir="ltr">—</b><small>${escapeHtml(label)}</small></span>`;
@@ -78,7 +86,7 @@ export default {
             </div>
             <p class="ib-jar__kicker">${escapeHtml(p.remainingLabel)}</p>
             <p class="ib-jar__value" data-remaining dir="ltr">—</p>
-            <p class="ib-jar__of" data-of dir="ltr"></p>
+            <p class="ib-jar__of" data-of></p>
           </div>
         </div>
       </section>
@@ -119,7 +127,7 @@ export default {
       <section class="section section--tight" aria-labelledby="ib-ticker-title">
         <div class="container">
           <h2 id="ib-ticker-title" class="section-title">${escapeHtml(p.tickerTitle)}</h2>
-          <p class="section-sub">${escapeHtml(p.tickerNote)}</p>
+          <p class="section-sub">${aliasNote(p.tickerNote)}</p>
           <div class="ib-marquee" data-ticker><p>${escapeHtml(p.loading)}</p></div>
         </div>
       </section>

@@ -10,10 +10,16 @@ function schedule(ctx) {
     .map((week) => {
       const label = String(p.weekOf).replace('{n}', week.number).replace('{total}', total);
       const pick = (id) => (week.buckets || []).find((item) => item.id === id);
+      const money = (value) => `<bdi dir="ltr">${escapeHtml(formatMoney(value))}</bdi>`;
       const funds = String(p.cycleFunds || '')
-        .replace('{gh}', formatMoney(pick('golden_hour')?.total))
-        .replace('{reserve}', formatMoney(pick('reserve')?.total));
-      return `<li><strong>${escapeHtml(label)}</strong> <span dir="ltr">${escapeHtml(formatRange(week.start, week.end, ctx.lang))}</span> <span dir="ltr">${escapeHtml(funds)}</span></li>`;
+        .split(/(\{gh\}|\{reserve\})/g)
+        .map((part) => {
+          if (part === '{gh}') return money(pick('golden_hour')?.total);
+          if (part === '{reserve}') return money(pick('reserve')?.total);
+          return escapeHtml(part);
+        })
+        .join('');
+      return `<li><strong>${escapeHtml(label)}</strong> <span dir="ltr">${escapeHtml(formatRange(week.start, week.end, ctx.lang))}</span> <span>${funds}</span></li>`;
     })
     .join('');
 }

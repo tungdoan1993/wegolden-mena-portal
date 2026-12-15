@@ -461,6 +461,14 @@
   font-size: clamp(2rem, 1.4rem + 2vw, 3rem); color: var(--yellow-300);
 }
 .ib-jar__of { color: var(--text); font-weight: 700; }
+.ib-jar__of bdi,
+.ib-bucket__value bdi,
+.ib-week__funds bdi,
+.ib-ticker__row bdi,
+.section-sub bdi,
+.ib-schedule bdi {
+  white-space: nowrap;
+}
 .ib-buckets, .ib-clocks, .ib-split { display: grid; gap: var(--space-4); }
 .ib-buckets > *, .ib-clocks > *, .ib-split > * { min-inline-size: 0; }
 @media (min-width: 720px) {
