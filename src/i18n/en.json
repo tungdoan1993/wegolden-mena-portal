@@ -694,6 +694,11 @@
     "ib-weekly-cash-event": {
       "title": "Partner League — Season 1",
       "motto": "Weekly hot cash rewards for IBs",
+      "prizeAmount": "$4,000",
+      "prizeSpan": "over 4 weeks",
+      "heroWhen": "15 December 2026 to 10 January 2027, Dubai time",
+      "heroWhere": "Egypt, Syria, Iran and Iraq",
+      "rulesTitle": "Terms and conditions",
       "lead": "Cash rewards for active IB partners in Egypt, Syria, Iran and Iraq. Four cycles, from 15 December 2026 to 10 January 2027, Dubai time. The jar shows how much of this cycle’s fund is still available.",
       "description": "Weekly hot cash rewards for IBs. Partner League — Season 1 for Egypt, Syria, Iran and Iraq, 15 Dec 2026 to 10 Jan 2027. Trading on leverage involves risk.",
       "loading": "Loading this cycle’s fund…",
@@ -753,18 +758,26 @@
       "tiers": [
         {
           "title": "Qualifying new client",
+          "figure": "$10",
+          "summary": "Up to 3 a week.",
           "body": "$10 per qualifying new client, up to 3 a week."
         },
         {
           "title": "Qualifying Net",
+          "figure": "$15 · $30 · $100",
+          "summary": "$500, $1,000 and $3,000 of qualifying Net. Once each per cycle.",
           "body": "$500 of qualifying Net pays $15. $1,000 pays an extra $30. $3,000 pays an extra $100. Each Net tier is paid once per IB per cycle."
         },
         {
           "title": "Golden Hour",
+          "figure": "$20",
+          "summary": "Daily window. Minimum $200. At most 2 wins.",
           "body": "$20 a day to the IB with the highest qualifying deposits in the window. Minimum $200, and at most 2 wins per IB per cycle. The prize is held in full for 14 days and paid only if the winning deposit stays with no withdrawal."
         },
         {
           "title": "Weekly top 3",
+          "figure": "$120 · $80 · $50",
+          "summary": "Minimum Net $1,000 and 2 clients. Maximum $300.",
           "body": "$120, $80 and $50. Minimum qualifying Net $1,000 and 2 qualifying clients. Maximum $300 per IB per cycle across all of these rewards."
         }
       ],

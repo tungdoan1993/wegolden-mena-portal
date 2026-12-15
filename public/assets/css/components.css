@@ -111,53 +111,55 @@
 .form-status.is-success { color: var(--success); }
 .form-status.is-error { color: var(--danger); }
 
-/* Live campaign pill. One definition, shared with the partner-league hero.
-   Markup: <span class="live-pill"><span class="live-pill__dot" aria-hidden="true"></span><span class="live-pill__word">LIVE</span></span>
-   .live-pill--sm — Promotions dropdown and the mobile menu row.
-   .live-pill--lg — partner-league hero: padding 8px 16px and larger text.
-   Only the ping ring animates. Reduced motion keeps a solid dot. */
+/* Live campaign pill. Shared so a nav item can reuse the same dot and label.
+   Only the dot pings. The word does not move, and nothing else on the page should. */
 .live-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   margin: 0;
   overflow: visible;
-  padding: 4px 10px;
-  border: 0;
+  padding: 8px 16px;
+  border: 1px solid #e5372b;
   border-radius: 999px;
-  background: #e5372b;
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.75rem;
+  background: var(--ink-800);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.875rem;
   line-height: 1;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   white-space: nowrap;
-  flex: none;
 }
 :lang(ar) .live-pill,
 :lang(fa) .live-pill { letter-spacing: 0; }
-.live-pill--sm { padding: 3px 8px; gap: 6px; font-size: 0.6875rem; }
-.live-pill--lg { padding: 8px 16px; gap: 8px; font-size: 1rem; }
 .live-pill__dot {
   position: relative;
   flex: none;
   inline-size: 8px;
   block-size: 8px;
   border-radius: 50%;
-  background: #fff;
+  background: #e5372b;
 }
 .live-pill__dot::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: #fff;
+  background: #e5372b;
+  opacity: 1;
+  transform: none;
   animation: live-pill-ping 1.2s ease-out infinite;
 }
 @keyframes live-pill-ping {
-  0% { transform: scale(1); opacity: 0.9; }
-  100% { transform: scale(2.8); opacity: 0; }
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(3.5); opacity: 0.75; }
+  100% { transform: scale(4); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .live-pill__dot::after { animation: none; opacity: 1; transform: none; }
+  .live-pill__dot,
+  .live-pill__dot::after {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }

@@ -169,14 +169,33 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.doesNotMatch(terms, /ib-weekly-cash-event\.webp/);
       assert.doesNotMatch(terms, /mascot-hamed-/);
       assert.doesNotMatch(html, /scaleX\(-1\)/);
+      assert.match(html, /class="live-pill"/);
+      assert.match(html, /<details class="pl-rules">/);
+      assert.match(html, /KYC|التوثيق \(KYC\)|احراز هویت \(KYC\)/);
+      if (lang === 'en') {
+        assert.match(html, /class="pl-season">Partner League — Season 1<\/p>\s*<p class="live-pill">/);
+        assert.match(html, /class="live-pill__word">LIVE</);
+        assert.match(html, /\$4,000/);
+        assert.match(html, /Self-referral/);
+        assert.match(html, /<h1>Weekly hot cash rewards for IBs<\/h1>/);
+      }
+      if (lang === 'ar') {
+        assert.match(html, /class="live-pill__word">مباشر</);
+        assert.match(html, /4,000 دولار/);
+        assert.match(html, /الإحالة الذاتية/);
+      }
+      if (lang === 'fa') {
+        assert.match(html, /class="live-pill__word">زنده</);
+        assert.match(html, /۴٬۰۰۰ دلار/);
+        assert.match(html, /معرفی خود/);
+      }
       if (lang === 'fa') {
         assert.doesNotMatch(html, /mascot-hamed-/);
       } else {
         assert.match(html, /mascot-hamed-celebrating-240\.webp/);
-        assert.match(html, /mascot-hamed-star-eyes-240\.webp/);
-        assert.match(html, /mascot-hamed-standing-240\.webp/);
+        assert.doesNotMatch(html, /mascot-hamed-star-eyes/);
+        assert.doesNotMatch(html, /mascot-hamed-standing/);
         assert.match(html, /class="mascot ib-hero__mascot"[^>]*alt=""[^>]*aria-hidden="true"/);
-        assert.match(html, /mascot-hamed-star-eyes\.png"[^>]*loading="lazy"/);
         assert.doesNotMatch(html.match(/mascot-hamed-celebrating\.png"[\s\S]{0,180}/)[0], /loading="lazy"/);
       }
     }
@@ -209,6 +228,18 @@ test('event and terms pages stay unlisted and show the public rules', async () =
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
+});
+
+test('the live pill is a reusable pulse that stays solid without motion', () => {
+  const css = readFileSync(join(ROOT, 'public/assets/css/components.css'), 'utf8');
+  assert.match(css, /\.live-pill \{/);
+  assert.match(css, /background: #e5372b/);
+  assert.match(css, /animation: live-pill-ping 1\.2s ease-out infinite/);
+  const reduced = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+  assert.match(reduced, /\.live-pill__dot::after/);
+  assert.match(reduced, /animation: none/);
+  assert.match(reduced, /opacity: 1/);
+  assert.doesNotMatch(reduced, /opacity: 0/);
 });
 
 test('the preview worker rewrites the event and terms directories', () => {

@@ -99,7 +99,6 @@ function boot() {
   };
   const state = { data: null };
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let counted = false;
 
   function setClock(prefix, target, now) {
     const parts = splitDuration(target == null ? 0 : target - now.getTime());
@@ -134,7 +133,7 @@ function boot() {
     }
   }
 
-  function paintFund(data, animate) {
+  function paintFund(data) {
     const total = Number(data.pool_total);
     const left = poolRemaining(data.buckets);
     const ratio = share(left, total);
@@ -146,20 +145,7 @@ function boot() {
       nodes.meter.setAttribute('aria-valuetext', text);
     }
     if (nodes.of) fill(nodes.of, cfg.ofTotal, { remaining: text, total: formatMoney(total) });
-    if (nodes.remaining) {
-      if (!animate || reduce) {
-        nodes.remaining.textContent = text;
-      } else {
-        const from = 0;
-        const start = performance.now();
-        const step = (t) => {
-          const p = Math.min(1, (t - start) / 900);
-          nodes.remaining.textContent = formatMoney(Math.round(from + (left - from) * p));
-          if (p < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      }
-    }
+    if (nodes.remaining) nodes.remaining.textContent = text;
     if (!nodes.buckets) return;
     nodes.buckets.replaceChildren();
     for (const bucket of data.buckets || []) {
@@ -274,9 +260,8 @@ function boot() {
     show(nodes.delayed, isStale(data.generated_at || data.updated_at, now));
     if (first) {
       paintSchedule(data);
-      paintFund(data, !counted);
+      paintFund(data);
       paintTicker(data, now);
-      counted = true;
     }
     paintClocks(data, now);
   }
