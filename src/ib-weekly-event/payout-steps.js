@@ -4,5 +4,5 @@ export const PAYOUT_STEPS = {
   // PROVISIONAL – awaiting IB Recruitment approved AR/FA text
   ar: ['تم تأكيد الفائزين', 'فريقنا يتواصل معك', 'تُقدَّم المكافأة'],
   // PROVISIONAL – awaiting IB Recruitment approved AR/FA text
-  fa: ['برندگان تأیید شدند', 'تیم ما با شما تماس می‌گیرد', 'پاداش اهدا می‌شود'],
+  fa: ['IBهای برتر هفته تأیید شدند', 'تیم ما با شما تماس می‌گیرد', 'پاداش اهدا می‌شود'],
 };
