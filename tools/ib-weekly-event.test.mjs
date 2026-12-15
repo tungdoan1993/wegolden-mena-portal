@@ -110,7 +110,7 @@ test('event and terms pages stay unlisted and show the public rules', async () =
     assert.doesNotMatch(home, /four-month|Season dates will be announced/);
     assert.doesNotMatch(readFileSync(join(out, 'ar/index.html'), 'utf8'), /أربعة أشهر|سيتم الإعلان عن مواعيد الموسم/);
     assert.match(readFileSync(join(out, 'ar/index.html'), 'utf8'), /دوري الشركاء — الموسم الأول/);
-    assert.match(readFileSync(join(out, 'fa/index.html'), 'utf8'), /لیگ شرکا — فصل اول/);
+    assert.match(readFileSync(join(out, 'fa/index.html'), 'utf8'), /لیگ همکاران — فصل اول/);
     assert.doesNotMatch(readFileSync(join(out, 'fa/index.html'), 'utf8'), /چهارماهه|mascot-hamed-/);
     const clocks = {
       en: /Cairo/,
@@ -127,7 +127,7 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.match(html, /noindex, nofollow/);
       assert.match(terms, /noindex, nofollow/);
       assert.match(html, /Weekly hot cash rewards for IBs|مكافآت نقدية أسبوعية مجزية لشركاء IB|هر هفته، پاداش‌های نقدی داغ برای IBها/);
-      assert.match(html, /Partner League — Season 1|دوري الشركاء — الموسم الأول|لیگ شرکا — فصل اول/);
+      assert.match(html, /Partner League — Season 1|دوري الشركاء — الموسم الأول|لیگ همکاران — فصل اول/);
       assert.doesNotMatch(html, /فورية|IB Weekly Cash Event|الحدث النقدي الأسبوعي|رویداد پاداش نقدی هفتگی/);
       assert.match(old, /noindex, nofollow/);
       assert.match(old, new RegExp(`http-equiv="refresh" content="0; url=https://wegoldenpartners.com/${lang}/partner-league/"`));
