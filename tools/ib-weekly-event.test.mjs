@@ -169,6 +169,8 @@ test('event and terms pages stay unlisted and show the public rules', async () =
     const enPromo = readFileSync(join(out, 'en/promotions.html'), 'utf8');
     const arPromo = readFileSync(join(out, 'ar/promotions.html'), 'utf8');
     const faPromo = readFileSync(join(out, 'fa/promotions.html'), 'utf8');
+    assert.match(enPromo, /role="tablist"/);
+    assert.doesNotMatch(enPromo, /id="panel-ib" hidden/);
     assert.match(enPromo, /Trader promotions/);
     assert.match(enPromo, /IB promotions/);
     assert.match(enPromo, /Weekly hot cash rewards for IBs/);

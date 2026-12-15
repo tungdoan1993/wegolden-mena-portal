@@ -1,4 +1,4 @@
-import { escapeHtml } from '../seo.js';
+import { escapeAttr, escapeHtml } from '../seo.js';
 import { pageHero, sectionHead, dataTable, noteList, button, mascot } from '../templates/components.js';
 import { formatPromoText } from '../templates/promo-popup.js';
 import { renderWinners } from '../winners/render.js';
@@ -123,12 +123,18 @@ export default {
     ${renderWinners(ctx)}
 
     <div class="section">
-      <div class="container promo-sides">
-        <div class="promo-side">${trader}</div>
-        <aside class="promo-side" aria-labelledby="ib-promos">
-          <h2 id="ib-promos" class="section-title">${escapeHtml(p.ibHeading)}</h2>
-          ${leagueCard(ctx)}
-        </aside>
+      <div class="container promo-switch" data-promo-switch>
+        <div class="promo-tabs" role="tablist" aria-label="${escapeAttr(p.title)}">
+          <button type="button" role="tab" id="tab-trader" aria-controls="panel-trader" aria-selected="true">${escapeHtml(p.traderHeading)}</button>
+          <button type="button" role="tab" id="tab-ib" aria-controls="panel-ib" aria-selected="false" tabindex="-1">${escapeHtml(p.ibHeading)}<span class="live-dot" aria-hidden="true"></span></button>
+        </div>
+        <div class="promo-sides">
+          <div class="promo-side" id="panel-trader" role="tabpanel" aria-labelledby="tab-trader">${trader}</div>
+          <aside class="promo-side" id="panel-ib" role="tabpanel" aria-labelledby="tab-ib">
+            <h2 id="ib-promos" class="section-title">${escapeHtml(p.ibHeading)}</h2>
+            ${leagueCard(ctx)}
+          </aside>
+        </div>
       </div>
     </div>`;
   },

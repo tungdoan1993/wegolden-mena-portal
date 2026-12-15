@@ -20,6 +20,51 @@
     });
   }
 
+  // Promotions: trader / IB tabs below 900px. Without JS both sides stay stacked.
+  const promoSwitch = document.querySelector('[data-promo-switch]');
+  if (promoSwitch) {
+    const tabs = [...promoSwitch.querySelectorAll('[role="tab"]')];
+    const panels = [...promoSwitch.querySelectorAll('[role="tabpanel"]')];
+    const narrow = window.matchMedia('(max-width: 899px)');
+    let current = 0;
+    const apply = () => {
+      const compact = narrow.matches;
+      promoSwitch.classList.toggle('is-ready', compact);
+      tabs.forEach((tab, i) => {
+        const on = i === current;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = !compact || on ? 0 : -1;
+      });
+      panels.forEach((panel, i) => {
+        panel.hidden = compact && i !== current;
+      });
+    };
+    const move = (from, key) => {
+      const rtl = getComputedStyle(promoSwitch).direction === 'rtl';
+      if (key === 'Home') return 0;
+      if (key === 'End') return tabs.length - 1;
+      if (key !== 'ArrowRight' && key !== 'ArrowLeft') return null;
+      const forward = key === (rtl ? 'ArrowLeft' : 'ArrowRight');
+      return (from + (forward ? 1 : -1) + tabs.length) % tabs.length;
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => {
+        current = i;
+        apply();
+      });
+      tab.addEventListener('keydown', (event) => {
+        const next = move(i, event.key);
+        if (next == null) return;
+        event.preventDefault();
+        current = next;
+        apply();
+        tabs[next].focus();
+      });
+    });
+    apply();
+    narrow.addEventListener('change', apply);
+  }
+
   // Remember language choice (used by the root redirect)
   document.querySelectorAll('[data-lang]').forEach((link) => {
     link.addEventListener('click', () => {
