@@ -317,7 +317,7 @@ test('event and terms pages stay unlisted and show the public rules', async () =
     assert.doesNotMatch(home, /ib-weekly-cash-event/);
     assert.match(home, /partner-league\//);
     assert.match(home, /Partner League — Season 1/);
-    assert.match(home, /Weekly hot cash rewards for IBs/);
+    assert.match(home, /Weekly cash rewards for IBs/);
     assert.match(home, /All rewards are per official T&amp;C\./);
     assert.match(home, /class="live-dot"/);
     assert.doesNotMatch(home, /four-month|Season dates will be announced/);
@@ -339,7 +339,7 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.match(html, new RegExp(`<html lang="${lang}" dir="${dir}">`));
       assert.match(html, /noindex, nofollow/);
       assert.match(terms, /noindex, nofollow/);
-      assert.match(html, /Weekly hot cash rewards for IBs|مكافآت نقدية أسبوعية مجزية لشركاء IB|هر هفته، پاداش‌های نقدی برای IBها/);
+      assert.match(html, /Weekly cash rewards for IBs|مكافآت نقدية أسبوعية مجزية لشركاء IB|هر هفته، پاداش‌های نقدی برای IBها/);
       assert.match(html, /Partner League — Season 1|دوري الشركاء — الموسم الأول|لیگ شرکا — فصل اول/);
       assert.doesNotMatch(html, /فورية|IB Weekly Cash Event|الحدث النقدي الأسبوعي|رویداد پاداش نقدی هفتگی/);
       assert.match(old, /noindex, nofollow/);
@@ -350,7 +350,7 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.match(terms, clocks[lang]);
       assert.doesNotMatch(html, /data-sample|SAMPLE DATA|بيانات تجريبية|داده نمونه/);
       assert.doesNotMatch(terms, /data-sample|SAMPLE DATA|بيانات تجريبية|داده نمونه/);
-      assert.doesNotMatch(`${html}\n${terms}`, /Wednesday|الأربعاء|چهارشنبه/);
+      assert.doesNotMatch(`${html}\n${terms}`, /Wednesday|الأربعاء|چهارشنبه|hot cash/);
       assert.match(html, /Week 1 winners announced on 21 December 2026|يُعلَن فائزو الأسبوع 1 في|IBهای برتر هفتهٔ ۱ در/);
       assert.match(terms, /<bdi dir="ltr">\$120<\/bdi>/);
       assert.match(terms, /<bdi dir="ltr">\$1[13]0<\/bdi>/);
@@ -407,7 +407,7 @@ test('event and terms pages stay unlisted and show the public rules', async () =
         assert.match(html, /class="live-pill__word">LIVE</);
         assert.match(html, /\$4,000/);
         assert.match(html, /Self-referral/);
-        assert.match(html, /<h1>Weekly hot cash rewards for IBs<\/h1>/);
+        assert.match(html, /<h1>Weekly cash rewards for IBs<\/h1>/);
       }
       if (lang === 'ar') {
         assert.match(html, /class="live-pill__word">مباشر</);
@@ -449,7 +449,7 @@ test('event and terms pages stay unlisted and show the public rules', async () =
     assert.doesNotMatch(enPromo, /id="panel-ib" hidden/);
     assert.match(enPromo, /Trader promotions/);
     assert.match(enPromo, /IB promotions/);
-    assert.match(enPromo, /Weekly hot cash rewards for IBs/);
+    assert.match(enPromo, /Weekly cash rewards for IBs/);
     assert.match(enPromo, /All rewards are per official T&amp;C\./);
     assert.match(enPromo, /not guaranteed income/);
     assert.match(enPromo, /\$300/);
