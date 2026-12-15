@@ -44,6 +44,12 @@ async function renderUnlistedEvent({ dist, lang, t, edition, languages, now, eve
       canonical: `${config.siteUrl}/${lang}/ib-weekly-cash-event/`,
       termsHref: 'terms/',
       eventHref: './',
+      ogImage: `${config.siteUrl}/assets/img/og/ib-weekly-cash-event.webp`,
+      ogImageWidth: 1200,
+      ogImageHeight: 630,
+      ogImageType: 'image/webp',
+      ogImageAlt: 'WeGolden',
+      favicon: 'img/logo/wegolden-app-icon-yellow.png',
     },
     {
       file: './src/pages/ib-weekly-cash-event-terms.js',
@@ -55,6 +61,7 @@ async function renderUnlistedEvent({ dist, lang, t, edition, languages, now, eve
       canonical: `${config.siteUrl}/${lang}/ib-weekly-cash-event/terms/`,
       termsHref: './',
       eventHref: '../',
+      favicon: 'img/logo/wegolden-app-icon-yellow.png',
     },
   ];
   for (const spec of specs) {
@@ -78,6 +85,16 @@ async function renderUnlistedEvent({ dist, lang, t, edition, languages, now, eve
       eventHref: spec.eventHref,
       canonical: spec.canonical,
       omitHreflang: true,
+      ...(spec.favicon ? { favicon: spec.favicon } : {}),
+      ...(spec.ogImage
+        ? {
+            ogImage: spec.ogImage,
+            ogImageWidth: spec.ogImageWidth,
+            ogImageHeight: spec.ogImageHeight,
+            ogImageType: spec.ogImageType,
+            ogImageAlt: spec.ogImageAlt,
+          }
+        : {}),
     };
     const html = layout({ ctx, title: tpl.title(t), body: tpl.render(ctx), scripts: tpl.scripts, noindex: true });
     mkdirSync(dirname(spec.out), { recursive: true });

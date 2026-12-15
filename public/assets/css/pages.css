@@ -396,8 +396,41 @@
     radial-gradient(55% 70% at 20% 20%, rgb(255 196 0 / 0.16), transparent 70%),
     linear-gradient(180deg, var(--ink-800), var(--ink-900));
 }
+.ib-logo { display: block; margin-block-end: var(--space-4); }
+.ib-logo img { inline-size: min(168px, 52vw); block-size: auto; height: auto; }
+@media (min-width: 860px) { .ib-logo img { inline-size: 220px; } }
+.ib-hero__visual { display: grid; justify-items: center; gap: var(--space-2); min-inline-size: 0; }
 .ib-hero__grid { display: grid; gap: var(--space-8); align-items: center; }
-@media (min-width: 860px) { .ib-hero__grid { grid-template-columns: 1.2fr 0.8fr; } }
+.ib-hero__grid > * { min-inline-size: 0; }
+@media (min-width: 860px) { .ib-hero__grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); } }
+.ib-hero__stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.ib-hero__stage .mascot-frame { flex: 0 0 auto; inline-size: 112px; }
+.ib-hero__stage .mascot { inline-size: 100%; block-size: auto; height: auto; }
+@media (min-width: 860px) {
+  .ib-hero__stage .mascot-frame { inline-size: clamp(140px, 16vw, 210px); }
+}
+.ib-blockhead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.ib-blockhead .mascot-frame { flex: 0 0 auto; inline-size: 112px; }
+.ib-blockhead .mascot { inline-size: 100%; block-size: auto; height: auto; }
+.ib-blockhead > :not(.mascot-frame) { min-inline-size: 0; margin: 0; }
+.ib-blockhead .mascot-frame { align-self: center; }
+@media (min-width: 860px) {
+  .ib-blockhead .mascot-frame { inline-size: 140px; }
+}
 .ib-hero h1 { font-size: var(--fs-hero); margin-block: var(--space-2) var(--space-4); }
 .ib-chip {
   display: inline-flex; margin-block: var(--space-4);
@@ -430,6 +463,18 @@
   height: 28px; border-radius: 40%;
   background: rgb(255 243 196 / 0.9);
   animation: ib-wave 2.8s ease-in-out infinite;
+}
+.ib-tank__mark {
+  position: absolute; z-index: 1;
+  inset-inline: 0; inset-block-start: 34%;
+  margin-inline: auto;
+  inline-size: 34%; block-size: auto; height: auto;
+  opacity: 0.4;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+@media (max-width: 859px) {
+  .ib-hero__stage:has(.mascot-frame) .ib-tank { inline-size: min(168px, 46vw); block-size: 196px; }
 }
 .ib-coin {
   position: absolute; z-index: 2;

@@ -72,6 +72,39 @@ export const config = {
     ],
     ratio: 713 / 959,
     languages: ['en', 'ar'],
+    // Event-page poses. Shown only where `languages` includes the page language.
+    poses: {
+      celebrating: {
+        src: 'img/mascot/mascot-hamed-celebrating.png',
+        webp: 'img/mascot/mascot-hamed-celebrating-640.webp',
+        webpWidth: 640,
+        srcset: [
+          { src: 'img/mascot/mascot-hamed-celebrating-240.webp', width: 240 },
+          { src: 'img/mascot/mascot-hamed-celebrating-480.webp', width: 480 },
+        ],
+        ratio: 640 / 827,
+      },
+      starEyes: {
+        src: 'img/mascot/mascot-hamed-star-eyes.png',
+        webp: 'img/mascot/mascot-hamed-star-eyes-640.webp',
+        webpWidth: 640,
+        srcset: [
+          { src: 'img/mascot/mascot-hamed-star-eyes-240.webp', width: 240 },
+          { src: 'img/mascot/mascot-hamed-star-eyes-480.webp', width: 480 },
+        ],
+        ratio: 640 / 965,
+      },
+      standing: {
+        src: 'img/mascot/mascot-hamed-standing.png',
+        webp: 'img/mascot/mascot-hamed-standing-640.webp',
+        webpWidth: 640,
+        srcset: [
+          { src: 'img/mascot/mascot-hamed-standing-240.webp', width: 240 },
+          { src: 'img/mascot/mascot-hamed-standing-480.webp', width: 480 },
+        ],
+        ratio: 640 / 1006,
+      },
+    },
   },
 
   // Default share image. Crawlers fetch the WebP; og-cover.png is the same frame, kept as a fallback file.

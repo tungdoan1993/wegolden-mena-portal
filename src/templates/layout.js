@@ -105,7 +105,7 @@ export function layout({ ctx, title, body, scripts = [], noindex = false }) {
   <meta name="twitter:title" content="${ogTitle}">
   <meta name="twitter:description" content="${twitterDescription}">
   <meta name="twitter:image" content="${ogImage}">
-  <link rel="icon" href="${ctx.asset('img/logo/wegolden-mark-yellow.png')}" type="image/png">
+  <link rel="icon" href="${ctx.asset(ctx.favicon || 'img/logo/wegolden-mark-yellow.png')}" type="image/png">
   <link rel="apple-touch-icon" href="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -1,5 +1,19 @@
 import { escapeAttr, escapeHtml } from '../seo.js';
+import { eventLogo, jarMark } from '../ib-weekly-event/brand.js';
 import { ghTable } from '../ib-weekly-event/clocks.js';
+import { mascot } from '../templates/components.js';
+
+function eventMascot(ctx, pose, cls, { lazy = true, width = 130, sizes = '120px' } = {}) {
+  return mascot(ctx, {
+    pose,
+    cls,
+    decorative: true,
+    lazy,
+    priority: !lazy,
+    width,
+    sizes,
+  });
+}
 
 function aliasNote(text) {
   const alias = 'WG-7K3P';
@@ -65,6 +79,7 @@ export default {
       <section class="ib-hero">
         <div class="container ib-hero__grid">
           <div>
+            ${eventLogo(ctx)}
             <p class="eyebrow">${escapeHtml(ctx.t.meta.siteName)}</p>
             <h1>${escapeHtml(p.title)}</h1>
             <p class="lead">${escapeHtml(p.lead)}</p>
@@ -74,15 +89,21 @@ export default {
               <a class="btn btn-outline" href="${ctx.termsHref}">${escapeHtml(p.termsCta)}</a>
             </div>
           </div>
-          <div class="ib-jar">
-            <div class="ib-tank__neck" aria-hidden="true"></div>
-            <div class="ib-tank" data-meter role="meter" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="1000" aria-label="${escapeAttr(p.remainingLabel)}">
-              <div class="ib-tank__liquid" data-liquid>
-                <span class="ib-tank__wave" aria-hidden="true"></span>
+          <div class="ib-hero__visual">
+            <div class="ib-hero__stage">
+              ${eventMascot(ctx, 'celebrating', 'ib-hero__mascot', { lazy: false, width: 200, sizes: '(max-width: 859px) 112px, 200px' })}
+              <div class="ib-jar">
+                <div class="ib-tank__neck" aria-hidden="true"></div>
+                <div class="ib-tank" data-meter role="meter" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="1000" aria-label="${escapeAttr(p.remainingLabel)}">
+                  <div class="ib-tank__liquid" data-liquid>
+                    <span class="ib-tank__wave" aria-hidden="true"></span>
+                  </div>
+                  ${jarMark(ctx)}
+                  <span class="ib-coin" aria-hidden="true"></span>
+                  <span class="ib-coin ib-coin--b" aria-hidden="true"></span>
+                  <span class="ib-coin ib-coin--c" aria-hidden="true"></span>
+                </div>
               </div>
-              <span class="ib-coin" aria-hidden="true"></span>
-              <span class="ib-coin ib-coin--b" aria-hidden="true"></span>
-              <span class="ib-coin ib-coin--c" aria-hidden="true"></span>
             </div>
             <p class="ib-jar__kicker">${escapeHtml(p.remainingLabel)}</p>
             <p class="ib-jar__value" data-remaining dir="ltr">—</p>
@@ -103,7 +124,10 @@ export default {
           <h2 id="ib-clocks-title" class="sr-only">${escapeHtml(p.clocksTitle)}</h2>
           <div class="ib-clocks">
             <article class="card">
-              <h3>${escapeHtml(p.ghTitle)}</h3>
+              <div class="ib-blockhead">
+                ${eventMascot(ctx, 'starEyes', 'ib-pose', { sizes: '120px' })}
+                <h3>${escapeHtml(p.ghTitle)}</h3>
+              </div>
               <p class="ib-count__label" data-gh-label>${escapeHtml(p.loading)}</p>
               <div data-gh-clock>${clock('g', p)}</div>
               <p class="footnote" data-gh-dubai></p>
@@ -134,7 +158,10 @@ export default {
 
       <section class="section section--alt section--tight" aria-labelledby="ib-tiers-title">
         <div class="container">
-          <h2 id="ib-tiers-title" class="section-title">${escapeHtml(p.tiersTitle)}</h2>
+          <div class="ib-blockhead">
+            ${eventMascot(ctx, 'standing', 'ib-pose', { sizes: '130px' })}
+            <h2 id="ib-tiers-title" class="section-title">${escapeHtml(p.tiersTitle)}</h2>
+          </div>
           ${tiers(p, show)}
         </div>
       </section>

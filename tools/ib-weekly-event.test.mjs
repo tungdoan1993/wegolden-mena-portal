@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -127,7 +127,29 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.doesNotMatch(html, /Iraq not included|لم يُدرج العراق|عراق شامل نمی‌شود/);
       const nav = html.match(/<nav class="main-nav"[\s\S]*?<\/ul>/)[0];
       assert.doesNotMatch(nav, /ib-weekly-cash-event/);
+      assert.match(html, /wegolden-tm-logo-yellow-440w\.webp/);
+      assert.match(html, /wegolden-mark-yellow\.png/);
+      assert.match(html, /rel="icon" href="[^"]*wegolden-app-icon-yellow\.png"/);
+      assert.match(html, /og:image" content="https:\/\/wegoldenpartners\.com\/assets\/img\/og\/ib-weekly-cash-event\.webp"/);
+      assert.match(html, /twitter:image" content="https:\/\/wegoldenpartners\.com\/assets\/img\/og\/ib-weekly-cash-event\.webp"/);
+      assert.match(terms, /wegolden-tm-logo-yellow-440w\.webp/);
+      assert.match(terms, /rel="icon" href="[^"]*wegolden-app-icon-yellow\.png"/);
+      assert.doesNotMatch(terms, /ib-weekly-cash-event\.webp/);
+      assert.doesNotMatch(terms, /mascot-hamed-/);
+      assert.doesNotMatch(html, /scaleX\(-1\)/);
+      if (lang === 'fa') {
+        assert.doesNotMatch(html, /mascot-hamed-/);
+      } else {
+        assert.match(html, /mascot-hamed-celebrating-240\.webp/);
+        assert.match(html, /mascot-hamed-star-eyes-240\.webp/);
+        assert.match(html, /mascot-hamed-standing-240\.webp/);
+        assert.match(html, /class="mascot ib-hero__mascot"[^>]*alt=""[^>]*aria-hidden="true"/);
+        assert.match(html, /mascot-hamed-star-eyes\.png"[^>]*loading="lazy"/);
+        assert.doesNotMatch(html.match(/mascot-hamed-celebrating\.png"[\s\S]{0,180}/)[0], /loading="lazy"/);
+      }
     }
+    assert.match(readFileSync(join(out, 'en/index.html'), 'utf8'), /rel="icon" href="[^"]*wegolden-mark-yellow\.png"/);
+    assert.ok(statSync(join(ROOT, 'public/assets/img/mascot/mascot-hamed-celebrating-240.webp')).size < 60 * 1024);
     assert.match(readFileSync(join(out, 'fa/ib-weekly-cash-event/index.html'), 'utf8'), /تتر \(USDT\)/);
     assert.match(readFileSync(join(out, 'ar/ib-weekly-cash-event/terms/index.html'), 'utf8'), /الحسابات التسويقية الداخلية/);
     assert.match(readFileSync(join(out, 'ar/ib-weekly-cash-event/terms/index.html'), 'utf8'), /فترة حجز مدتها 14 يوماً/);

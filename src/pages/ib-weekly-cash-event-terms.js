@@ -1,4 +1,5 @@
 import { escapeHtml } from '../seo.js';
+import { eventLogo } from '../ib-weekly-event/brand.js';
 import { ghTable } from '../ib-weekly-event/clocks.js';
 import { formatMoney, formatRange } from '../../public/assets/js/ib-weekly-event-logic.js';
 
@@ -48,6 +49,7 @@ export default {
     ${review}
     <section class="page-hero">
       <div class="container">
+        ${eventLogo(ctx)}
         <p class="eyebrow">${escapeHtml(ctx.t.meta.siteName)}</p>
         <h1>${escapeHtml(p.title)}</h1>
         <p class="lead">${escapeHtml(p.lead)}</p>
