@@ -60,7 +60,7 @@ function refreshPage({ lang, title, canonical }) {
 }
 
 /** Not in config.pages, so both URLs stay out of the sitemap and the public hreflang. */
-async function renderUnlistedEvent({ dist, lang, t, edition, languages, now, eventData, drafts = false }) {
+async function renderUnlistedEvent({ dist, lang, t, edition, languages, now, eventData }) {
   const specs = [
     {
       file: './src/pages/ib-weekly-cash-event.js',
@@ -109,7 +109,6 @@ async function renderUnlistedEvent({ dist, lang, t, edition, languages, now, eve
       winners: edition.winners,
       now,
       eventData,
-      drafts,
       termsHref: spec.termsHref,
       eventHref: spec.eventHref,
       canonical: spec.canonical,
@@ -318,7 +317,7 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
       count++;
     }
 
-    await renderUnlistedEvent({ dist, lang, t, edition, languages, now, eventData, drafts });
+    await renderUnlistedEvent({ dist, lang, t, edition, languages, now, eventData });
     count += 2;
   }
 

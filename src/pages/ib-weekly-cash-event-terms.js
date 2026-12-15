@@ -50,6 +50,7 @@ export default {
     <section class="page-hero">
       <div class="container">
         ${eventLogo(ctx)}
+        <p class="eyebrow">${escapeHtml(ctx.t.meta.siteName)}</p>
         <h1>${escapeHtml(p.title)}</h1>
         <p class="lead">${escapeHtml(p.lead)}</p>
         <p><a class="btn btn-outline" href="${ctx.eventHref}">${escapeHtml(p.back)}</a></p>

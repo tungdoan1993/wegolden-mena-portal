@@ -1,11 +1,8 @@
 /**
- * Turn a WG Data & Admin feed into the public leaderboard JSON.
+ * Turn a WG Data & Admin feed into the Partner Area leaderboard JSON.
  * WG staff IBs are never in ibs[]. A row marked as staff is dropped.
  * Aliases must match publicAlias() (WG- plus 4 or 5 unambiguous characters).
  * The output never includes net_qualifying_week_usd, ib_key, or deposit_usd.
- * It also never includes rank_week, rank_tied, or meets_top_prize_minimum.
- * A weekly rank or top-3 result next to a WG- alias would identify the
- * masked name in the Winners block. Rank is published only beside name_masked.
  *
  *   node tools/sanitize-ib-weekly-leaderboard.mjs feed.json out.json
  */
@@ -33,6 +30,9 @@ export function sanitizeLeaderboard(feed) {
     const item = { ib_code_masked: alias };
     if (typeof row.market === 'string' && /^[A-Z]{2}$/.test(row.market)) item.market = row.market;
     if (Number.isInteger(row.qualified_clients_week)) item.qualified_clients_week = row.qualified_clients_week;
+    if (Number.isInteger(row.rank_week)) item.rank_week = row.rank_week;
+    if (typeof row.rank_tied === 'boolean') item.rank_tied = row.rank_tied;
+    if (typeof row.meets_top_prize_minimum === 'boolean') item.meets_top_prize_minimum = row.meets_top_prize_minimum;
     if (row.record_status === 'provisional' || row.record_status === 'final') item.record_status = row.record_status;
     ibs.push(item);
   }

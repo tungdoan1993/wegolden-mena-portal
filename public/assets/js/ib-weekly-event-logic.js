@@ -11,129 +11,10 @@ export function applyTemplate(template, vars) {
   return String(template ?? '').replace(/\{(\w+)\}/g, (_, key) => (vars[key] == null ? '' : String(vars[key])));
 }
 
-export function formatMoney(value, lang) {
+export function formatMoney(value) {
   const n = Number(value);
   if (!Number.isFinite(n)) return '—';
-  const numberingSystem = lang === 'fa' ? 'arabext' : 'latn';
-  return `$${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0, numberingSystem }).format(n)}`;
-}
-
-const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-
-/** First two graphemes of each word stay; every later grapheme becomes one *. */
-export function maskName(value) {
-  return String(value ?? '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => {
-      const chars = [...GRAPHEMES.segment(word)].map((part) => part.segment);
-      return chars.slice(0, 2).join('') + '*'.repeat(Math.max(0, chars.length - 2));
-    })
-    .join(' ');
-}
-
-/**
- * Public winners on /data/ib-weekly-event/current.json. The page reads that
- * file only, not feed/public_winners.json. The feed masks names before publish.
- * This page reads name_masked only and masks it again.
- *
- * schema_version "0.4" requires winners (an empty array until a week is
- * approved). Older files omit schema_version and winners. Any later 0.x minor
- * stays readable. A different major, or a version we cannot parse, does not
- * throw: winners stay empty and the fund fields still paint.
- *
- * "winners": [{
- *   "week": 1,
- *   "name_masked": "Ah*** Mo*****",
- *   "country": "EG",
- *   "category": "top3",
- *   "rank": 1,
- *   "amount": 120
- * }]
- *
- * category is milestones, golden_hour, or top3. The rank key is only present
- * for top3 (1–3). Other categories omit it. country is EG, SY, IR, or IQ.
- * Do not send name, an IB alias, email, phone, Net, commission, or account numbers.
- * A WG- alias must not be in the same record.
- */
-const WINNER_CATEGORIES = new Set(['milestones', 'golden_hour', 'top3']);
-const WINNER_COUNTRIES = new Set(['EG', 'SY', 'IR', 'IQ']);
-
-/** Missing version is the original feed. Major 0, any minor, is this page's series. */
-export function parseSchemaVersion(value) {
-  if (value == null || value === '') return { major: 0, minor: 0, raw: '', recognized: true };
-  const raw = String(value).trim();
-  const match = raw.match(/^(\d+)\.(\d+)$/);
-  if (!match) return { major: null, minor: null, raw, recognized: false };
-  const major = Number(match[1]);
-  const minor = Number(match[2]);
-  return { major, minor, raw: `${major}.${minor}`, recognized: major === 0 };
-}
-
-export function publicWinner(row) {
-  if (!row || typeof row !== 'object') return null;
-  if (typeof row.name_masked !== 'string' || !row.name_masked.trim()) return null;
-  if (publicAlias(row.name_masked)) return null;
-  if (!WINNER_CATEGORIES.has(row.category)) return null;
-  const amount = Number(row.amount);
-  const week = Number(row.week);
-  if (!Number.isFinite(amount) || !Number.isInteger(week) || week < 1) return null;
-  const country = WINNER_COUNTRIES.has(row.country) ? row.country : '';
-  const shown = {
-    week,
-    name_masked: maskName(row.name_masked),
-    country,
-    category: row.category,
-    amount,
-  };
-  if (row.category === 'top3') {
-    const rank = Number(row.rank);
-    if (Number.isInteger(rank) && rank >= 1 && rank <= 3) shown.rank = rank;
-  }
-  return shown;
-}
-
-/**
- * Winners from current.json. Sample files and an unrecognized major yield no
- * rows. A missing winners array, including on older feeds, is an empty list.
- */
-export function publicWinners(data) {
-  const version = parseSchemaVersion(data?.schema_version);
-  if (!data || typeof data !== 'object' || data.is_sample === true) return [];
-  if (data.schema_version != null && data.schema_version !== '' && !version.recognized) return [];
-  const rows = Array.isArray(data.winners) ? data.winners : [];
-  return rows.map(publicWinner).filter(Boolean);
-}
-
-/** Monday after a Sunday close, in Asia/Dubai. Cycle 1 ends Sunday 20 Dec 2026. */
-export function announceMonday(endIso) {
-  const end = new Date(endIso ?? '');
-  if (Number.isNaN(end.getTime())) return null;
-  const ymd = new Intl.DateTimeFormat('en-CA', {
-    timeZone: ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(end);
-  let cursor = Date.parse(`${ymd}T00:00:00+04:00`);
-  for (let i = 0; i < 8; i += 1) {
-    const weekday = new Intl.DateTimeFormat('en-US', { timeZone: ZONE, weekday: 'short' }).format(new Date(cursor));
-    if (weekday === 'Mon' && cursor > end.getTime()) return new Date(cursor);
-    cursor += 24 * 60 * 60 * 1000;
-  }
-  return null;
-}
-
-export function formatAnnounceDate(date, lang) {
-  if (!(date instanceof Date) || Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat(LOCALES[lang] || 'en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: ZONE,
-    numberingSystem: lang === 'fa' ? 'arabext' : 'latn',
-  }).format(date);
+  return `$${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0, numberingSystem: 'latn' }).format(n)}`;
 }
 
 export function poolRemaining(buckets) {
@@ -223,7 +104,7 @@ export function formatWhen(date, lang, timeZone) {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
-    numberingSystem: lang === 'fa' ? 'arabext' : 'latn',
+    numberingSystem: 'latn',
   };
   if (timeZone) options.timeZone = timeZone;
   return new Intl.DateTimeFormat(LOCALES[lang] || 'en-GB', options).format(t);
