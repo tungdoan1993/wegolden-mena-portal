@@ -183,6 +183,8 @@ test('event and terms pages stay unlisted and show the public rules', async () =
     assert.match(readFileSync(join(out, 'en/index.html'), 'utf8'), /rel="icon" href="[^"]*wegolden-mark-yellow\.png"/);
     assert.ok(statSync(join(ROOT, 'public/assets/img/mascot/mascot-hamed-celebrating-240.webp')).size < 60 * 1024);
     assert.match(readFileSync(join(out, 'fa/partner-league/index.html'), 'utf8'), /تتر \(USDT\)/);
+    assert.doesNotMatch(readFileSync(join(out, 'fa/partner-league/index.html'), 'utf8'), /برنده/);
+    assert.doesNotMatch(readFileSync(join(out, 'fa/partner-league/terms/index.html'), 'utf8'), /برنده/);
     assert.match(readFileSync(join(out, 'ar/partner-league/terms/index.html'), 'utf8'), /الحسابات التسويقية الداخلية/);
     assert.match(readFileSync(join(out, 'ar/partner-league/terms/index.html'), 'utf8'), /فترة حجز مدتها 14 يوماً/);
     const enPromo = readFileSync(join(out, 'en/promotions.html'), 'utf8');
