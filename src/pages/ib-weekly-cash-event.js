@@ -15,6 +15,28 @@ function eventMascot(ctx, pose, cls, { lazy = true, width = 130, sizes = '120px'
   });
 }
 
+/** 1200×628 season plate. Post and story crops repeat the same trophy and reward lines, so they stay off the page. */
+const POSTER_ALT = {
+  en: 'Partner League Season 1: a gold trophy and the weekly cash rewards for IBs.',
+  ar: 'ملصق دوري الشركاء للموسم الأول: كأس ذهبية، ومكافآت نقدية أسبوعية لشركاء IB.',
+  fa: 'بنر لیگ همکاران، فصل اول: جام طلایی و پاداش‌های نقدی هفتگی برای IBها.',
+};
+
+function seasonPoster(ctx) {
+  const lang = ctx.lang;
+  if (!POSTER_ALT[lang]) return '';
+  const dir = ctx.asset('img/partner-league');
+  const file = `pl-s1-banner-${lang}`;
+  const srcset = `${dir}/${file}-600.webp 600w, ${dir}/${file}.webp 1200w`;
+  const sizes = '(max-width: 859px) calc(100vw - 32px), 460px';
+  return `<figure class="pl-poster">
+      <picture style="display:block;width:100%;max-width:100%;margin:0">
+        <source srcset="${srcset}" sizes="${sizes}" type="image/webp">
+        <img src="${dir}/${file}.webp" srcset="${srcset}" sizes="${sizes}" alt="${escapeAttr(POSTER_ALT[lang])}" width="1200" height="628" decoding="async" style="display:block;width:100%;max-width:100%;height:auto">
+      </picture>
+    </figure>`;
+}
+
 function aliasNote(text) {
   const alias = 'WG-7K3P';
   return String(text)
@@ -69,6 +91,7 @@ export default {
     };
     const cfgJson = JSON.stringify(cfg).replace(/</g, '\\u003c');
     const review = p.reviewNote ? `<p class="ib-notice" role="note">${escapeHtml(p.reviewNote)}</p>` : '';
+    const poster = seasonPoster(ctx);
     return `
     <div data-ib-root>
       <p class="ib-sample" data-sample role="status"${ctx.eventData?.is_sample ? '' : ' hidden'}>${escapeHtml(p.sample)}</p>
@@ -78,7 +101,7 @@ export default {
 
       <section class="ib-hero">
         <div class="container ib-hero__grid">
-          <div>
+          <div class="ib-hero__copy">
             ${eventLogo(ctx)}
             <p class="eyebrow">${escapeHtml(ctx.t.meta.siteName)}</p>
             <h1>${escapeHtml(p.title)}</h1>
@@ -91,24 +114,24 @@ export default {
             </div>
           </div>
           <div class="ib-hero__visual">
-            <div class="ib-hero__stage">
-              ${eventMascot(ctx, 'celebrating', 'ib-hero__mascot', { lazy: false, width: 200, sizes: '(max-width: 859px) 112px, 200px' })}
-              <div class="ib-jar">
-                <div class="ib-tank__neck" aria-hidden="true"></div>
-                <div class="ib-tank" data-meter role="meter" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="1000" aria-label="${escapeAttr(p.remainingLabel)}">
-                  <div class="ib-tank__liquid" data-liquid>
-                    <span class="ib-tank__wave" aria-hidden="true"></span>
+            ${poster}
+            <div class="ib-fund">
+              <div class="ib-fund__copy">
+                <p class="ib-jar__kicker">${escapeHtml(p.remainingLabel)}</p>
+                <p class="ib-jar__value" data-remaining dir="ltr">—</p>
+                <p class="ib-jar__of" data-of></p>
+              </div>
+              <div class="ib-hero__stage">
+                <div class="ib-jar">
+                  <div class="ib-tank__neck" aria-hidden="true"></div>
+                  <div class="ib-tank" data-meter role="meter" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="1000" aria-label="${escapeAttr(p.remainingLabel)}">
+                    <div class="ib-tank__liquid" data-liquid></div>
+                    ${jarMark(ctx)}
                   </div>
-                  ${jarMark(ctx)}
-                  <span class="ib-coin" aria-hidden="true"></span>
-                  <span class="ib-coin ib-coin--b" aria-hidden="true"></span>
-                  <span class="ib-coin ib-coin--c" aria-hidden="true"></span>
                 </div>
+                ${eventMascot(ctx, 'celebrating', 'ib-hero__mascot', { lazy: false, width: 160, sizes: '(max-width: 859px) 80px, 120px' })}
               </div>
             </div>
-            <p class="ib-jar__kicker">${escapeHtml(p.remainingLabel)}</p>
-            <p class="ib-jar__value" data-remaining dir="ltr">—</p>
-            <p class="ib-jar__of" data-of></p>
           </div>
         </div>
       </section>
@@ -124,9 +147,9 @@ export default {
         <div class="container">
           <h2 id="ib-clocks-title" class="sr-only">${escapeHtml(p.clocksTitle)}</h2>
           <div class="ib-clocks">
-            <article class="card">
+            <article class="card ib-clock-card ib-clock-card--gh">
               <div class="ib-blockhead">
-                ${eventMascot(ctx, 'starEyes', 'ib-pose', { sizes: '120px' })}
+                ${eventMascot(ctx, 'starEyes', 'ib-pose', { sizes: '88px' })}
                 <h3>${escapeHtml(p.ghTitle)}</h3>
               </div>
               <p class="ib-count__label" data-gh-label>${escapeHtml(p.loading)}</p>
@@ -137,7 +160,7 @@ export default {
               ${ghTable(p.ghMarkets)}
               <p class="footnote">${escapeHtml(p.ghNote)}</p>
             </article>
-            <article class="card">
+            <article class="card ib-clock-card">
               <h3>${escapeHtml(p.weekTitle)}</h3>
               <p class="ib-count__label" data-week-label>${escapeHtml(p.loading)}</p>
               <div data-week-clock>${clock('', p)}</div>
@@ -149,37 +172,32 @@ export default {
         </div>
       </section>
 
-      <section class="section section--tight" aria-labelledby="ib-ticker-title">
-        <div class="container">
-          <h2 id="ib-ticker-title" class="section-title">${escapeHtml(p.tickerTitle)}</h2>
-          <p class="section-sub">${aliasNote(p.tickerNote)}</p>
-          <div class="ib-marquee" data-ticker><p>${escapeHtml(p.loading)}</p></div>
-        </div>
-      </section>
-
-      <section class="section section--alt section--tight" aria-labelledby="ib-tiers-title">
+      <section class="section section--tight" aria-labelledby="ib-tiers-title">
         <div class="container">
           <div class="ib-blockhead">
-            ${eventMascot(ctx, 'standing', 'ib-pose', { sizes: '130px' })}
+            ${eventMascot(ctx, 'standing', 'ib-pose', { sizes: '88px' })}
             <h2 id="ib-tiers-title" class="section-title">${escapeHtml(p.tiersTitle)}</h2>
           </div>
           ${tiers(p, show)}
         </div>
       </section>
 
-      <section class="section section--tight">
-        <div class="container ib-split">
-          <article>
-            <h2>${escapeHtml(p.qualifyTitle)}</h2>
-            <p>${escapeHtml(p.qualifyBody)}</p>
-            <ul class="note-list">${(p.qualifyBullets || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
-            <p>${escapeHtml(p.excludedLead)}</p>
-            <ul class="note-list">${(p.excludedBullets || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
-          </article>
-          <article>
-            <h2>${escapeHtml(p.payTitle)}</h2>
+      <section class="section section--alt section--tight" aria-labelledby="ib-pay-title">
+        <div class="container">
+          <article class="ib-pay">
+            <h2 id="ib-pay-title">${escapeHtml(p.payTitle)}</h2>
             <p>${escapeHtml(p.payBody)}</p>
           </article>
+        </div>
+      </section>
+
+      <section class="section section--tight" aria-labelledby="ib-qualify-title">
+        <div class="container ib-rules">
+          <h2 id="ib-qualify-title">${escapeHtml(p.qualifyTitle)}</h2>
+          <p>${escapeHtml(p.qualifyBody)}</p>
+          <ul class="note-list">${(p.qualifyBullets || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+          <p class="ib-rules__lead">${escapeHtml(p.excludedLead)}</p>
+          <ul class="note-list">${(p.excludedBullets || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
         </div>
       </section>
 
@@ -192,12 +210,20 @@ export default {
         </div>
       </section>
 
-      <section class="section section--tight">
+      <section class="section section--tight" aria-labelledby="ib-ticker-title">
+        <div class="container">
+          <h2 id="ib-ticker-title" class="section-title">${escapeHtml(p.tickerTitle)}</h2>
+          <p class="section-sub">${aliasNote(p.tickerNote)}</p>
+          <div class="ib-marquee" data-ticker><p>${escapeHtml(p.loading)}</p></div>
+        </div>
+      </section>
+
+      <section class="section section--alt section--tight">
         <div class="container ib-notes">
           <p>${escapeHtml(p.dashboardNote)}</p>
           <p><strong>${escapeHtml(p.perTc)}</strong> <a class="ib-terms-link" href="${ctx.termsHref}">${escapeHtml(p.termsCta)}</a></p>
           <p class="risk">${escapeHtml(p.risk)}</p>
-          <p class="ib-tags" dir="ltr">${escapeHtml(p.hashtags)}</p>
+          <p class="ib-tags"><bdi dir="ltr">${escapeHtml(p.hashtags)}</bdi></p>
           <p><a href="${ctx.config.siteUrl}/">${escapeHtml(p.siteLabel)}</a></p>
         </div>
       </section>
