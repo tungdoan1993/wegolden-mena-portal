@@ -121,7 +121,7 @@ ${NO_PROMO_STRIP.includes(page) ? '' : promoStrip(ctx)}
   </main>
   ${footer(ctx)}
   ${popup}
-  <script src="${ctx.asset('js/main.js')}" defer></script>${popup ? `\n  <script src="${ctx.asset('js/promo-popup.js')}" defer></script>` : ''}${scripts.map((s) => scriptTag(ctx, s)).join('')}
+  <script src="${ctx.asset('js/main.js')}" defer></script>${scriptTag(ctx, { src: 'js/lead-form.js', module: true })}${popup ? `\n  <script src="${ctx.asset('js/promo-popup.js')}" defer></script>` : ''}${scripts.map((s) => scriptTag(ctx, s)).join('')}
 </body>
 </html>
 `;
