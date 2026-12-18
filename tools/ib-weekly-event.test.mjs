@@ -169,8 +169,22 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.doesNotMatch(terms, /ib-weekly-cash-event\.webp/);
       assert.doesNotMatch(terms, /mascot-hamed-/);
       assert.doesNotMatch(html, /scaleX\(-1\)/);
+      assert.doesNotMatch(html, /pl-s1-post-|pl-s1-story-/);
+      assert.doesNotMatch(terms, /pl-s1-/);
+      assert.match(html, new RegExp(`pl-s1-banner-${lang}\\.webp`));
+      assert.match(html, new RegExp(`pl-s1-banner-${lang}-600\\.webp`));
+      for (const other of ['en', 'ar', 'fa']) {
+        if (other !== lang) assert.doesNotMatch(html, new RegExp(`pl-s1-banner-${other}`));
+      }
       if (lang === 'fa') {
         assert.doesNotMatch(html, /mascot-hamed-/);
+        assert.doesNotMatch(html, /آی‌بی/);
+        assert.doesNotMatch(html, /شرکا/);
+        assert.doesNotMatch(html, /واریز برنده|برنده است|برنده می‌شود/);
+        assert.doesNotMatch(terms, /واریز برنده|برنده است|برنده می‌شود/);
+        assert.match(html, /واریز IB برتر/);
+        assert.match(terms, /واریز IB برتر/);
+        assert.match(html, /لیگ همکاران/);
       } else {
         assert.match(html, /mascot-hamed-celebrating-240\.webp/);
         assert.match(html, /mascot-hamed-star-eyes-240\.webp/);
