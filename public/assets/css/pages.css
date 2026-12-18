@@ -38,6 +38,7 @@
 /* ---------- Inner page hero ---------- */
 .page-hero { padding-block: var(--space-12); background: linear-gradient(180deg, var(--ink-800), var(--ink-900)); border-block-end: 1px solid var(--ink-700); }
 .page-hero__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
+.page-hero__inner > div { min-inline-size: 0; }
 .page-hero__inner > .mascot-frame { flex: none; }
 .page-hero h1 { font-size: var(--fs-xl); margin-block-end: var(--space-2); }
 .page-hero__mascot { inline-size: 120px; flex: none; filter: drop-shadow(0 12px 18px rgb(0 0 0 / 0.5)); }
@@ -227,8 +228,18 @@
 
 /* ---------- Promotions banner (every page) & detail cards ---------- */
 .section--promos { background: radial-gradient(60% 80% at 100% 0%, rgb(255 196 0 / 0.12), transparent 70%), var(--ink-950); border-block-start: 1px solid var(--ink-700); }
-.promo-strip__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-6); margin-block-end: var(--space-8); }
+.promo-strip__head { margin-block-end: var(--space-8); }
 .promo-strip__head .section-sub { margin-block-start: var(--space-2); font-size: var(--fs-md); }
+.promo-strip__grid { display: grid; gap: var(--space-6); grid-template-columns: 1fr; }
+.promo-strip__grid > * { min-inline-size: 0; }
+.promo-strip__grid .promo-card { display: flex; flex-direction: column; block-size: 100%; }
+.promo-strip__grid .promo-card__link { margin-block-start: auto; }
+@media (min-width: 720px) {
+  .promo-strip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  .promo-strip__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .promo-card { display: grid; align-content: start; gap: var(--space-2); }
 .promo-card:hover { border-color: var(--yellow-700); transform: translateY(-2px); }
 .promo-card__top { display: flex; justify-content: space-between; align-items: center; color: var(--yellow-300); margin-block-end: var(--space-2); }
@@ -241,7 +252,9 @@
 .promo-detail__card h2 { font-size: 1.5rem; }
 .promo-detail__card .note-list { margin-block: var(--space-2); }
 .promo-detail__card .btn { justify-self: start; }
-#freeswap, #savings, #league, #usdt-cash-rebate { scroll-margin-block-start: 110px; }
+#freeswap, #savings, #usdt-cash-rebate { scroll-margin-block-start: 110px; }
+.offer .data-table th,
+.offer .data-table td { white-space: normal; }
 #usdt-cash-rebate .btn { white-space: normal; text-align: center; max-inline-size: 100%; }
 #usdt-cash-rebate bdi { white-space: nowrap; }
 
@@ -454,69 +467,6 @@
 .home-league .footnote { margin-block: var(--space-2) var(--space-4); }
 @media (min-width: 720px) { .home-league .mascot-frame { inline-size: 112px; } }
 @media (max-width: 599px) { .home-league__body { align-items: flex-start; } }
-.promo-tabs { display: none; gap: 8px; margin-block-end: 16px; }
-.promo-switch.is-ready .promo-tabs { display: flex; }
-html.js-ready .promo-switch.is-ready .promo-tabs[hidden] { display: flex !important; }
-.promo-tabs [role='tab'] {
-  flex: 1 1 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-inline-size: 0;
-  padding-block: 10px;
-  padding-inline: 12px;
-  border: 1px solid var(--ink-600);
-  border-radius: var(--radius);
-  background: var(--ink-800);
-  color: var(--text);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-.promo-tabs [role='tab'][aria-selected='true'] {
-  border-color: var(--yellow-500);
-  color: var(--yellow-300);
-}
-.promo-sides { display: grid; gap: var(--space-8); align-items: start; }
-.promo-side { min-inline-size: 0; }
-@media (min-width: 900px) {
-  .promo-tabs,
-  .promo-switch.is-ready .promo-tabs,
-  html.js-ready .promo-switch.is-ready .promo-tabs[hidden] { display: none !important; }
-  .promo-sides { grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.72fr); }
-}
-.league-card {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-  padding: 24px;
-  text-align: center;
-  background: var(--ink-800);
-  border: 1px solid var(--ink-600);
-  border-inline-start: 3px solid var(--yellow-500);
-  border-radius: var(--radius);
-}
-.league-card__art { display: flex; align-items: flex-end; justify-content: center; gap: var(--space-3); }
-.league-card .mascot-frame { inline-size: 120px; }
-.league-card .mascot { inline-size: 100%; block-size: auto; height: auto; }
-.league-card__mark { inline-size: 64px; block-size: auto; height: auto; }
-.league-card > * { max-inline-size: 100%; min-inline-size: 0; }
-.league-card h3 { margin: 0; color: var(--yellow-300); font-weight: 600; overflow-wrap: anywhere; }
-.league-card__motto { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-.league-card .btn-row { flex-wrap: wrap; justify-content: center; }
-.league-card .footnote,
-.league-card .risk {
-  justify-self: stretch;
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  margin-inline: 0;
-  padding-inline: var(--space-4);
-  text-align: start;
-  overflow-wrap: anywhere;
-}
-.league-card .risk { font-size: var(--fs-sm); }
 .live-badge {
   display: inline-flex;
   justify-self: start;

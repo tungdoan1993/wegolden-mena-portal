@@ -67,7 +67,7 @@ test('popup is omitted on Partner Area and 404, and kept on public pages', () =>
     assert.match(html, /data-promo-end="2027-03-04"/);
     assert.match(html, /data-promo-tz="Asia\/Dubai"/);
     assert.match(html, /href="https:\/\/my\.wegolden\.com" target="_blank" rel="noopener"/);
-    assert.match(html, /href="promotions\.html#usdt-cash-rebate"/);
+    assert.match(html, /href="promotions\/usdt-cash-rebate\.html"/);
     assert.match(html, /MT5-ECN/);
     assert.match(html, /MT5-Standard/);
     assert.match(html, /200 USDT/);
@@ -119,14 +119,15 @@ test('promotions page states the USDT cash rebate terms in each language', async
   const out = mkdtempSync(join(tmpdir(), 'wg-rebate-terms-'));
   try {
     await build({ out, root: ROOT, now: DURING });
-    const en = sectionById(readFileSync(join(out, 'en/promotions.html'), 'utf8'), 'usdt-cash-rebate');
-    const arPage = readFileSync(join(out, 'ar/promotions.html'), 'utf8');
-    const faPage = readFileSync(join(out, 'fa/promotions.html'), 'utf8');
+    const enFile = readFileSync(join(out, 'en/promotions/usdt-cash-rebate.html'), 'utf8');
+    const arPage = readFileSync(join(out, 'ar/promotions/usdt-cash-rebate.html'), 'utf8');
+    const faPage = readFileSync(join(out, 'fa/promotions/usdt-cash-rebate.html'), 'utf8');
+    const en = sectionById(enFile, 'usdt-cash-rebate');
     const ar = sectionById(arPage, 'usdt-cash-rebate');
     const fa = sectionById(faPage, 'usdt-cash-rebate');
-    const enText = visible(en);
-    const arText = visible(ar);
-    const faText = visible(fa);
+    const enText = visible(enFile);
+    const arText = visible(arPage);
+    const faText = visible(faPage);
     const cta = /href="https:\/\/my\.wegolden\.com" target="_blank" rel="noopener"/;
 
     assert.match(enText, /1% Cash Rebate on USDT deposits/);
@@ -141,29 +142,33 @@ test('promotions page states the USDT cash rebate terms in each language', async
     assert.match(enText, /20% Tradable Bonus/);
     assert.match(enText, /copy trading/);
     assert.match(en, cta);
-    assert.match(readFileSync(join(out, 'en/promotions.html'), 'utf8'), /Trading forex and CFDs on margin carries a high level of risk/);
+    assert.match(enFile, /Trading forex and CFDs on margin carries a high level of risk/);
 
     assert.match(arPage, /<html lang="ar" dir="rtl">/);
     assert.match(arText, /استرداد نقدي بنسبة/);
     assert.match(arText, /وليس بونص/);
     assert.match(arText, /بونص 20%/);
-    assert.equal(arText.includes('مكافأة'), false);
+    const arOffer = arPage.slice(arPage.indexOf('<main'), arPage.indexOf('section--promos'));
+    assert.equal(visible(arOffer).includes('مكافأة'), false);
     assert.match(ar, cta);
     assert.match(arPage, /بونص 20%/);
-    assert.match(arPage, /شروط بونص 20% القابل للتداول/);
-    assert.match(arPage, /لا يمكن استخدامه لتغطية الخسائر أو الانخفاض/);
-    assert.match(arPage, /بونص 20% القابل للتداول/);
-    const enPage = readFileSync(join(out, 'en/promotions.html'), 'utf8');
-    const enVisible = visible(enPage);
-    assert.match(enPage, /href="https:\/\/wegolden\.com\/20-tradable-bonus\/"/);
-    assert.match(enPage, /href="https:\/\/wegolden\.com\/bonus100\/" target="_blank" rel="noopener"/);
+    const arBonus = readFileSync(join(out, 'ar/promotions/bonus.html'), 'utf8');
+    const arBonus100 = readFileSync(join(out, 'ar/promotions/bonus100.html'), 'utf8');
+    assert.match(arBonus, /شروط بونص 20% القابل للتداول/);
+    assert.match(arBonus100, /لا يمكن استخدامه لتغطية الخسائر أو الانخفاض/);
+    assert.match(arBonus, /بونص 20% القابل للتداول/);
+    const enBonus = readFileSync(join(out, 'en/promotions/bonus.html'), 'utf8');
+    const enBonus100 = readFileSync(join(out, 'en/promotions/bonus100.html'), 'utf8');
+    const enVisible = visible(enBonus + enBonus100);
+    assert.match(enBonus, /href="https:\/\/wegolden\.com\/20-tradable-bonus\/"/);
+    assert.match(enBonus100, /href="https:\/\/wegolden\.com\/bonus100\/" target="_blank" rel="noopener"/);
     assert.match(enVisible, /20% Tradable Bonus terms/);
     assert.match(enVisible, /100% Bonus terms/);
     assert.match(enVisible, /Eligibility varies by country\./);
-    assert.match(arPage, /شروط بونص 100%/);
-    assert.match(arPage, /تختلف الأهلية حسب الدولة\./);
-    assert.match(faPage, /شرایط بونوس ۱۰۰٪/);
-    assert.match(faPage, /شرایط واجد بودن بسته به کشور متفاوت است\./);
+    assert.match(arBonus100, /شروط بونص 100%/);
+    assert.match(arBonus, /تختلف الأهلية حسب الدولة\./);
+    assert.match(readFileSync(join(out, 'fa/promotions/bonus100.html'), 'utf8'), /شرایط بونوس ۱۰۰٪/);
+    assert.match(readFileSync(join(out, 'fa/promotions/bonus.html'), 'utf8'), /شرایط واجد بودن بسته به کشور متفاوت است\./);
     assert.match(enVisible, /cannot be used to cover losses or drawdown/);
     assert.match(enVisible, /not free cash/);
     assert.match(enVisible, /not a cash gift/);
@@ -185,7 +190,7 @@ test('promotions page states the USDT cash rebate terms in each language', async
 
     for (const lang of ['en', 'ar', 'fa']) {
       const home = readFileSync(join(out, lang, 'index.html'), 'utf8');
-      assert.match(home, /class="promo-popup__terms"><a href="promotions\.html#usdt-cash-rebate"/);
+      assert.match(home, /class="promo-popup__terms"><a href="promotions\/usdt-cash-rebate\.html"/);
     }
   } finally {
     rmSync(out, { recursive: true, force: true });

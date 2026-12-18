@@ -162,7 +162,7 @@ test('promotions dropdown stays open across the gap and closes after the pointer
     assert.match(css, /prefers-reduced-motion: reduce[\s\S]*\.live-pill__dot::after \{ animation: none/);
 
     for (const lang of ['en', 'ar']) {
-      const page = await openPage(port, `http://127.0.0.1:${httpPort}/${lang}/promotions.html`);
+      const page = await openPage(port, `http://127.0.0.1:${httpPort}/${lang}/index.html`);
       const trigger = await box(
         page.cdp,
         `(() => { const r = document.querySelector('.nav-drop__link').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`,
