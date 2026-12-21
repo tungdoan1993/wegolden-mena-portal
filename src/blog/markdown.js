@@ -215,7 +215,9 @@ export function renderMarkdown(markdown, images = new Map()) {
   let heading = '';
   for (const block of parseBlocks(markdown)) {
     if (block.type === 'heading') {
-      const level = Math.min(block.level + 1, 6);
+      // The page hero already has the single h1. Markdown ## stays h2, ### stays h3.
+      // A leading # is clamped to h2 so the article never introduces a second h1.
+      const level = Math.min(Math.max(block.level, 2), 6);
       heading = plainLabel(block.text);
       html.push(`<h${level}>${renderInline(block.text, images)}</h${level}>`);
     } else if (block.type === 'p') html.push(renderParagraph(block.lines, images));

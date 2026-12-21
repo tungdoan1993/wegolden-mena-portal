@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -216,6 +216,12 @@ test('markdown escapes raw HTML and javascript links', () => {
   assert.match(html, /click/);
 });
 
+test('markdown headings keep ## as h2 and ### as h3, and clamp # to h2', () => {
+  const html = renderMarkdown('# Title\n\n## Section\n\n### Subsection\n\n#### Detail\n');
+  assert.equal(html, '<h2>Title</h2>\n<h2>Section</h2>\n<h3>Subsection</h3>\n<h4>Detail</h4>');
+  assert.doesNotMatch(html, /<h1[\s>]/);
+});
+
 test('fixture article loads in English and Arabic only', () => {
   const { articles, skipped } = loadArticles({
     roots: [FIXTURE],
@@ -338,6 +344,33 @@ function exists(path) {
   }
 }
 
+test('published markdown articles keep one h1 and do not skip heading levels', async () => {
+  const out = tempRoot();
+  await build({ out, now: new Date('2026-12-21T12:00:00+04:00'), root: ROOT });
+  const files = [];
+  for (const lang of ['en', 'ar']) {
+    for (const name of readdirSync(join(out, lang))) {
+      if (!name.endsWith('.html')) continue;
+      const html = readFileSync(join(out, lang, name), 'utf8');
+      if (html.includes('article-body')) files.push([`${lang}/${name}`, html]);
+    }
+  }
+  assert.ok(files.length >= 20, `expected published markdown articles, got ${files.length}`);
+  for (const [name, html] of files) {
+    const levels = [...html.matchAll(/<h([1-6])\b/g)].map((match) => Number(match[1]));
+    assert.equal(levels.filter((level) => level === 1).length, 1, `${name} h1 count`);
+    assert.equal(levels[0], 1, `${name} starts with h1`);
+    for (let i = 1; i < levels.length; i++) {
+      assert.ok(levels[i] <= levels[i - 1] + 1, `${name} skips from h${levels[i - 1]} to h${levels[i]}`);
+    }
+    const body = html.slice(html.indexOf('article-body'), html.indexOf('id="sources"') === -1 ? html.indexOf('</article>') : html.indexOf('id="sources"'));
+    assert.match(body, /<h2>/, `${name} body has h2`);
+    assert.doesNotMatch(body, /<h1[\s>]/, `${name} body has no h1`);
+    assert.match(html, /class="article-hero"[^>]*fetchpriority="high"/, `${name} hero priority`);
+  }
+  rmSync(out, { recursive: true, force: true });
+});
+
 test('production build keeps the forex-bonus article and does not publish the fixture', async () => {
   const out = tempRoot();
   await build({ out, now: DUBAI_28, root: ROOT });
@@ -404,6 +437,9 @@ test('draft fixture renders English and Arabic, with per-article meta and no Far
   assert.match(en, /Risk warning/);
   assert.match(en, /href="blog.html"[^>]*aria-current="page"/);
   assert.doesNotMatch(en, /class="article-hero"[^>]*loading="lazy"/);
+  assert.match(en, /class="article-hero"[^>]*fetchpriority="high"/);
+  assert.match(en, /<h2>Bid and ask<\/h2>/);
+  assert.doesNotMatch(en, /<h1>[\s\S]*<h1>/);
 
   assert.match(ar, /كيف تقرأ سبريد الفوركس \| WeGolden/);
   assert.match(ar, /property="og:title" content="كيف تقرأ سبريد الفوركس"/);
