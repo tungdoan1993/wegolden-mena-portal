@@ -305,7 +305,9 @@
     "consent": "I agree to be contacted by WeGolden about partnership.",
     "submit": "Send request",
     "success": "Thank you — a partner manager will be in touch shortly.",
-    "error": "Something went wrong. Please reach us on Telegram."
+    "error": "Something went wrong. Please reach us on Telegram.",
+    "unavailable": "Online applications are temporarily unavailable. Apply on the WeGolden website, or contact the partnership team on Telegram or by email.",
+    "becomeIb": "Become a WeGolden IB"
   },
   "footer": {
     "tagline": "The WeGolden portal for the Middle East and North Africa.",
