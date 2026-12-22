@@ -1,6 +1,15 @@
 import { escapeAttr, escapeHtml } from '../seo.js';
 import { eventLogo, jarMark } from '../ib-weekly-event/brand.js';
 import { ghTable } from '../ib-weekly-event/clocks.js';
+import {
+  applyTemplate,
+  findWeek,
+  formatMoney,
+  formatRange,
+  isStale,
+  poolRemaining,
+  share,
+} from '../../public/assets/js/ib-weekly-event-logic.js';
 import { mascot } from '../templates/components.js';
 
 function eventMascot(ctx, pose, cls, { lazy = true, width = 130, sizes = '120px' } = {}) {
@@ -51,6 +60,49 @@ function clock(prefix, labels) {
   return `<div class="ib-clock">${unit('dd', labels.days)}${unit('hh', labels.hours)}${unit('mm', labels.minutes)}${unit('ss', labels.seconds)}</div>`;
 }
 
+const LTR_SLOTS = new Set(['remaining', 'total', 'amount', 'alias', 'gh', 'reserve']);
+
+/** Same slot rules as the event script, so the first paint matches the hydrated fund figures. */
+function fillHtml(template, vars) {
+  return String(template ?? '')
+    .split(/(\{\w+\})/g)
+    .map((chunk) => {
+      const slot = chunk.match(/^\{(\w+)\}$/);
+      if (!slot) return escapeHtml(chunk);
+      const value = vars[slot[1]] == null ? '' : String(vars[slot[1]]);
+      if (!value) return '';
+      return LTR_SLOTS.has(slot[1]) ? `<bdi dir="ltr">${escapeHtml(value)}</bdi>` : escapeHtml(value);
+    })
+    .join('');
+}
+
+function bucketCards(p, data) {
+  const buckets = Array.isArray(data?.buckets) ? data.buckets : [];
+  return buckets
+    .map((bucket) => {
+      const name = p.buckets?.[bucket.id] || bucket.id;
+      const width = `${Math.round(share(bucket.remaining, bucket.total) * 1000) / 10}%`;
+      return `<article class="ib-bucket"><h3 class="ib-bucket__name">${escapeHtml(name)}</h3><p class="ib-bucket__value">${fillHtml(p.bucketOf, { remaining: formatMoney(bucket.remaining), total: formatMoney(bucket.total) })}</p><div class="ib-bucket__track"><span class="ib-bucket__fill" style="width: ${width}"></span></div></article>`;
+    })
+    .join('');
+}
+
+function scheduleItems(p, data, lang) {
+  const weeks = Array.isArray(data?.weeks) ? data.weeks : [];
+  return weeks
+    .map((week) => {
+      const buckets = week.buckets || [];
+      const gh = buckets.find((item) => item.id === 'golden_hour');
+      const reserve = buckets.find((item) => item.id === 'reserve');
+      const funds =
+        gh && reserve && p.cycleFunds
+          ? `<span class="ib-week__funds">${fillHtml(p.cycleFunds, { gh: formatMoney(gh.total), reserve: formatMoney(reserve.total) })}</span>`
+          : '';
+      return `<li class="ib-week"><span class="ib-week__n">${escapeHtml(applyTemplate(p.weekOf, { n: week.number, total: weeks.length }))}</span><span class="ib-week__when">${escapeHtml(formatRange(week.start, week.end, lang))}</span>${funds}</li>`;
+    })
+    .join('');
+}
+
 function tiers(p, show) {
   if (!show) return `<p>${escapeHtml(p.amountsHidden)}</p>`;
     const golden = /golden hour|الساعة الذهبية|ساعت طلایی/i;
@@ -92,11 +144,22 @@ export default {
     const cfgJson = JSON.stringify(cfg).replace(/</g, '\\u003c');
     const review = p.reviewNote ? `<p class="ib-notice" role="note">${escapeHtml(p.reviewNote)}</p>` : '';
     const poster = seasonPoster(ctx);
+    const data = ctx.eventData;
+    const now = ctx.now instanceof Date ? ctx.now : new Date();
+    const stale = data ? isStale(data.generated_at || data.updated_at, now) : false;
+    const found = data ? findWeek(data.weeks, now) : { week: null };
+    const weekLabel = found.week
+      ? applyTemplate(p.weekOf, { n: found.week.number, total: (data.weeks || []).length || 4 })
+      : p.loading;
+    const remaining = data ? poolRemaining(data.buckets) : null;
+    const remainingText = remaining == null ? '—' : formatMoney(remaining);
+    const totalText = data ? formatMoney(data.pool_total) : '';
+    const liquid = data ? `${Math.round(share(remaining, data.pool_total) * 1000) / 10}%` : '0%';
     return `
     <div data-ib-root>
-      <p class="ib-sample" data-sample role="status"${ctx.eventData?.is_sample ? '' : ' hidden'}>${escapeHtml(p.sample)}</p>
+      <p class="ib-sample" data-sample role="status"${data?.is_sample ? '' : ' hidden'}>${escapeHtml(p.sample)}</p>
       ${review}
-      <p class="ib-notice" data-delayed role="status" hidden>${escapeHtml(p.delayed)}</p>
+      <p class="ib-notice" data-delayed role="status"${stale ? '' : ' hidden'}>${escapeHtml(p.delayed)}</p>
       <p class="ib-notice ib-notice--error" data-error role="alert" hidden>${escapeHtml(p.error)}</p>
 
       <section class="ib-hero">
@@ -107,7 +170,7 @@ export default {
             <h1>${escapeHtml(p.title)}</h1>
             <p class="ib-motto">${escapeHtml(p.motto)}</p>
             <p class="lead">${escapeHtml(p.lead)}</p>
-            <p class="ib-chip" data-week>${escapeHtml(p.loading)}</p>
+            <p class="ib-chip" data-week>${escapeHtml(weekLabel)}</p>
             <div class="btn-row ib-cta">
               <a class="btn btn-primary" href="https://wegolden.com/ib/" target="_blank" rel="noopener">${escapeHtml(p.cta)}</a>
               <a class="btn btn-outline" href="${ctx.termsHref}">${escapeHtml(p.termsCta)}</a>
@@ -118,14 +181,14 @@ export default {
             <div class="ib-fund">
               <div class="ib-fund__copy">
                 <p class="ib-jar__kicker">${escapeHtml(p.remainingLabel)}</p>
-                <p class="ib-jar__value" data-remaining dir="ltr">—</p>
-                <p class="ib-jar__of" data-of></p>
+                <p class="ib-jar__value" data-remaining dir="ltr">${escapeHtml(remainingText)}</p>
+                <p class="ib-jar__of" data-of>${data ? fillHtml(p.ofTotal, { remaining: remainingText, total: totalText }) : ''}</p>
               </div>
               <div class="ib-hero__stage">
                 <div class="ib-jar">
                   <div class="ib-tank__neck" aria-hidden="true"></div>
                   <div class="ib-tank" data-meter role="meter" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="1000" aria-label="${escapeAttr(p.remainingLabel)}">
-                    <div class="ib-tank__liquid" data-liquid></div>
+                    <div class="ib-tank__liquid" data-liquid style="height: ${liquid}"></div>
                     ${jarMark(ctx)}
                   </div>
                 </div>
@@ -139,7 +202,7 @@ export default {
       <section class="section section--tight" aria-labelledby="ib-buckets-title">
         <div class="container">
           <h2 id="ib-buckets-title" class="section-title">${escapeHtml(p.bucketsTitle)}</h2>
-          <div class="ib-buckets" data-buckets></div>
+          <div class="ib-buckets" data-buckets>${bucketCards(p, data)}</div>
         </div>
       </section>
 
@@ -204,7 +267,7 @@ export default {
       <section class="section section--alt section--tight" aria-labelledby="ib-schedule-title">
         <div class="container">
           <h2 id="ib-schedule-title" class="section-title">${escapeHtml(p.scheduleTitle)}</h2>
-          <ol class="ib-schedule" data-schedule></ol>
+          <ol class="ib-schedule" data-schedule>${scheduleItems(p, data, ctx.lang)}</ol>
           <p class="footnote">${escapeHtml(p.updated)} <time data-updated dir="ltr">—</time> <span>${escapeHtml(p.zone)}</span></p>
           <p class="footnote">${escapeHtml(p.refresh)}</p>
         </div>

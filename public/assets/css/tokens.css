@@ -63,14 +63,19 @@
 /* Per-language typography — no letter-spacing on Arabic/Farsi.
    Cairo / Vazirmatn load with font-display: swap. On Linux the first paint
    otherwise uses a narrower system face, so the headline and top bar reflow
-   when the web font arrives (mobile CLS on the home pages). These fallbacks
-   are Noto Sans Arabic scaled so the same lines break before and after the swap. */
+   when the web font arrives. These fallbacks are Noto Sans Arabic scaled so
+   the same lines break before and after the swap, including the Partner League
+   hero title (Cairo 600) and lead (Vazirmatn 400). Metric overrides keep the
+   fallback line box aligned with the webfont after size-adjust. */
 @font-face {
   font-family: 'Cairo Fallback';
   src: local('NotoSansArabic-Regular');
   font-weight: 400;
   font-style: normal;
-  size-adjust: 100%;
+  size-adjust: 97%;
+  ascent-override: 134.3%;
+  descent-override: 58.9%;
+  line-gap-override: 0%;
 }
 @font-face {
   font-family: 'Cairo Fallback';
@@ -78,13 +83,19 @@
   font-weight: 500;
   font-style: normal;
   size-adjust: 100%;
+  ascent-override: 130.3%;
+  descent-override: 57.1%;
+  line-gap-override: 0%;
 }
 @font-face {
   font-family: 'Cairo Fallback';
   src: local('NotoSansArabic-Bold');
   font-weight: 600;
   font-style: normal;
-  size-adjust: 90%;
+  size-adjust: 97%;
+  ascent-override: 134.3%;
+  descent-override: 58.9%;
+  line-gap-override: 0%;
 }
 @font-face {
   font-family: 'Cairo Fallback';
@@ -92,6 +103,9 @@
   font-weight: 700;
   font-style: normal;
   size-adjust: 103%;
+  ascent-override: 126.5%;
+  descent-override: 55.4%;
+  line-gap-override: 0%;
 }
 @font-face {
   font-family: 'Cairo Fallback';
@@ -99,20 +113,29 @@
   font-weight: 800;
   font-style: normal;
   size-adjust: 103%;
+  ascent-override: 126.5%;
+  descent-override: 55.4%;
+  line-gap-override: 0%;
 }
 @font-face {
   font-family: 'Vazirmatn Fallback';
   src: local('NotoSansArabic-Regular');
   font-weight: 400;
   font-style: normal;
-  size-adjust: 95%;
+  size-adjust: 98%;
+  ascent-override: 104.6%;
+  descent-override: 54.8%;
+  line-gap-override: 0%;
 }
 @font-face {
   font-family: 'Vazirmatn Fallback';
   src: local('NotoSansArabic-Regular');
   font-weight: 500;
   font-style: normal;
-  size-adjust: 95%;
+  size-adjust: 98%;
+  ascent-override: 104.6%;
+  descent-override: 54.8%;
+  line-gap-override: 0%;
 }
 @font-face {
   font-family: 'Vazirmatn Fallback';
@@ -120,6 +143,9 @@
   font-weight: 600;
   font-style: normal;
   size-adjust: 100%;
+  ascent-override: 102.5%;
+  descent-override: 53.7%;
+  line-gap-override: 0%;
 }
 @font-face {
   font-family: 'Vazirmatn Fallback';
@@ -127,6 +153,9 @@
   font-weight: 700;
   font-style: normal;
   size-adjust: 96%;
+  ascent-override: 106.8%;
+  descent-override: 55.9%;
+  line-gap-override: 0%;
 }
 @font-face {
   font-family: 'Vazirmatn Fallback';
@@ -134,6 +163,9 @@
   font-weight: 800;
   font-style: normal;
   size-adjust: 96%;
+  ascent-override: 106.8%;
+  descent-override: 55.9%;
+  line-gap-override: 0%;
 }
 :root:lang(ar) {
   --font-body: 'Cairo', 'Cairo Fallback', 'Segoe UI', Tahoma, sans-serif;

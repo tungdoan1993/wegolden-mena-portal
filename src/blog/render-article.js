@@ -38,7 +38,7 @@ function hashtagsLine(doc) {
 /** Article body in the same shell as hand-written posts: page hero, article bar, footer risk warning via the layout. */
 export function renderArticle(ctx, doc) {
   const hero = doc.hero
-    ? `<img class="article-hero" src="${escapeAttr(doc.hero.src)}" alt="${escapeAttr(doc.hero.alt)}"${dimensions(doc.hero)} decoding="async">`
+    ? `<img class="article-hero" src="${escapeAttr(doc.hero.src)}" alt="${escapeAttr(doc.hero.alt)}"${dimensions(doc.hero)} decoding="async" fetchpriority="high">`
     : '';
   return `
     ${pageHero({ title: escapeHtml(doc.title), lead: escapeHtml(doc.excerpt) }, ctx)}
