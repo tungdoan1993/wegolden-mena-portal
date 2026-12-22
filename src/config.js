@@ -21,6 +21,8 @@ export const config = {
     openAccount: 'https://my.wegolden.com', // TODO: add MENA tracking / IB ref param
     clientArea: 'https://my.wegolden.com',
     mainSite: 'https://wegolden.com',
+    // Official IB application. Shown only when this portal has no lead endpoint.
+    becomeIb: 'https://wegolden.com/ib/',
     // Official social profiles, per language. Footer lists every entry in order.
     // Header and the Updates page use the telegram entry for that language.
     social: {
@@ -139,8 +141,17 @@ export const config = {
     linkedinUrl: 'https://www.linkedin.com/posts/wegolden-forexib-introducingbroker-ugcPost-7523257022298046464-lee-/',
   },
 
-  // Lead form. Empty = demo mode (form shows success locally, nothing is sent).
-  // HubSpot: https://api.hsforms.com/submissions/v3/integration/submit/<portalId>/<formGuid>
+  // HubSpot Forms API v3. Both values are public (they appear in form embed code).
+  // When both are set, the IB form POSTs to
+  // https://api.hsforms.com/submissions/v3/integration/submit/{portalId}/{formGuid}.
+  // If either is empty, leadFormEndpoint is used. If that is empty too, nothing is
+  // submitted: the page offers the official IB application, Telegram, and the partners email.
+  hubspotForm: {
+    portalId: '244658139',
+    formGuid: 'ef6f5d9a-0e47-4f37-900f-0bb8dadd4f21',
+  },
+
+  // Optional full submit URL. Used only when hubspotForm portalId and formGuid are not both set.
   leadFormEndpoint: '',
 
   // Reward figures on the public event page and its terms.

@@ -1,5 +1,6 @@
 import { offerHref } from '../promotions/offers.js';
-import { escapeAttr } from '../seo.js';
+import { escapeAttr, escapeHtml } from '../seo.js';
+import { resolveLeadEndpoint } from '../../public/assets/js/lead-form.js';
 
 /**
  * Small, reusable HTML building blocks.
@@ -139,23 +140,37 @@ export function updateCards(items) {
     </div>`;
 }
 
-/** IB lead form — posts to config.leadFormEndpoint if set (see src/config.js). */
+/** IB lead form. Submits only when resolveLeadEndpoint(config) is non-empty. */
 export function leadForm(ctx) {
   const f = ctx.t.form;
-  const field = (name, label, type = 'text', req = true) => `
+  const endpoint = resolveLeadEndpoint(ctx.config);
+  const field = (name, label, type = 'text', req = true) => {
+    const auto = name === 'name' ? 'name' : name === 'phone' ? 'tel' : name;
+    const dir = name === 'email' || name === 'phone' ? ' dir="ltr"' : '';
+    return `
     <label class="field">
-      <span>${label}</span>
-      <input name="${name}" type="${type}" ${req ? 'required' : ''} autocomplete="${name === 'name' ? 'name' : name === 'phone' ? 'tel' : name}">
+      <span>${escapeHtml(label)}</span>
+      <input name="${name}" type="${type}" ${req ? 'required' : ''} autocomplete="${auto}"${dir}>
     </label>`;
+  };
+  const card = endpoint ? leadFormFields(ctx, endpoint, field) : leadFormFallback(ctx);
   return `
     <section class="section section--form" id="partner-form">
       <div class="container form-wrap">
         <div class="form-intro">
-          ${sectionHead({ eyebrow: f.eyebrow, title: f.title, sub: f.sub })}
+          ${sectionHead({ eyebrow: f.eyebrow, title: f.title, sub: endpoint ? f.sub : f.unavailable })}
           ${mascot(ctx, { cls: 'form-mascot', alt: ctx.t.hero.mascotAlt, width: 230 })}
         </div>
-        <form class="card lead-form" data-lead-form data-endpoint="${ctx.config.leadFormEndpoint}" novalidate>
-          <input type="hidden" name="language" value="${ctx.lang}">
+        ${card}
+      </div>
+    </section>`;
+}
+
+function leadFormFields(ctx, endpoint, field) {
+  const f = ctx.t.form;
+  return `
+        <form class="card lead-form" data-lead-form data-endpoint="${escapeAttr(endpoint)}" method="post" action="#partner-form" novalidate>
+          <input type="hidden" name="language" value="${escapeAttr(ctx.lang)}">
           <div class="form-grid">
             ${field('name', f.name)}
             ${field('email', f.email, 'email')}
@@ -163,19 +178,35 @@ export function leadForm(ctx) {
             ${field('country', f.country)}
           </div>
           <label class="field">
-            <span>${f.type}</span>
-            <select name="profile">${f.typeOptions.map((o) => `<option>${o}</option>`).join('')}</select>
+            <span>${escapeHtml(f.type)}</span>
+            <select name="profile">${f.typeOptions.map((o) => `<option>${escapeHtml(o)}</option>`).join('')}</select>
           </label>
           <label class="field">
-            <span>${f.message}</span>
+            <span>${escapeHtml(f.message)}</span>
             <textarea name="message" rows="3"></textarea>
           </label>
-          <label class="check"><input type="checkbox" name="consent" required> <span>${f.consent}</span></label>
-          <button class="btn btn-primary btn-block" type="submit">${f.submit}</button>
-          <p class="form-status" role="status" data-success="${f.success}" data-error="${f.error}"></p>
-        </form>
-      </div>
-    </section>`;
+          <label class="check"><input type="checkbox" name="consent" required> <span data-consent-text>${escapeHtml(f.consent)}</span></label>
+          <button class="btn btn-primary btn-block" type="submit">${escapeHtml(f.submit)}</button>
+          <p class="form-status" role="status" data-success="${escapeAttr(f.success)}" data-error="${escapeAttr(f.error)}" data-unavailable="${escapeAttr(f.unavailable)}"></p>
+        </form>`;
+}
+
+/** No endpoint: contact actions, never a submit control that can pretend the lead was sent. */
+function leadFormFallback(ctx) {
+  const f = ctx.t.form;
+  const telegram = ctx.config.links.social[ctx.lang].telegram;
+  const email = ctx.config.contact.partners;
+  const ibUrl = ctx.config.links.becomeIb;
+  return `
+        <div class="card lead-form lead-form--offline">
+          <div class="lead-actions">
+            <a class="btn btn-primary btn-block" href="${escapeAttr(ibUrl)}" target="_blank" rel="noopener">${escapeHtml(f.becomeIb)}${icon('arrow')}</a>
+            <div class="lead-actions__secondary">
+              <a class="btn btn-telegram" href="${escapeAttr(telegram)}" target="_blank" rel="noopener">${icon('telegram')}${escapeHtml(ctx.t.utility.telegram)}</a>
+              <a class="btn btn-outline" href="mailto:${escapeAttr(email)}" dir="ltr">${icon('mail')}${escapeHtml(email)}</a>
+            </div>
+          </div>
+        </div>`;
 }
 
 /** Promotions banner shown on every page (except Partner Area). Which cards: ctx.promos. Copy: i18n → promos. */

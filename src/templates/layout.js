@@ -24,6 +24,12 @@ const FONTS = {
   fa: 'family=Vazirmatn:wght@400;500;600;700;800&family=Poppins:wght@600;700;800',
 };
 
+/** Arabic/Farsi pages use one variable file for the body weights that paint the hero. */
+const FONT_PRELOAD = {
+  ar: 'https://fonts.gstatic.com/s/cairo/v31/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2',
+  fa: 'https://fonts.gstatic.com/s/vazirmatn/v16/Dxxo8j6PP2D_kU2muijlGMWWMmk.woff2',
+};
+
 /**
  * Full HTML document shell shared by every page and language.
  * Markdown articles may pass pre-escaped head fields on ctx
@@ -108,7 +114,7 @@ export function layout({ ctx, title, body, scripts = [], noindex = false }) {
   <link rel="icon" href="${ctx.asset(ctx.favicon || 'img/logo/wegolden-mark-yellow.png')}" type="image/png">
   <link rel="apple-touch-icon" href="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>${FONT_PRELOAD[lang] ? `\n  <link rel="preload" href="${FONT_PRELOAD[lang]}" as="font" type="font/woff2" crossorigin>` : ''}
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?${FONTS[lang]}&display=swap">${preloadMascot}
   <link rel="stylesheet" href="${ctx.asset('css/site.css')}">${jsonLd}
 </head>
@@ -121,7 +127,7 @@ ${NO_PROMO_STRIP.includes(page) ? '' : promoStrip(ctx)}
   </main>
   ${footer(ctx)}
   ${popup}
-  <script src="${ctx.asset('js/main.js')}" defer></script>${popup ? `\n  <script src="${ctx.asset('js/promo-popup.js')}" defer></script>` : ''}${scripts.map((s) => scriptTag(ctx, s)).join('')}
+  <script src="${ctx.asset('js/main.js')}" defer></script>${scriptTag(ctx, { src: 'js/lead-form.js', module: true })}${popup ? `\n  <script src="${ctx.asset('js/promo-popup.js')}" defer></script>` : ''}${scripts.map((s) => scriptTag(ctx, s)).join('')}
 </body>
 </html>
 `;

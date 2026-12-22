@@ -110,7 +110,7 @@ test('event and terms pages stay unlisted and show the public rules', async () =
     assert.doesNotMatch(home, /four-month|Season dates will be announced/);
     assert.doesNotMatch(readFileSync(join(out, 'ar/index.html'), 'utf8'), /أربعة أشهر|سيتم الإعلان عن مواعيد الموسم/);
     assert.match(readFileSync(join(out, 'ar/index.html'), 'utf8'), /دوري الشركاء — الموسم الأول/);
-    assert.match(readFileSync(join(out, 'fa/index.html'), 'utf8'), /لیگ شرکا — فصل اول/);
+    assert.match(readFileSync(join(out, 'fa/index.html'), 'utf8'), /لیگ همکاران — فصل اول/);
     assert.doesNotMatch(readFileSync(join(out, 'fa/index.html'), 'utf8'), /چهارماهه|mascot-hamed-/);
     const clocks = {
       en: /Cairo/,
@@ -127,7 +127,7 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.match(html, /noindex, nofollow/);
       assert.match(terms, /noindex, nofollow/);
       assert.match(html, /Weekly hot cash rewards for IBs|مكافآت نقدية أسبوعية مجزية لشركاء IB|هر هفته، پاداش‌های نقدی داغ برای IBها/);
-      assert.match(html, /Partner League — Season 1|دوري الشركاء — الموسم الأول|لیگ شرکا — فصل اول/);
+      assert.match(html, /Partner League — Season 1|دوري الشركاء — الموسم الأول|لیگ همکاران — فصل اول/);
       assert.doesNotMatch(html, /فورية|IB Weekly Cash Event|الحدث النقدي الأسبوعي|رویداد پاداش نقدی هفتگی/);
       assert.match(old, /noindex, nofollow/);
       assert.match(old, new RegExp(`http-equiv="refresh" content="0; url=https://wegoldenpartners.com/${lang}/partner-league/"`));
@@ -140,7 +140,7 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.match(terms, /<bdi dir="ltr">\$120<\/bdi>/);
       assert.match(terms, /<bdi dir="ltr">\$1[13]0<\/bdi>/);
       assert.match(html, /10:30/);
-      assert.match(html, /1–2 business days \(Dubai working days\)|خلال يوم إلى يومَي عمل \(حسب أيام العمل في دبي\)|۱ تا ۲ روز کاری \(روزهای کاری دبی\)/);
+      assert.match(html, /1–2 business days \(Dubai\) after we receive your payment details|خلال يوم إلى يومَي عمل \(حسب أيام العمل في دبي\)|۱ تا ۲ روز کاری \(روزهای کاری دبی\)/);
       assert.match(html, /18:00–19:00/);
       assert.match(html, /19:30–20:30/);
       assert.match(html, /data-gh-table/);
@@ -173,8 +173,22 @@ test('event and terms pages stay unlisted and show the public rules', async () =
       assert.doesNotMatch(terms, /ib-weekly-cash-event\.webp/);
       assert.doesNotMatch(terms, /mascot-hamed-/);
       assert.doesNotMatch(html, /scaleX\(-1\)/);
+      assert.doesNotMatch(html, /pl-s1-post-|pl-s1-story-/);
+      assert.doesNotMatch(terms, /pl-s1-/);
+      assert.match(html, new RegExp(`pl-s1-banner-${lang}\\.webp`));
+      assert.match(html, new RegExp(`pl-s1-banner-${lang}-600\\.webp`));
+      for (const other of ['en', 'ar', 'fa']) {
+        if (other !== lang) assert.doesNotMatch(html, new RegExp(`pl-s1-banner-${other}`));
+      }
       if (lang === 'fa') {
         assert.doesNotMatch(html, /mascot-hamed-/);
+        assert.doesNotMatch(html, /آی‌بی/);
+        assert.doesNotMatch(html, /شرکا/);
+        assert.doesNotMatch(html, /واریز برنده|برنده است|برنده می‌شود/);
+        assert.doesNotMatch(terms, /واریز برنده|برنده است|برنده می‌شود/);
+        assert.match(html, /واریز IB برتر/);
+        assert.match(terms, /واریز IB برتر/);
+        assert.match(html, /لیگ همکاران/);
       } else {
         assert.match(html, /mascot-hamed-celebrating-240\.webp/);
         assert.match(html, /mascot-hamed-star-eyes-240\.webp/);
@@ -187,6 +201,8 @@ test('event and terms pages stay unlisted and show the public rules', async () =
     assert.match(readFileSync(join(out, 'en/index.html'), 'utf8'), /rel="icon" href="[^"]*wegolden-mark-yellow\.png"/);
     assert.ok(statSync(join(ROOT, 'public/assets/img/mascot/mascot-hamed-celebrating-240.webp')).size < 60 * 1024);
     assert.match(readFileSync(join(out, 'fa/partner-league/index.html'), 'utf8'), /تتر \(USDT\)/);
+    assert.doesNotMatch(readFileSync(join(out, 'fa/partner-league/index.html'), 'utf8'), /برنده/);
+    assert.doesNotMatch(readFileSync(join(out, 'fa/partner-league/terms/index.html'), 'utf8'), /برنده/);
     assert.match(readFileSync(join(out, 'ar/partner-league/terms/index.html'), 'utf8'), /الحسابات التسويقية الداخلية/);
     assert.match(readFileSync(join(out, 'ar/partner-league/terms/index.html'), 'utf8'), /فترة حجز مدتها 14 يوماً/);
     const enGold = readFileSync(join(out, 'en/promotions/goldflash.html'), 'utf8');
