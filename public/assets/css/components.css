@@ -84,7 +84,7 @@
 .note-list li::before { content: ''; position: absolute; inset-inline-start: 4px; inset-block-start: 0.7em; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--yellow-500); }
 
 /* ---------- Tables ---------- */
-.table-wrap { overflow-x: auto; border: 1px solid var(--ink-600); border-radius: var(--radius); background: var(--ink-800); }
+.table-wrap { overflow-x: auto; min-inline-size: 0; border: 1px solid var(--ink-600); border-radius: var(--radius); background: var(--ink-800); }
 .data-table { inline-size: 100%; border-collapse: collapse; font-size: 0.95rem; }
 .data-table th, .data-table td { padding: 13px 18px; text-align: start; border-block-end: 1px solid var(--ink-600); white-space: nowrap; }
 .data-table thead th { background: var(--ink-700); color: var(--yellow-300); font-size: var(--fs-sm); font-weight: 700; }

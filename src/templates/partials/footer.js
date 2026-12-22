@@ -1,3 +1,4 @@
+import { MAIN_OFFER, offerHref } from '../../promotions/offers.js';
 import { icon } from '../components.js';
 import { brand } from './header.js';
 
@@ -26,7 +27,7 @@ export function footer(ctx) {
       <div>
         <h4>${t.footer.quick}</h4>
         <ul class="footer-list">
-          ${QUICK.map((p) => `<li><a href="${ctx.href(p)}">${t.nav[p]}</a></li>`).join('')}
+          ${QUICK.map((p) => `<li><a href="${p === 'promotions' ? offerHref(ctx, MAIN_OFFER) : ctx.href(p)}">${t.nav[p]}</a></li>`).join('')}
         </ul>
       </div>
 

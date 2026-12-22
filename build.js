@@ -31,6 +31,7 @@ import { config } from './src/config.js';
 import { loadMarkets, loadPreparedEditions, mergeDraftCopy } from './src/markets/load.js';
 import { resolvePromos, topbarSentence } from './src/markets/resolve.js';
 import { gitLastmod, notFoundHtml, pageDescription, rootHtml, sitemapUrl } from './src/seo.js';
+import { OFFERS, MAIN_OFFER, offerCopy, offerNavLabel, renderOffer, redirectHtml } from './src/promotions/offers.js';
 import { layout } from './src/templates/layout.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -187,7 +188,7 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
   const { articles, skipped } = loadArticles({
     roots,
     root,
-    reservedSlugs: [...config.pages, 'ib-weekly-cash-event', 'partner-league'],
+    reservedSlugs: [...config.pages, 'promotions', 'ib-weekly-cash-event', 'partner-league'],
     now,
   });
   const wRoots = winnerRoots ?? [join(root, 'content/winners'), ...(drafts ? [join(root, 'tools/fixtures/winners')] : [])];
@@ -211,7 +212,7 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
   function pageLastmod(page, lang) {
     const paths = [`src/pages/${page}.js`, `src/i18n/${lang}.json`, ...SHARED_SOURCES];
     if (page === 'blog' || page === 'forex-bonus' || page === 'guides') paths.push('src/templates/blog.js');
-    if (page === 'partners' || page === 'promotions') {
+    if (page === 'partners') {
       paths.push('src/winners/load.js', 'src/winners/render.js', 'src/winners/flags.js', 'content/winners');
     }
     return gitLastmod(root, paths);
@@ -317,6 +318,46 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
       count++;
     }
 
+    const promoDir = join(dist, lang, 'promotions');
+    mkdirSync(promoDir, { recursive: true });
+    for (const offer of OFFERS) {
+      const copy = offerCopy(t, offer);
+      const ctx = {
+        t,
+        lang,
+        page: `promotions/${offer.slug}`,
+        config,
+        languages,
+        market: edition.market,
+        promos: edition.promos,
+        topbarText: edition.topbarText,
+        href: (p) => `../${p}.html`,
+        asset: (p) => `../../assets/${p}`,
+        altLang: (l) => `../../${l}/promotions/${offer.slug}.html`,
+        eventHref: '../partner-league/',
+        termsHref: '../partner-league/terms/',
+        winners: edition.winners,
+        now,
+        metaDescription: escapeAttr(copy.lead),
+        ...(blogItems ? { blogItems } : {}),
+      };
+      const html = layout({ ctx, title: copy.title, body: renderOffer(ctx, offer) });
+      writeFileSync(join(promoDir, `${offer.slug}.html`), html);
+      count++;
+    }
+    writeFileSync(
+      join(dist, lang, 'promotions.html'),
+      redirectHtml({
+        lang,
+        dir: t.meta.dir,
+        title: t.pages.promotions.title,
+        canonical: `${config.siteUrl}/${lang}/promotions/${MAIN_OFFER}.html`,
+        defaultHref: `promotions/${MAIN_OFFER}.html`,
+        labels: OFFERS.map((offer) => offerNavLabel(t, offer)),
+      }),
+    );
+    count++;
+
     await renderUnlistedEvent({ dist, lang, t, edition, languages, now, eventData });
     count += 2;
   }
@@ -350,6 +391,23 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
         }),
       ),
   );
+  const offerLastmod = (lang) =>
+    gitLastmod(root, ['src/promotions/offers.js', `src/i18n/${lang}.json`, ...SHARED_SOURCES]);
+  const offerUrls = config.languages.flatMap((lang) =>
+    OFFERS.map((offer) =>
+      sitemapUrl({
+        loc: `${config.siteUrl}/${lang}/promotions/${offer.slug}.html`,
+        lastmod: offerLastmod(lang),
+        alternates: [
+          ...config.languages.map((alt) => ({
+            hreflang: alt,
+            href: `${config.siteUrl}/${alt}/promotions/${offer.slug}.html`,
+          })),
+          { hreflang: 'x-default', href: `${config.siteUrl}/${config.defaultLanguage}/promotions/${offer.slug}.html` },
+        ],
+      }),
+    ),
+  );
   const articleUrls = articles.flatMap((article) => {
     const codes = config.languages.filter((lang) => article.byLang[lang]);
     const xLang = article.byLang.en ? 'en' : codes[0];
@@ -366,7 +424,7 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
   });
   writeFileSync(
     join(dist, 'sitemap.xml'),
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...pageUrls, ...articleUrls].join('\n')}\n</urlset>\n`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...pageUrls, ...offerUrls, ...articleUrls].join('\n')}\n</urlset>\n`,
   );
 
   for (const item of skipped) {

@@ -1,4 +1,5 @@
 import { escapeHtml } from '../../seo.js';
+import { OFFERS, MAIN_OFFER, offerHref, offerNavLabel } from '../../promotions/offers.js';
 import { icon } from '../components.js';
 
 const NAV = ['index', 'guides', 'blog', 'promotions', 'partners', 'about', 'activities'];
@@ -50,15 +51,8 @@ function hqProgrammeUrl(config, lang, path) {
 
 function promoMenu(ctx) {
   const { t, config, lang } = ctx;
-  const items = t.promos.items;
   const event = t.pages['ib-weekly-cash-event'];
-  const promo = (id) => `${ctx.href('promotions')}#${id}`;
-  const traders = [
-    ['goldflash', items.goldflash.title],
-    ['bonus100', items.bonus100.title],
-    ['bonus', items.bonus.title],
-    ['freeswap', items.freeswap.title],
-  ];
+  const traders = OFFERS.map((offer) => [offer.slug, offerNavLabel(t, offer)]);
   const labels = {
     'welcome-ib-reward': t.nav.welcomeIb,
     'ib-power-rewards': t.nav.powerRewards,
@@ -70,18 +64,26 @@ function promoMenu(ctx) {
   };
   const list = (items) => `<ul class="nav-drop__list" style="display:block">${items}</ul>`;
   const onLeague = ctx.page === 'ib-weekly-cash-event' || ctx.page === 'ib-weekly-cash-event-terms';
-  const here = ctx.page === 'promotions' ? ' aria-current="page"' : '';
+  const onOffer = String(ctx.page || '').startsWith('promotions/');
+  const here = onOffer ? ' aria-current="page"' : '';
   const liveWord = lang === 'en' ? '<bdi dir="ltr">LIVE</bdi>' : escapeHtml(t.nav.partnerLeagueLive);
   const livePill = `<span class="live-pill live-pill--sm"><span class="live-pill__dot" aria-hidden="true"></span><span class="live-pill__word">${liveWord}</span></span>`;
   return `<li class="nav-drop" data-nav-drop>
-    <a class="nav-drop__link" href="${ctx.href('promotions')}"${here}>${t.nav.promotions}</a>
+    <button type="button" class="nav-drop__link" style="background:transparent;border:0" aria-expanded="false" aria-controls="promo-menu"${here}>${t.nav.promotions}</button>
     <button type="button" class="nav-drop__btn" hidden data-nav-drop-btn aria-expanded="false" aria-controls="promo-menu">
       <span class="sr-only">${escapeHtml(t.nav.promoMenu)}</span>${icon('arrow')}
     </button>
     <div class="nav-drop__panel" id="promo-menu" data-nav-drop-panel style="position:absolute">
       <div class="nav-drop__group">
         <p class="nav-drop__label">${escapeHtml(t.nav.menuTraders)}</p>
-        ${list(traders.map(([id, label]) => `<li><a href="${promo(id)}">${escapeHtml(label)}</a></li>`).join(''))}
+        ${list(
+          traders
+            .map(([id, label]) => {
+              const current = ctx.page === `promotions/${id}` ? ' aria-current="page"' : '';
+              return `<li><a href="${offerHref(ctx, id)}"${current}>${escapeHtml(label)}</a></li>`;
+            })
+            .join(''),
+        )}
       </div>
       <div class="nav-drop__group">
         <p class="nav-drop__label">${escapeHtml(t.nav.menuIb)}</p>
@@ -91,7 +93,6 @@ function promoMenu(ctx) {
             .join('')}`,
         )}
       </div>
-      <a class="nav-drop__all" href="${ctx.href('promotions')}">${escapeHtml(t.promos.more)}</a>
     </div>
   </li>`;
 }
@@ -109,7 +110,7 @@ export function header(ctx) {
   <div class="topbar">
     <div class="container topbar__inner">
       <span>${ctx.topbarText}</span>
-      <a href="${ctx.href('promotions')}">${t.topbar.cta}</a>
+      <a href="${offerHref(ctx, MAIN_OFFER)}">${t.topbar.cta}</a>
     </div>
   </div>
 

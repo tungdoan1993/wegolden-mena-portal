@@ -1,3 +1,4 @@
+import { offerHref } from '../promotions/offers.js';
 import { escapeAttr, escapeHtml } from '../seo.js';
 import { resolveLeadEndpoint } from '../../public/assets/js/lead-form.js';
 
@@ -208,9 +209,12 @@ function leadFormFallback(ctx) {
         </div>`;
 }
 
-/** Promotions banner shown on every page (except Promotions and Partner Area). Which cards: ctx.promos. Copy: i18n → promos. */
+/** Promotions banner shown on every page (except Partner Area). Which cards: ctx.promos. Copy: i18n → promos. */
 export function promoStrip(ctx) {
   const p = ctx.t.promos;
+  const current = String(ctx.page || '').startsWith('promotions/') ? ctx.page.slice('promotions/'.length) : '';
+  const cards = ctx.promos.filter((item) => item.id !== current);
+  if (!cards.length) return '';
   return `
     <section class="section section--promos" aria-labelledby="promo-strip-title">
       <div class="container">
@@ -220,20 +224,20 @@ export function promoStrip(ctx) {
             <h2 class="section-title" id="promo-strip-title">${p.title}</h2>
             <p class="section-sub">${p.sub}</p>
           </div>
-          ${button(p.more, ctx.href('promotions'), 'outline', { arrow: true })}
         </div>
-        <div class="grid grid-3">
-          ${ctx.promos
-            .map(
-              (i) => `
+        <div class="promo-strip__grid">
+          ${cards
+            .map((i) => {
+              const href = offerHref(ctx, i.id);
+              return `
             <article class="card promo-card">
               <div class="promo-card__top"><span class="tag">${i.tag}</span>${icon(i.icon)}</div>
               <p class="promo-card__value" dir="ltr">${i.value}</p>
               <h3 dir="ltr">${i.title}</h3>
               <p>${i.body}</p>
-              <a class="promo-card__link" href="${ctx.href('promotions')}#${i.id}">${p.terms}${icon('arrow')}</a>
-            </article>`,
-            )
+              ${href ? `<a class="promo-card__link" href="${href}">${p.terms}${icon('arrow')}</a>` : ''}
+            </article>`;
+            })
             .join('')}
         </div>
         <p class="footnote">${p.note}</p>
