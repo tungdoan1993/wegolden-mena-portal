@@ -229,10 +229,10 @@ export function sitemapUrl({ loc, lastmod, alternates }) {
 }
 
 /**
- * Meta CSP. GitHub Pages cannot set response headers, so this is what the
- * browser enforces until a Cloudflare Transform Rule is added.
- * frame-ancestors and upgrade-insecure-requests are header-only (or would
- * break http://localhost), so they are not included here.
+ * Meta CSP. Browsers enforce this together with the Cloudflare response
+ * header, so HubSpot Livechat and Forms hosts listed on that header must
+ * also appear here. frame-ancestors and upgrade-insecure-requests are
+ * header-only (or would break http://localhost), so they are not included.
  * Inline style attributes (tier bars) need style-src-attr. The 404 page has
  * one style element, so style-src-elem allows unsafe-inline. Portal pages
  * have no inline scripts; the language gate passes scriptHash for its redirect.
@@ -240,22 +240,25 @@ export function sitemapUrl({ loc, lastmod, alternates }) {
  * external: this policy has no 'unsafe-inline' for scripts or event handlers.
  * Cloudflare Web Analytics injects beacon.min.js from static.cloudflareinsights.com;
  * that beacon posts to cloudflareinsights.com.
+ * style-src-elem repeats the HubSpot style hosts because it overrides style-src
+ * for stylesheet and <style> elements.
  */
 export function contentSecurityPolicy({ scriptHash } = {}) {
-  const scriptSrc = `${scriptHash ? `script-src 'self' '${scriptHash}'` : "script-src 'self'"} https://static.cloudflareinsights.com`;
+  const hubspotStyles = 'https://*.hsforms.net https://*.usemessages.com https://static.hsappstatic.net';
+  const scriptSrc = `${scriptHash ? `script-src 'self' '${scriptHash}'` : "script-src 'self'"} https://static.cloudflareinsights.com https://*.hs-scripts.com https://*.usemessages.com https://*.hs-analytics.net https://*.hs-banner.com https://*.hscollectedforms.net https://*.hsforms.net https://static.hsappstatic.net`;
   return [
     "default-src 'self'",
     "base-uri 'self'",
     "object-src 'none'",
     scriptSrc,
-    "style-src 'self' https://fonts.googleapis.com",
-    "style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    `style-src 'self' https://fonts.googleapis.com ${hubspotStyles}`,
+    `style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com ${hubspotStyles}`,
     "style-src-attr 'unsafe-inline'",
-    "font-src 'self' https://fonts.gstatic.com",
-    "img-src 'self' data: blob:",
-    "connect-src 'self' https://api.hsforms.com https://cloudflareinsights.com",
-    "frame-src 'self' https://www.linkedin.com https://www.youtube-nocookie.com",
-    "form-action 'self'",
+    "font-src 'self' https://fonts.gstatic.com https://static.hsappstatic.net https://*.hubspotusercontent-na1.net https://*.hubspotusercontent-na2.net",
+    "img-src 'self' data: blob: https://*.hubspot.com https://*.hsforms.com https://*.hubspotusercontent-na1.net https://*.hubspotusercontent-na2.net https://*.hubspotusercontent00.net https://*.hubspotusercontent10.net https://*.hubspotusercontent20.net https://*.hubspotusercontent30.net https://*.hubspotusercontent40.net",
+    "connect-src 'self' https://api.hsforms.com https://cloudflareinsights.com https://*.hubspot.com https://*.hubapi.com https://*.hsforms.com https://*.usemessages.com https://*.hs-analytics.net https://*.hs-banner.com https://*.hscollectedforms.net wss://*.usemessages.com wss://*.hubspot.com",
+    "frame-src 'self' https://www.linkedin.com https://www.youtube-nocookie.com https://*.hubspot.com https://*.usemessages.com https://*.hsforms.net https://*.hsforms.com",
+    "form-action 'self' https://*.hsforms.com https://*.hubspot.com",
     "worker-src 'none'",
     "manifest-src 'self'",
   ].join('; ');
