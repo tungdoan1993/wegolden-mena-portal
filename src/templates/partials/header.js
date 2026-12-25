@@ -1,6 +1,7 @@
 import { escapeHtml } from '../../seo.js';
 import { OFFERS, MAIN_OFFER, offerHref, offerNavLabel } from '../../promotions/offers.js';
 import { icon } from '../components.js';
+import { officialTelegramUrl } from '../../telegram.js';
 
 const NAV = ['index', 'guides', 'blog', 'promotions', 'partners', 'about', 'activities'];
 
@@ -105,7 +106,7 @@ function navItem(ctx, p) {
 
 export function header(ctx) {
   const { t, page, config, lang } = ctx;
-  const telegram = (config.links.social[lang] || config.links.social[config.defaultLanguage]).telegram;
+  const telegram = officialTelegramUrl(config, lang);
   return `
   <div class="topbar">
     <div class="container topbar__inner">
@@ -118,7 +119,7 @@ export function header(ctx) {
     <div class="container utility__inner">
       <span class="utility__region">${t.utility.region}</span>
       <div class="utility__links">
-        <a href="${telegram}" target="_blank" rel="noopener">${icon('telegram')}${t.utility.telegram}</a>
+        <a class="utility__telegram" href="${telegram}" target="_blank" rel="noopener">${icon('telegram')}<span class="utility__telegram-label">${t.utility.telegram}</span></a>
         <a href="mailto:${config.contact.support}">${icon('mail')}${t.utility.email}</a>
         ${languageSwitch(ctx)}
       </div>
@@ -128,14 +129,20 @@ export function header(ctx) {
   <header class="site-header" data-header>
     <div class="container site-header__inner">
       ${brand(ctx)}
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-nav-toggle>
-        ${icon('menu')}<span class="sr-only">${t.common.menu}</span>
-      </button>
+      <div class="site-header__tools">
+        <a class="header-telegram" href="${telegram}" target="_blank" rel="noopener noreferrer">
+          ${icon('telegram')}<span class="sr-only">${t.utility.telegram}</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-nav-toggle>
+          ${icon('menu')}<span class="sr-only">${t.common.menu}</span>
+        </button>
+      </div>
       <nav class="main-nav" id="main-nav" data-nav aria-label="${t.common.menu}">
         <ul>
           ${NAV.map((p) => navItem(ctx, p)).join('')}
         </ul>
         <div class="main-nav__actions">
+          <a class="btn btn-telegram main-nav__telegram" href="${telegram}" target="_blank" rel="noopener noreferrer">${icon('telegram')}${t.utility.telegram}</a>
           <a class="btn btn-ghost btn-partner" href="${ctx.href('partner-area')}"${page === 'partner-area' ? ' aria-current="page"' : ''}>${icon('shield')}${t.nav.partnerArea}</a>
           <a class="btn btn-ghost" href="${config.links.clientArea}" target="_blank" rel="noopener">${t.nav.login}</a>
           <a class="btn btn-primary" href="${config.links.openAccount}" target="_blank" rel="noopener">${t.nav.openAccount}</a>

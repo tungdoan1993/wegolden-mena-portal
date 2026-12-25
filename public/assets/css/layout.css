@@ -39,7 +39,21 @@
 .utility__links { display: flex; align-items: center; gap: var(--space-4); }
 .utility__links > a { display: inline-flex; align-items: center; gap: 6px; }
 .utility__links > a:hover { color: var(--yellow-300); }
-@media (max-width: 719px) { .utility__region, .utility__links > a { display: none; } .utility__inner { justify-content: center; } }
+.header-telegram { display: none; }
+.site-header__tools { display: flex; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
+@media (max-width: 719px) {
+  .utility__region, .utility__links > a:not(.utility__telegram) { display: none; }
+  .utility__inner { justify-content: space-between; }
+  .utility__telegram { position: relative; }
+  .utility__telegram-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .header-telegram {
+    display: inline-flex; align-items: center; justify-content: center;
+    inline-size: 44px; block-size: 44px; border-radius: var(--radius-sm);
+    border: 1px solid var(--ink-600); color: #fff; background: #247aa9;
+  }
+  .header-telegram:hover { background: #1b6288; }
+  .header-telegram .icon { inline-size: 20px; block-size: 20px; }
+}
 
 /* ---------- Header ---------- */
 .site-header {
@@ -49,6 +63,9 @@
 }
 .site-header.is-scrolled { border-color: var(--ink-600); box-shadow: var(--shadow); }
 .site-header__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); min-block-size: 72px; }
+@media (min-width: 768px) {
+  .site-header__tools { display: none; }
+}
 
 .brand { display: inline-flex; align-items: center; flex: none; }
 .brand picture { display: inline-flex; align-items: center; }
@@ -109,7 +126,7 @@
     background: var(--ink-900); border-block-end: 1px solid var(--ink-600);
     padding: var(--space-4) 16px var(--space-6); display: none;
   }
-  .main-nav.is-open { display: block; }
+  .main-nav.is-open { display: block; padding-block-end: 80px; }
   .main-nav ul { flex-direction: column; gap: 0; }
   .main-nav ul a { display: block; padding-block: var(--space-3); border-block-end: 1px solid var(--ink-700); }
   .main-nav__actions { margin-block-start: var(--space-4); flex-wrap: wrap; }

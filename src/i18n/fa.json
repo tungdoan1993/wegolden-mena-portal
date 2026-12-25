@@ -32,6 +32,13 @@
     "telegram": "تلگرام",
     "email": "ایمیل به ما"
   },
+  "telegramFloat": {
+    "label": "تلگرام",
+    "openMenu": "مخاطبین تلگرام",
+    "official": "تلگرام رسمی",
+    "iran": "پشتیبانی ایران",
+    "ethiopia": "پشتیبانی اتیوپی"
+  },
   "nav": {
     "index": "خانه",
     "guides": "راهنما",
