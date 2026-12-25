@@ -75,6 +75,55 @@ export function buildLeadPayload({
   };
 }
 
+/** HubSpot message for a successful Partner Area login. Never include the password. */
+export function partnerAreaLoginMessage({ partnerId = '', language = '', timestamp = '' } = {}) {
+  return `[Partner Area Login Verified] Partner ID: ${String(partnerId).trim()} | Lang: ${String(language).trim()} | Timestamp: ${String(timestamp).trim()}`;
+}
+
+/** HubSpot message for a Partner Area access request from an unverified AP. */
+export function partnerAreaRequestMessage({ profile = '', notes = '', language = '' } = {}) {
+  const noteText = String(notes ?? '').trim() || '—';
+  return `[Partner Area Access Request] Profile: ${String(profile).trim()} | IB ID/Notes: ${noteText} | Lang: ${String(language).trim()}`;
+}
+
+/**
+ * HubSpot Forms API v3 payload for Partner Area identity capture.
+ * Same field names as the public IB form; the message is the tagged Partner Area text.
+ */
+export function buildPartnerAreaPayload({
+  name = '',
+  email = '',
+  phone = '',
+  country = '',
+  message = '',
+  pageUri = '',
+  pageName = '',
+  consentText = '',
+  hutk = '',
+} = {}) {
+  const { firstname, lastname } = splitName(name);
+  const context = { pageUri, pageName };
+  const token = String(hutk ?? '').trim();
+  if (token) context.hutk = token;
+  return {
+    fields: [
+      { name: 'firstname', value: firstname },
+      { name: 'lastname', value: lastname },
+      { name: 'email', value: String(email).trim() },
+      { name: 'phone', value: String(phone).trim() },
+      { name: 'country', value: String(country).trim() },
+      { name: 'message', value: String(message).trim() },
+    ],
+    context,
+    legalConsentOptions: {
+      consent: {
+        consentToProcess: true,
+        text: consentText,
+      },
+    },
+  };
+}
+
 /**
  * @returns {'unavailable' | 'success' | 'error'}
  * Success is only a 2xx from fetchImpl. This function never calls the network itself.

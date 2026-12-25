@@ -243,14 +243,22 @@ async function partnerAreaCheck(browser) {
   await p.goto(`${BASE}/en/partner-area.html`, { waitUntil: 'networkidle' });
   const hasPayload = await p.evaluate(() => (document.getElementById('ib-payload')?.textContent || '').length > 100);
   if (!hasPayload) add('FAIL', 'partner-area', 'en', 'encrypted payload missing');
-  await p.fill('input[name=id]', 'wrong-user');
-  await p.fill('input[name=password]', 'wrong-password');
+  await p.fill('[data-partner-login] input[name=name]', 'Site Check');
+  await p.fill('[data-partner-login] input[name=email]', 'site-check@example.com');
+  await p.fill('[data-partner-login] input[name=phone]', '+971500000000');
+  await p.fill('[data-partner-login] input[name=country]', 'UAE');
+  await p.fill('[data-partner-login] input[name=id]', 'wrong-user');
+  await p.fill('[data-partner-login] input[name=password]', 'wrong-password');
   await p.click('[data-partner-login] button[type=submit]');
   await p.waitForTimeout(2500);
   if (await p.isVisible('[data-partner-content]')) add('FAIL', 'partner-area', 'en', 'WRONG password opened the Partner Area');
   if (process.env.PARTNER_ID && process.env.PARTNER_PW) {
-    await p.fill('input[name=id]', process.env.PARTNER_ID);
-    await p.fill('input[name=password]', process.env.PARTNER_PW);
+    await p.fill('[data-partner-login] input[name=name]', 'Site Check');
+    await p.fill('[data-partner-login] input[name=email]', 'site-check@example.com');
+    await p.fill('[data-partner-login] input[name=phone]', '+971500000000');
+    await p.fill('[data-partner-login] input[name=country]', 'UAE');
+    await p.fill('[data-partner-login] input[name=id]', process.env.PARTNER_ID);
+    await p.fill('[data-partner-login] input[name=password]', process.env.PARTNER_PW);
     await p.click('[data-partner-login] button[type=submit]');
     await p.waitForTimeout(3000);
     if (!(await p.isVisible('[data-partner-content]'))) add('FAIL', 'partner-area', 'en', 'correct credentials did not open the Partner Area');
