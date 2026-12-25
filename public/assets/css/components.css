@@ -102,6 +102,7 @@
 .field input, .field select, .field textarea {
   inline-size: 100%; padding: 11px 14px; border-radius: var(--radius-sm);
   background: var(--ink-900); border: 1px solid var(--ink-600); font-weight: 400;
+  text-align: start;
 }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--yellow-500); }
 .field.is-invalid input, .check.is-invalid { border-color: var(--danger); color: var(--danger); }
