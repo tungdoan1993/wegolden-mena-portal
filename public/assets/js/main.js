@@ -91,6 +91,21 @@
     });
   });
 
+  // Regional Telegram menu (only rendered when a CS bot URL is filled in config).
+  const telegramMenu = document.querySelector('[data-telegram-menu]');
+  if (telegramMenu) {
+    const closeMenu = () => { telegramMenu.open = false; };
+    document.addEventListener('click', (event) => {
+      if (!telegramMenu.open || telegramMenu.contains(event.target)) return;
+      closeMenu();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !telegramMenu.open) return;
+      closeMenu();
+      telegramMenu.querySelector('summary')?.focus();
+    });
+  }
+
   // Remember language choice (used by the root redirect)
   document.querySelectorAll('[data-lang]').forEach((link) => {
     link.addEventListener('click', () => {

@@ -37,6 +37,7 @@ wegolden-portal/
 | Change text / translation | `src/i18n/<lang>.json` |
 | Turn a promotion on or off, or limit it to Iran | `src/markets/` — see [src/markets/README.md](src/markets/README.md) |
 | Links, Telegram, emails, domain | `src/config.js` |
+| Enable Iran / Ethiopia Telegram CS bots | paste the official `https://t.me/...` URLs into `links.telegramBots.iran` and `links.telegramBots.ethiopia` in `src/config.js` (leave `''` until the handles are confirmed). Rebuild. The floating button becomes a menu automatically. |
 | Show the mascot on Farsi pages | add `'fa'` to `mascot.languages` in `src/config.js` |
 | Add an Arabic/Farsi brochure | put the file in `public/brochure/`, add it to `brochures` in `src/config.js` |
 | Connect the IB form to HubSpot | `hubspotForm.portalId` and `hubspotForm.formGuid` in `src/config.js` (both required). `leadFormEndpoint` is used only when those are empty |

@@ -32,6 +32,13 @@
     "telegram": "تيليجرام",
     "email": "راسلنا"
   },
+  "telegramFloat": {
+    "label": "تيليجرام",
+    "openMenu": "جهات تيليجرام",
+    "official": "تيليجرام الرسمي",
+    "iran": "دعم إيران",
+    "ethiopia": "دعم إثيوبيا"
+  },
   "nav": {
     "index": "الرئيسية",
     "guides": "الأدلة",
