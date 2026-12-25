@@ -42,6 +42,19 @@ export const config = {
         linkedin: 'https://www.linkedin.com/company/wegolden/',
       },
     },
+    // Regional customer-support Telegram bots. Leave both as empty strings until
+    // official WeGolden handles are confirmed. Never invent a handle, and never
+    // put a WMT bot URL here.
+    // Empty (current): the floating Telegram button links straight to the
+    // official channel for that language (social.en/ar → t.me/wegoldenmena,
+    // social.fa → t.me/wegoldeniran).
+    // Filled: paste the full https://t.me/... URL. The next build turns the
+    // floating button into a compact menu (official channel + each filled bot).
+    // No template or CSS change is required.
+    telegramBots: {
+      iran: '',
+      ethiopia: '',
+    },
   },
 
   // Official promotion terms (wegolden.com). Which promos render is src/markets/*.json.

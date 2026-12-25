@@ -32,6 +32,13 @@
     "telegram": "Telegram",
     "email": "Email us"
   },
+  "telegramFloat": {
+    "label": "Telegram",
+    "openMenu": "Telegram contacts",
+    "official": "Official Telegram",
+    "iran": "Iran support",
+    "ethiopia": "Ethiopia support"
+  },
   "nav": {
     "index": "Home",
     "guides": "Guides",

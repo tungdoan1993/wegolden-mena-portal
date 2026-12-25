@@ -170,6 +170,8 @@ const SHARED_SOURCES = [
   'src/templates/components.js',
   'src/templates/partials/header.js',
   'src/templates/partials/footer.js',
+  'src/templates/telegram-float.js',
+  'src/telegram.js',
 ];
 
 export async function build({ out, drafts = false, now = new Date(), contentRoots, winnerRoots, root = ROOT } = {}) {
