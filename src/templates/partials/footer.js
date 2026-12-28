@@ -25,14 +25,14 @@ export function footer(ctx) {
       </div>
 
       <div>
-        <h4>${t.footer.quick}</h4>
+        <h2>${t.footer.quick}</h2>
         <ul class="footer-list">
           ${QUICK.map((p) => `<li><a href="${p === 'promotions' ? offerHref(ctx, MAIN_OFFER) : ctx.href(p)}">${t.nav[p]}</a></li>`).join('')}
         </ul>
       </div>
 
       <div>
-        <h4>${t.footer.contact}</h4>
+        <h2>${t.footer.contact}</h2>
         <ul class="footer-list footer-list--icons">
           <li>${icon('pin')}<span><b>${t.footer.addressLabel}</b><br><span dir="ltr">${t.footer.address}</span></span></li>
           <li>${icon('mail')}<a href="mailto:${config.contact.support}">${config.contact.support}</a></li>
@@ -41,7 +41,7 @@ export function footer(ctx) {
       </div>
 
       <div>
-        <h4>${t.footer.follow}</h4>
+        <h2>${t.footer.follow}</h2>
         <div class="footer-social">
           ${Object.entries(social).map(([id, href]) => `<a class="btn ${id === 'telegram' ? 'btn-telegram' : 'btn-ghost'}" href="${href}" target="_blank" rel="noopener">${icon(id)}${SOCIAL_LABEL[id]}</a>`).join('')}
         </div>
