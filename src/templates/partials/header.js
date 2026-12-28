@@ -107,42 +107,40 @@ export function header(ctx) {
   const { t, page, config, lang } = ctx;
   const telegram = (config.links.social[lang] || config.links.social[config.defaultLanguage]).telegram;
   return `
-  <header>
-    <div class="topbar">
-      <div class="container topbar__inner">
-        <span>${ctx.topbarText}</span>
-        <a href="${offerHref(ctx, MAIN_OFFER)}">${t.topbar.cta}</a>
+  <aside class="topbar" aria-label="${escapeHtml(t.nav.promotions)}">
+    <div class="container topbar__inner">
+      <span>${ctx.topbarText}</span>
+      <a href="${offerHref(ctx, MAIN_OFFER)}">${t.topbar.cta}</a>
+    </div>
+  </aside>
+
+  <div class="utility">
+    <div class="container utility__inner">
+      <span class="utility__region">${t.utility.region}</span>
+      <div class="utility__links">
+        <a href="${telegram}" target="_blank" rel="noopener">${icon('telegram')}${t.utility.telegram}</a>
+        <a href="mailto:${config.contact.support}">${icon('mail')}${t.utility.email}</a>
+        ${languageSwitch(ctx)}
       </div>
     </div>
+  </div>
 
-    <div class="utility">
-      <div class="container utility__inner">
-        <span class="utility__region">${t.utility.region}</span>
-        <div class="utility__links">
-          <a href="${telegram}" target="_blank" rel="noopener">${icon('telegram')}${t.utility.telegram}</a>
-          <a href="mailto:${config.contact.support}">${icon('mail')}${t.utility.email}</a>
-          ${languageSwitch(ctx)}
+  <header class="site-header" data-header>
+    <div class="container site-header__inner">
+      ${brand(ctx)}
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-nav-toggle>
+        ${icon('menu')}<span class="sr-only">${t.common.menu}</span>
+      </button>
+      <nav class="main-nav" id="main-nav" data-nav aria-label="${t.common.menu}">
+        <ul>
+          ${NAV.map((p) => navItem(ctx, p)).join('')}
+        </ul>
+        <div class="main-nav__actions">
+          <a class="btn btn-ghost btn-partner" href="${ctx.href('partner-area')}"${page === 'partner-area' ? ' aria-current="page"' : ''}>${icon('shield')}${t.nav.partnerArea}</a>
+          <a class="btn btn-ghost" href="${config.links.clientArea}" target="_blank" rel="noopener">${t.nav.login}</a>
+          <a class="btn btn-primary" href="${config.links.openAccount}" target="_blank" rel="noopener">${t.nav.openAccount}</a>
         </div>
-      </div>
-    </div>
-
-    <div class="site-header" data-header>
-      <div class="container site-header__inner">
-        ${brand(ctx)}
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-nav-toggle>
-          ${icon('menu')}<span class="sr-only">${t.common.menu}</span>
-        </button>
-        <nav class="main-nav" id="main-nav" data-nav aria-label="${t.common.menu}">
-          <ul>
-            ${NAV.map((p) => navItem(ctx, p)).join('')}
-          </ul>
-          <div class="main-nav__actions">
-            <a class="btn btn-ghost btn-partner" href="${ctx.href('partner-area')}"${page === 'partner-area' ? ' aria-current="page"' : ''}>${icon('shield')}${t.nav.partnerArea}</a>
-            <a class="btn btn-ghost" href="${config.links.clientArea}" target="_blank" rel="noopener">${t.nav.login}</a>
-            <a class="btn btn-primary" href="${config.links.openAccount}" target="_blank" rel="noopener">${t.nav.openAccount}</a>
-          </div>
-        </nav>
-      </div>
+      </nav>
     </div>
   </header>`;
 }
