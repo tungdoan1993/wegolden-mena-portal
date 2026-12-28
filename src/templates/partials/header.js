@@ -107,12 +107,12 @@ export function header(ctx) {
   const { t, page, config, lang } = ctx;
   const telegram = (config.links.social[lang] || config.links.social[config.defaultLanguage]).telegram;
   return `
-  <div class="topbar">
+  <aside class="topbar" aria-label="${escapeHtml(t.nav.promotions)}">
     <div class="container topbar__inner">
       <span>${ctx.topbarText}</span>
       <a href="${offerHref(ctx, MAIN_OFFER)}">${t.topbar.cta}</a>
     </div>
-  </div>
+  </aside>
 
   <div class="utility">
     <div class="container utility__inner">
