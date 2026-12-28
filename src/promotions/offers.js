@@ -70,6 +70,7 @@ export const OFFERS = [
     kind: 'savings',
     titleKey: 'savingsTitle',
     leadKey: 'savingsLead',
+    descriptionKey: 'savingsDescription',
     navKey: 'savingsTitle',
   },
 ];
@@ -108,7 +109,10 @@ export function offerNavLabel(t, offer) {
 
 export function offerCopy(t, offer) {
   const p = t.pages.promotions;
-  return { title: p[offer.titleKey], lead: p[offer.leadKey] };
+  const lead = p[offer.leadKey];
+  const explicit = offer.descriptionKey ? p[offer.descriptionKey] : '';
+  const description = typeof explicit === 'string' && explicit.trim() ? explicit : lead;
+  return { title: p[offer.titleKey], lead, description };
 }
 
 function cardHead(t, slug) {

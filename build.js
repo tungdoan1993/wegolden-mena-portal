@@ -338,7 +338,7 @@ export async function build({ out, drafts = false, now = new Date(), contentRoot
         termsHref: '../partner-league/terms/',
         winners: edition.winners,
         now,
-        metaDescription: escapeAttr(copy.lead),
+        metaDescription: escapeAttr(copy.description),
         ...(blogItems ? { blogItems } : {}),
       };
       const html = layout({ ctx, title: copy.title, body: renderOffer(ctx, offer) });
