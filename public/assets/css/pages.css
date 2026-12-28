@@ -307,7 +307,21 @@
 /* LinkedIn post embed (intro video, compact player = video only). The video is portrait 9:16. */
 .video-frame--linkedin { aspect-ratio: auto; display: flex; flex-direction: column; align-items: center;
   background: radial-gradient(circle at 50% 40%, rgb(255 196 0 / 0.18), transparent 65%), var(--ink-800); padding-block-start: var(--space-4); }
-.video-frame--linkedin iframe { block-size: min(620px, 78vh); aspect-ratio: 9 / 16; inline-size: auto; max-inline-size: 100%; border: 0; border-radius: var(--radius); display: block; box-shadow: var(--shadow); }
+.video-frame--linkedin iframe,
+.video-frame--linkedin .video-facade { block-size: min(620px, 78vh); aspect-ratio: 9 / 16; inline-size: auto; max-inline-size: 100%; border: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+.video-frame--linkedin iframe { display: block; }
+.video-frame--linkedin .video-facade {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4);
+  margin: 0; padding: var(--space-6) var(--space-4); background: var(--ink-900); color: var(--text);
+  font: inherit; text-align: center; text-decoration: none; cursor: pointer; appearance: none;
+}
+.video-facade__play {
+  display: grid; place-items: center; inline-size: 54px; block-size: 54px; border-radius: 50%;
+  background: var(--yellow-500); color: var(--ink-900);
+}
+.video-facade__play .icon { inline-size: 22px; block-size: 22px; }
+.video-facade__label { font-weight: 600; font-size: var(--fs-md); line-height: 1.4; }
+[dir='rtl'] .video-facade .icon-play { transform: none; }
 .video-frame__source { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: var(--space-3); color: var(--yellow-300); font-weight: 600; font-size: var(--fs-sm); }
 .video-frame__source:hover { text-decoration: underline; text-underline-offset: 4px; }
 
