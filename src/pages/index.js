@@ -1,4 +1,4 @@
-import { escapeHtml } from '../seo.js';
+import { escapeAttr, escapeHtml } from '../seo.js';
 import { button, sectionHead, featureCard, statList, updateCards, leadForm, icon, mascot } from '../templates/components.js';
 
 function homeLeague(ctx) {
@@ -31,10 +31,16 @@ export default {
   render(ctx) {
     const { t, config } = ctx;
     const v = config.introVideo;
+    const linkedinEmbed = v.linkedinUrn
+      ? `https://www.linkedin.com/embed/feed/update/${v.linkedinUrn}?compact=1`
+      : '';
     const video = v.youtubeId
       ? `<iframe src="https://www.youtube-nocookie.com/embed/${v.youtubeId}" title="${t.intro.videoLabel}" allowfullscreen loading="lazy"></iframe>`
       : v.linkedinUrn
-      ? `<iframe class="video-embed--linkedin" src="https://www.linkedin.com/embed/feed/update/${v.linkedinUrn}?compact=1" title="${t.intro.videoLabel}" allowfullscreen loading="lazy"></iframe>
+      ? `<a class="video-facade video-embed--linkedin" href="${escapeAttr(v.linkedinUrl)}" data-linkedin-facade data-embed-src="${escapeAttr(linkedinEmbed)}" data-embed-title="${escapeAttr(t.intro.videoLabel)}">
+           <span class="video-facade__play">${icon('play')}</span>
+           <span class="video-facade__label">${escapeHtml(t.intro.videoLabel)}</span>
+         </a>
          <a class="video-frame__source" href="${v.linkedinUrl}" target="_blank" rel="noopener">${t.intro.videoSource}${icon('arrow')}</a>`
       : `<div class="video-placeholder">
            ${mascot(ctx, { width: 110 }) || `<img src="${ctx.asset('img/logo/wegolden-app-icon-yellow.png')}" alt="" width="90" height="90" loading="lazy" decoding="async">`}

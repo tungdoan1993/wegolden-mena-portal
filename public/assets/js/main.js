@@ -98,4 +98,31 @@
     });
   });
 
+  // LinkedIn intro video: HTML is a link to the post. JS upgrades it to a button
+  // and loads the embed only after the visitor activates the facade.
+  document.querySelectorAll('a[data-linkedin-facade]').forEach((facade) => {
+    const src = facade.getAttribute('data-embed-src');
+    const title = facade.getAttribute('data-embed-title');
+    if (!src || !title) return;
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = facade.className;
+    button.setAttribute('data-linkedin-facade', '');
+    button.setAttribute('data-embed-src', src);
+    button.setAttribute('data-embed-title', title);
+    while (facade.firstChild) button.appendChild(facade.firstChild);
+    facade.replaceWith(button);
+
+    button.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.className = 'video-embed--linkedin';
+      iframe.src = src;
+      iframe.title = title;
+      iframe.setAttribute('allowfullscreen', '');
+      button.replaceWith(iframe);
+      iframe.focus();
+    });
+  });
+
 })();
