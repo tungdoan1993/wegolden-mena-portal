@@ -2,6 +2,7 @@ import { header } from './partials/header.js';
 import { footer } from './partials/footer.js';
 import { promoStrip } from './components.js';
 import { renderPromoPopup } from './promo-popup.js';
+import { telegramFloat } from './telegram-float.js';
 import {
   OG_LOCALE,
   coverAlt,
@@ -126,6 +127,7 @@ ${body}
 ${NO_PROMO_STRIP.includes(page) ? '' : promoStrip(ctx)}
   </main>
   ${footer(ctx)}
+  ${telegramFloat(ctx)}
   ${popup}
   <script src="${ctx.asset('js/main.js')}" defer></script>${scriptTag(ctx, { src: 'js/lead-form.js', module: true })}${popup ? `\n  <script src="${ctx.asset('js/promo-popup.js')}" defer></script>` : ''}${scripts.map((s) => scriptTag(ctx, s)).join('')}
 </body>

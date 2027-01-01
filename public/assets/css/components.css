@@ -19,6 +19,96 @@
 .btn-dark { background: var(--ink-900); color: var(--yellow-300); }
 /* #247aa9 is --telegram (#2b90c8) darkened so white label text clears WCAG AA (4.5:1). */
 .btn-telegram { background: #247aa9; color: #fff; }
+.btn-telegram:hover { background: #1b6288; color: #fff; }
+.main-nav__telegram { display: none; }
+@media (max-width: 767px) {
+  .main-nav__telegram { display: inline-flex; flex: 1 1 100%; }
+}
+
+/* Floating Telegram control. Logical insets keep the corner on the end side in RTL. */
+a.tg-float,
+.tg-float-wrap {
+  position: fixed;
+  inset-inline-end: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+}
+.tg-float-wrap .tg-float { position: relative; }
+.tg-float {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 48px;
+  min-inline-size: 48px;
+  padding-block: 10px;
+  padding-inline: 16px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 999px;
+  background: #247aa9;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: none;
+}
+.tg-float:hover { background: #1b6288; color: #fff; }
+.tg-float:focus-visible,
+.tg-float-wrap > summary:focus-visible,
+.header-telegram:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.tg-float .icon { inline-size: 1.2em; block-size: 1.2em; }
+.tg-float-wrap > summary { list-style: none; }
+.tg-float-wrap > summary::-webkit-details-marker { display: none; }
+.tg-float__menu {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: calc(100% + 8px);
+  display: grid;
+  gap: 4px;
+  min-inline-size: 220px;
+  max-inline-size: min(280px, calc(100vw - 32px));
+  padding: 8px;
+  background: var(--ink-800);
+  color: var(--text);
+  border: 1px solid var(--ink-600);
+  border-radius: var(--radius);
+}
+.tg-float__menu a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding-block: 8px;
+  padding-inline: 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.tg-float__menu a:hover { background: var(--ink-700); color: #fff; }
+.tg-float__menu a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.tg-float__menu .icon { color: #7ec8ea; }
+@media (max-width: 1179px) {
+  .tg-float { padding-inline: 12px; }
+  .tg-float__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  a.tg-float { position: fixed; }
+}
+@media (max-width: 719px) {
+  a.tg-float,
+  .tg-float-wrap { inset-inline-end: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+}
 .btn-link { padding-inline: 0; color: var(--yellow-300); border-radius: 0; }
 .btn-link:hover { transform: none; text-decoration: underline; text-underline-offset: 4px; }
 .btn-block { inline-size: 100%; }

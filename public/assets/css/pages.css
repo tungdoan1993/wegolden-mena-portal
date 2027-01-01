@@ -248,8 +248,8 @@
 .ib-block .table-wrap { margin-block-end: var(--space-4); }
 .ib-legal { margin-block-start: var(--space-6); }
 @media print {
-  .topbar, .utility, .site-header, .site-footer, .page-hero, .partner-bar, .skip-link { display: none !important; }
-  body { background: #fff; color: #000; }
+  .topbar, .utility, .site-header, .site-footer, .page-hero, .partner-bar, .skip-link, .tg-float, .tg-float-wrap, .header-telegram { display: none !important; }
+  body { background: #fff; color: #000; padding-block-end: 0; }
   .ib-block { break-inside: avoid; }
   .partner-session { border-color: #ccc; background: #fff; }
   .partner-session__label, .partner-session__meta { color: #333; }
